@@ -109,20 +109,46 @@
       (lang !== 'ar-EG' && ar.find(v => /ar-(ma|dz|tn|ly)/i.test(norm(v.lang)))) ||
       ar.find(v => norm(v.lang) === 'ar-eg') || ar.find(v => norm(v.lang) === 'ar-sa') || ar[0] || null;
   }
-  let lastSpoken = '', lastAt = 0;
-  function speak(text, lang) {
-    if (!window.speechSynthesis || !text) return toast('La lecture audio n\'est pas disponible sur ce navigateur.');
+  let lastSpoken = '', lastAt = 0, current = null, watchdog = null;
+  const NO_AR = 'Aucune voix arabe sur ce téléphone. Android : Paramètres › Accessibilité › Synthèse vocale › Moteur Google › Installer les données vocales › Arabe. iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Arabe.';
+  function speak(text, lang, quiet) {
+    if (!text) return;
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { if (!quiet) toast('La lecture audio n\'est pas disponible sur ce navigateur. Ouvre l\'application dans Chrome (Android) ou Safari (iPhone).'); return; }
+    const synth = window.speechSynthesis;
     loadVoices();
     const v = voiceFor(lang);
-    if (!v && voices.length) return toast('Aucune voix arabe sur ce téléphone. Ajoute-la dans Paramètres › Synthèse vocale (Android) ou Accessibilité › Contenu énoncé (iPhone).');
+    if (!v && voices.length) { if (!quiet) toast(NO_AR); return; }
     const now = Date.now();
     const slow = text === lastSpoken && now - lastAt < 4000;   // deuxième appui = plus lent
     lastSpoken = text; lastAt = now;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = v ? v.lang : lang; if (v) u.voice = v;
-    u.rate = slow ? 0.55 : 0.85;
-    speechSynthesis.speak(u);
+    const go = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = v ? v.lang : 'ar';
+      if (v) u.voice = v;
+      u.rate = slow ? 0.6 : 0.9;
+      u.volume = 1;
+      let started = false;
+      u.onstart = () => { started = true; clearTimeout(watchdog); };
+      u.onerror = e => { clearTimeout(watchdog); if (!quiet && e.error !== 'interrupted' && e.error !== 'canceled') toast('Lecture impossible (' + e.error + '). ' + (e.error === 'language-unavailable' || e.error === 'voice-unavailable' ? NO_AR : 'Vérifie que le son du téléphone est activé.')); };
+      current = u;                       // garde une référence : Chrome peut sinon « perdre » la phrase
+      synth.resume();                    // Chrome Android reste parfois en pause
+      synth.speak(u);
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        if (!started && !quiet) toast(voices.length ? 'Le téléphone n\'a rien lu. Vérifie que le son est activé (sur iPhone, le bouton silencieux coupe aussi la voix).' : NO_AR);
+      }, 2500);
+    };
+    // Bug Chrome : couper puis relancer tout de suite fait échouer la nouvelle lecture
+    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(go, 150); } else go();
+  }
+  function voiceReport() {
+    loadVoices();
+    const ar = voices.filter(v => /^ar/i.test(v.lang));
+    if (!window.speechSynthesis) return 'Ce navigateur ne propose pas de synthèse vocale.';
+    if (!voices.length) return 'Le téléphone n\'a encore annoncé aucune voix. Réessaie dans quelques secondes.';
+    if (!ar.length) return NO_AR;
+    const v = voiceFor('ar-EG');
+    return `${ar.length} voix arabe${ar.length > 1 ? 's' : ''} trouvée${ar.length > 1 ? 's' : ''}. Utilisée : ${v.name} (${v.lang}).`;
   }
   const spk = (text, lang) => text ? `<button class="spk" data-say="${esc(text)}" data-lang="${lang}" aria-label="Écouter">🔊</button>` : '';
   function bindSpeak(root) {
@@ -257,7 +283,7 @@
       start(pick(L().ex2().filter(q => !l || q.level === l), 8).map(q => ({ kind: 2, q })), null);
     };
     document.getElementById('arw').onchange = e => { DB.arabic = e.target.checked; save(); };
-    document.getElementById('voice').onclick = () => speak('أهلاً وسهلاً، إزيك؟', 'ar-EG');
+    document.getElementById('voice').onclick = () => { speak('أهلاً وسهلاً، إزيك؟', 'ar-EG'); setTimeout(() => toast(voiceReport()), 300); };
     document.getElementById('switch').onclick = () => { DB.active = null; save(); welcome(); };
     document.getElementById('share').onclick = shareScore;
   }
@@ -331,7 +357,7 @@
         el.classList.add('done');
         if (opts[k].ok) el.classList.add('good'); else if (k === +b.dataset.k) el.classList.add('bad');
       });
-      if (o.ok) speak(good.egAr, 'ar-EG');
+      if (o.ok) speak(good.egAr, 'ar-EG', true);
       document.getElementById('fb').innerHTML = `
         <div class="fb ${o.ok ? 'ok' : 'ko'}">
           <div class="verdict">${o.ok ? 'Juste !' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
@@ -416,7 +442,7 @@
     const fb = document.getElementById('fb');
     bindSpeak(fb);
     fb.querySelector('.listen').onclick = () => speak(full, 'ar-EG');
-    if (ok) speak(full, 'ar-EG');
+    if (ok) speak(full, 'ar-EG', true);
     if (!ok) document.getElementById('retry').onclick = () => { S.answered = false; S.built = []; fb.innerHTML = ''; draw(); document.getElementById('line').scrollIntoView({ block: 'center' }); };
     document.getElementById('next').onclick = next;
     refreshTop();

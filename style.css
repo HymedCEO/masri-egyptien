@@ -191,3 +191,39 @@ body{background-color:var(--sand);background-image:var(--pattern);background-siz
 .levelup{background:var(--nile);color:#F6EBD6;border:2px solid var(--gold);border-radius:14px;padding:12px;margin:10px 0;font-weight:700}
 #toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));background:var(--ink);color:var(--sand);padding:12px 16px;border-radius:14px;font-size:14px;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none;z-index:9;max-width:588px;margin:0 auto}
 #toast.show{opacity:1;transform:none}
+
+/* ---------- DA « clean oriental » : épure ---------- */
+:root{--sand:#F7F2E9;--sand2:#EFE7D8;--card:#FFFFFF;--line:#EAE1D0}
+@media (prefers-color-scheme: dark){:root{--sand:#15130F;--sand2:#221E18;--card:#1C1915;--line:#2E2922}}
+body{background-image:none}
+/* Arche épurée : une ligne d'or, pas de motif */
+.arch{background-image:none;background-color:var(--nile);border:1.5px solid var(--gold);box-shadow:none;padding:40px 24px 22px;max-width:300px;border-radius:150px 150px 14px 14px}
+.arch::before{inset:6px;border-radius:144px 144px 10px 10px;border-color:rgba(226,182,86,.35)}
+.calli{font-size:56px;text-shadow:none}
+.hero h1{font-size:32px;letter-spacing:.12em}
+.arch .eyebrow{font-size:11px;letter-spacing:.18em}
+.orn{max-width:120px;margin-top:14px}
+/* Cartes : blanches, filet fin, plus d'encadré doré */
+.card{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(43,33,24,.04),0 8px 24px rgba(43,33,24,.04)}
+.ex::after{content:none}
+.seg{border-top:1px solid var(--line)}
+.who{border:1px solid var(--line);border-top:1px solid var(--line);box-shadow:0 8px 24px rgba(43,33,24,.05)}
+.sec{font-size:20px;margin-top:28px}
+.sec::after{background:linear-gradient(90deg,rgba(212,162,58,.5),transparent)}
+.btn.primary{box-shadow:none}
+.btn.ghost{border:1px solid var(--line)}
+/* En-tête du joueur : calligraphie seule, sans boîte */
+.calli.sm{background:none;border:0;padding:0;color:var(--gold);font-size:44px}
+/* Parcours : liste droite, pastilles fines */
+.step:nth-child(even),.step:nth-child(odd){margin:0}
+.step{border:1px solid var(--line);border-radius:16px}
+.step.done{border-color:rgba(212,162,58,.6);background:var(--card)}
+.step-n{background:var(--sand2);border:1px solid var(--line);font-size:19px}
+.step.done .step-n{background:var(--nile);border-color:var(--gold)}
+.kpis div{background:var(--sand2);border-radius:14px}
+.badge{border:1px solid var(--line);border-style:solid}
+.badge.got{border-color:rgba(212,162,58,.7)}
+.rule{background:var(--sand2)}
+.fb{border-width:1px}
+.levelup{border-width:1px}
+.tile{border-bottom-width:1.5px}
