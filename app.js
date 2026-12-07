@@ -287,9 +287,10 @@
     if (/Pas de souci/.test(content)) t = lol(LOL.skip);
     else if (ok && S.lastFirst && LOL.combo[S.combo]) t = LOL.combo[S.combo]();
     else if (ok && S.lastNew && Math.random() < 0.6) t = lol(LOL.new);
+    else if (ok && S.lastSpeed && S.lastSpeed.sb === 5 && Math.random() < 0.3) { const q = lol(LOL.fast); t = `⚡ Réponse éclair : ${q}. Les Cairotes n'ont même pas eu le temps de klaxonner.`; }
     else if (Math.random() < 0.3) t = lol((LOL[((P() && P().lang) || 'dz') + (ok ? '.ok' : '.ko')] || []).concat(Math.random() < 0.15 ? LOL.both : []));
     else t = lol((LOL[(ok ? 'ok.' : 'ko.') + ctx] || []).concat(ok ? LOL.ok : LOL.ko));
-    return t ? `<div class="joke">${esc(t)}</div>` : '';
+    return t ? esc(t) : '';
   }
   function addBadge(p, id, got) { if (!p.badges.includes(id)) { p.badges.push(id); got && got.push(id); } }
 
@@ -1053,13 +1054,59 @@
     b.onclick = () => { if (!S) return; stopTimer(); S.i++; persist(); S.i < S.items.length ? render() : finish(); };
   }
   // La correction s'ouvre dans un panneau du bas : contenu qui défile à l'intérieur, boutons toujours visibles
+  // La correction : bandeau verdict, la bonne réponse en grand, la bulle de 3amm Sayed ;
+  // l'explication (💡 Pourquoi ?) et l'anecdote (📜 Le savais-tu ?) s'ouvrent en plein écran, sans défilement de la page
   function feedback(content, actions) {
     const fb = document.getElementById('fb');
-    const v = S && S.lastSpeed, chip = !v ? '' : v.ok ? (v.sb === 5 ? `<div class="spd fast">⚡ Éclair · ${fmtS(v.dt)} · +5 XP · ${lol(LOL.fast)}</div>` : v.sb === 2 ? `<div class="spd quick">🔥 Rapide · ${fmtS(v.dt)} · +2 XP · ${lol(LOL.quick)}</div>` : `<div class="spd slow">⏱ ${fmtS(v.dt)} · ${lol(LOL.slow)}</div>`) : `<div class="spd slow">⏱ ${fmtS(v.dt)}</div>`;
+    const v = S && S.lastSpeed;
     const sw = document.getElementById('sw'); if (sw && v) { sw.textContent = fmtS(v.dt); sw.className = 'sw ' + (v.dt < 5 ? 'fast' : v.dt < 10 ? 'quick' : 'slow'); }
-    const jk = jokeFor(content); if (jk) content = content.replace(/(<div class="verdict">[\s\S]*?<\/div>)/, '$1' + jk);
-    fb.innerHTML = `<div class="fbs">${chip}${content}</div><div class="fba">${actions}</div>`;
-    fb.classList.add('open'); app.classList.add('answered'); return fb;
+    const spd = !v ? '' : `<span class="bspd ${v.ok && v.sb === 5 ? 'fast' : v.ok && v.sb === 2 ? 'quick' : ''}">${v.ok && v.sb === 5 ? '⚡' : v.ok && v.sb === 2 ? '🔥' : '⏱'} ${fmtS(v.dt)}${v.sb ? ` · +${v.sb}` : ''}</span>`;
+    const joke = jokeFor(content);
+    const tmp = document.createElement('div'); tmp.innerHTML = content;
+    const box = tmp.querySelector('.fb'), ok = box ? box.classList.contains('ok') : !!(S && S.lastOk);
+    const take = el => { if (!el) return ''; const h = el.outerHTML; el.remove(); return h; };
+    const vEl = box && box.querySelector('.verdict'), verdict = vEl ? vEl.innerHTML : (ok ? 'Juste !' : 'Pas tout à fait.'); if (vEl) vEl.remove();
+    let main = '', said = '', saved = '';
+    if (box) {
+      const kids = [...box.children];
+      const eg = kids.find(c => c.matches('.eg.strong')), gloss = kids.find(c => c.matches('.gloss'));
+      const grab = el => { const parts = []; const lab = el.previousElementSibling; if (lab && lab.matches('.label')) parts.push(lab); parts.push(el);
+        let n = el.nextElementSibling; while (n && n.matches('.pron, .ar-row, .fr, .listen')) { parts.push(n); n = n.nextElementSibling; } return parts.map(take).join(''); };
+      if (eg) main = grab(eg);
+      else if (gloss) {   // phrase : une ligne compacte ici, le détail mot à mot dans « Pourquoi ? »
+        const lab = gloss.previousElementSibling, lat = [...gloss.querySelectorAll('.g > .eg')].map(x => x.textContent).join(' '), arr = [...gloss.querySelectorAll('.g > .ar-s')].map(x => x.textContent).join(' ');
+        const pr = box.querySelector(':scope > .pron');
+        main = `${lab && lab.matches('.label') ? lab.outerHTML : ''}<div class="eg strong">${esc(lat)}</div>${arr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(arr)}</div>${spk(arr, 'ar-EG')}</div>` : ''}${take(pr)}${take(box.querySelector(':scope > .listen'))}`;
+        if (lab && lab.matches('.label')) lab.textContent = 'Mot à mot';
+      }
+      else { const pp = kids.find(c => c.tagName === 'P' && !c.matches('.fr')); main = take(pp); }
+      if (!ok) said = take(box.querySelector(':scope > .wres'));
+      saved = take(box.querySelector(':scope > .saved'));
+      if (!box.children.length && !box.textContent.trim()) box.remove();
+    }
+    const why = tmp.innerHTML.trim();
+    const lore = loreFor();
+    fb.innerHTML = `<div class="fbs fbmain">
+        <div class="band ${ok ? 'ok' : 'ko'}"><span class="bv">${verdict}</span>${spd}</div>
+        ${main ? `<div class="ans">${main}</div>` : ''}${said ? `<div class="said">${said}</div>` : ''}
+        ${joke ? `<div class="bubble ${ok ? 'ok' : 'ko'}">${joke}<div class="sayed">🚕 3amm Sayed, chauffeur de taxi</div></div>` : ''}
+        ${saved}
+      </div>
+      <div class="fbpane" id="pwhy" hidden><div class="ph"><button class="pback">← Retour</button><b>💡 Pourquoi ?</b></div><div class="fbs pbody">${why}</div></div>
+      <div class="fbpane" id="plore" hidden><div class="ph"><button class="pback">← Retour</button><b>📜 Le savais-tu ?</b></div><div class="fbs pbody"><div class="lore">${esc(lore)}</div><div class="sayed">🚕 Raconté par 3amm Sayed</div></div></div>
+      <div class="fba"><div class="fbx">${why ? `<button class="btn ghost ${ok ? '' : 'pulse'}" id="bwhy">💡 Pourquoi ?</button>` : ''}<button class="btn ghost" id="blore">📜 Le savais-tu ?</button></div>${actions}</div>`;
+    const open = id => { fb.classList.add('full'); fb.querySelector('.fbmain').hidden = true; fb.querySelectorAll('.fbpane').forEach(x => x.hidden = x.id !== id); fb.querySelector('.fbx').hidden = true; };
+    const close = () => { fb.classList.remove('full'); fb.querySelector('.fbmain').hidden = false; fb.querySelectorAll('.fbpane').forEach(x => x.hidden = true); fb.querySelector('.fbx').hidden = false; };
+    const bw = fb.querySelector('#bwhy'); if (bw) bw.onclick = () => { bw.classList.remove('pulse'); open('pwhy'); };
+    fb.querySelector('#blore').onclick = () => open('plore');
+    fb.querySelectorAll('.pback').forEach(x => x.onclick = close);
+    bindSpeak(fb); fb.classList.remove('full'); fb.classList.add('open'); app.classList.add('answered'); return fb;
+  }
+  // L'anecdote : celle du mot ou de la phrase, sinon une anecdote du thème
+  function loreFor() {
+    const it = (S && S.items[S.i]) || {}, L0 = window.LORE || {}, G0 = window.LORE_GEN || {};
+    const own = it.id && L0[String(it.id).replace(/:w$/, '')];
+    return own || lol(G0[ctxOf(it.kind)] || G0.mot || ['Le Caire compte plus de vingt millions d\'habitants : la plus grande ville du monde arabe.']);
   }
   const nextLabel = () => S.i + 1 < S.items.length ? 'Continuer' : 'Voir mon résultat';
 
