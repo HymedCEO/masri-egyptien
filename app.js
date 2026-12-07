@@ -403,7 +403,7 @@
         <div class="lvlann" id="lvlann">${lvlHtml(disp)}</div>
         <div class="lvlsc">📖 phonétique <b>${OB.sc.phon}/${nA}</b> · 🔤 arabe <b>${OB.skipAr ? '—' : OB.sc.ar + '/' + nB}</b>${days != null && days >= 0 ? ` · ✈️ <b>J-${days}</b>` : ''}</div>
         <label class="field">Affichage <select id="disp">${Object.entries(DISP).map(([k, t]) => `<option value="${k}" ${k === disp ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <label class="switch"><input type="checkbox" id="o-w" checked> ✍️ Écrire mes réponses</label>
+        <label class="switch"><input type="checkbox" id="o-w" checked> ✍️🎙️ Écrire ou dire mes réponses (pas de QCM)</label>
         <label class="switch"><input type="checkbox" id="o-l" ${legend ? 'checked' : ''}> 🔤 Légende 3, 7, kh… sous les questions</label>
         <label class="switch"><input type="checkbox" id="o-c"> ⏱️ Chronomètre (plus tard)</label>
         <div class="label">Chaque jour · ${OB.min} min · ${per} série${per > 1 ? 's' : ''}</div><p class="plan">${plan.map(esc).join('<br>')}</p>
@@ -439,7 +439,7 @@
 
   // Les activités : texte court sur la tuile, texte complet dans l'info-bulle (ⓘ)
   const ACTS = {
-    voc: { i: '📖', t: 'Les mots', d: () => `Mot ${L().name} → mot du Caire`, info: () => `Un mot en ${L().name}, le français dessous : tu tapes le mot du Caire comme tu l'entends, l'orthographe est souple (ou, si tu coupes « Écrire mes réponses », tu le choisis parmi quatre en 15 secondes). Un mot compte comme maîtrisé seulement quand tu l'as écrit juste. Le bouton « Révisions du jour » de l'accueil te le refait revenir au bon moment : le lendemain, puis à 3, 7, 14 et 30 jours.` },
+    voc: { i: '📖', t: 'Les mots', d: () => `Mot ${L().name} → mot du Caire`, info: () => `Un mot en ${L().name}, le français dessous : tu dis le mot du Caire à voix haute (ou tu le tapes, au choix dans « Réponse »). L'orthographe et la prononciation sont jugées avec souplesse. Un mot compte comme maîtrisé seulement quand tu l'as écrit juste. Le bouton « Révisions du jour » de l'accueil te le refait revenir au bon moment : le lendemain, puis à 3, 7, 14 et 30 jours.` },
     verb: { i: '🔁', t: 'Les verbes', d: () => `Ton verbe → le verbe du Caire`, info: () => `Le verbe en ${L().name} au passé et au présent, avec le français dessous : tape le passé et le présent du Caire comme tu les entends, l'orthographe est souple. Après la réponse, tu as la forme en fos7a et la racine.` },
     conj: { i: '🧩', t: 'Conjugaison', d: () => 'La bonne forme : ana, inta, hiy̌a…', info: () => 'Un verbe, un temps (passé, présent avec bi-, futur avec 7a-) et une personne : choisis la bonne forme du Caire. La correction affiche tout le tableau du temps.' },
     prix: { i: '💰', t: 'Les prix', d: () => 'Dire et comprendre un prix', info: () => 'Des prix tirés au hasard, à l\'infini. « Dire » : tu choisis comment annoncer le prix affiché. « Comprendre » : tu écoutes le vendeur et tu tapes le nombre. « Convertir » : tu passes de la livre à l\'euro et de l\'euro à la livre, de tête, à 12 % près.' },
@@ -500,11 +500,22 @@
   function closeSheet() { const o = document.getElementById('sheet'); if (o) o.remove(); }
   const SE = 'Verbes en se…';
   const vgroup = () => `<label class="field">Verbes <select id="vgrp"><option value="">Tous les verbes</option><option value="${SE}">Les verbes en « se… » (se perdre, se tromper…)</option></select></label>`;
-  const writeSwitch = () => `<label class="switch wsw"><input type="checkbox" class="wrt" ${DB.write !== false ? 'checked' : ''}> ✍️ Écrire mes réponses <small>(recommandé)</small></label>`;
-  const chronoSwitch = () => writeSwitch() + `<label class="switch chrsw" ${DB.write !== false ? 'hidden' : ''}><input type="checkbox" class="chr" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre (QCM)</label>`;
+  const amode = () => DB.write === false ? 'qcm' : (window.SpeechRecognition || window.webkitSpeechRecognition) && DB.voice !== false && (DB.voice === true || !/iPad|iPhone|iPod/.test(navigator.userAgent)) && !DB.voiceOff ? 'voice' : 'write';
+  const modeSeg = () => `<span class="tseg amode">${[['voice', '🎙️ Oral'], ['write', '✍️ Écrit'], ['qcm', '☑️ QCM']].map(([k, t]) => `<button data-am="${k}" class="${amode() === k ? 'on' : ''}">${t}</button>`).join('')}</span>`;
+  const writeSwitch = () => `<div class="switch wsw">Réponse ${modeSeg()}</div>`;
+  function bindMode(o) {
+    o.querySelectorAll('[data-am]').forEach(b => b.onclick = () => {
+      const k = b.dataset.am;
+      if (k === 'voice' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) return toast('La reconnaissance vocale n\'est pas disponible sur ce navigateur.');
+      DB.write = k !== 'qcm'; DB.voice = k === 'voice'; if (k === 'voice') DB.voiceOff = null; save();
+      o.querySelectorAll('[data-am]').forEach(x => x.classList.toggle('on', x === b));
+      const cs = o.querySelector('.chrsw'); if (cs) cs.hidden = k !== 'qcm';
+    });
+  }
+  const chronoSwitch = () => writeSwitch() + `<label class="switch chrsw" ${amode() !== 'qcm' ? 'hidden' : ''}><input type="checkbox" class="chr" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre (QCM)</label>`;
   const bindChrono = o => {
     const c = o.querySelector('.chr'); if (c) c.onchange = e => { DB.chrono = e.target.checked; save(); };
-    const w = o.querySelector('.wrt'); if (w) w.onchange = e => { DB.write = e.target.checked; save(); const cs = o.querySelector('.chrsw'); if (cs) cs.hidden = DB.write; };
+    bindMode(o);
   };
   function infoSheet(k) { const a = ACTS[k]; sheet(`<div class="sh-h">${a.i} ${esc(a.t)}</div><p>${esc(a.info())}</p><button class="btn primary" id="sgo">Lancer</button>`, o => o.querySelector('#sgo').onclick = () => { closeSheet(); launch(k); }); }
   function launch(k) {
@@ -560,6 +571,7 @@
         <div class="grid2">${actTile('ex1')}${actTile('ex2')}</div>`;
     } else if (tab === 'scores') {
       body = `<div class="tab-h"><h2>Classement</h2></div><section class="card board" id="board"><p class="muted">Chargement des scores…</p></section>
+        <button class="btn ghost cpst" id="cpst">📋 Copier mes stats</button>
         <div class="tab-h"><h2>Badges <small>${p.badges.length} / ${Object.keys(BADGES).length}</small></h2></div>
         <div class="bgrid">${Object.entries(BADGES).map(([id, b]) => `<button class="bdg ${p.badges.includes(id) ? 'got' : ''}" data-b="${id}"><span>${b.i}</span><small>${esc(b.t)}</small></button>`).join('')}</div>`;
     } else {
@@ -567,13 +579,14 @@
         <section class="card list">
           <label class="switch"><input type="checkbox" id="arw" ${DB.arabic ? 'checked' : ''}> Afficher l'écriture arabe</label>
           <div class="switch theme">🎨 Thème <span class="tseg">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button data-th="${k}" class="${(DB.theme || 'auto') === k ? 'on' : ''}">${t}</button>`).join('')}</span></div>
-          <label class="switch"><input type="checkbox" id="wrt" ${DB.write !== false ? 'checked' : ''}> ✍️ Écrire mes réponses (pas de QCM)</label>
+          <div class="switch wsw">Réponse ${modeSeg()}</div>
           <label class="switch"><input type="checkbox" id="chrono" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre dans les QCM</label>
         </section>
         <section class="card list">
           <button class="li" id="rules">📖 La règle d'écriture <span>3, 7, kh, q, ', ˇ</span></button>
           <button class="li" id="course">📘 Le cours de conjugaison</button>
           <button class="li" id="money">💷 L'argent en Égypte</button>
+          <button class="li" id="mict">🎙️ Tester le micro</button>
           <button class="li" id="voices">⬇️ Les voix hors connexion</button>
           <button class="li" id="onb">🧭 Refaire le parcours d'accueil et le test</button>
           <button class="li" id="switch">🔄 Changer de joueur</button>
@@ -591,16 +604,18 @@
     } else if (tab === 'sit') {
       app.querySelectorAll('.stp').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!stepUnlocked(k)) return toast(`Valide d'abord l'étape ${k} pour ouvrir celle-ci.`); startStep(k); });
     } else if (tab === 'scores') {
+      document.getElementById('cpst').onclick = copyStats;
       app.querySelectorAll('.bdg').forEach(b => b.onclick = () => { const x = BADGES[b.dataset.b]; toast(`${x.i} ${x.t} : ${x.d}${p.badges.includes(b.dataset.b) ? ' Obtenu !' : ''}`); });
       drawBoard();
     } else {
       document.getElementById('arw').onchange = e => { DB.arabic = e.target.checked; save(); };
       document.getElementById('chrono').onchange = e => { DB.chrono = e.target.checked; save(); };
-      document.getElementById('wrt').onchange = e => { DB.write = e.target.checked; save(); };
+      bindMode(app);
       document.getElementById('rules').onclick = writingRules;
       document.getElementById('course').onclick = conjCourse;
       document.getElementById('money').onclick = moneyInfo;
       document.getElementById('voices').onclick = downloadVoices;
+      document.getElementById('mict').onclick = micTest;
       document.getElementById('onb').onclick = () => onboarding(-1);
       app.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { DB.theme = b.dataset.th; save(); applyDisplay(); app.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
       document.getElementById('switch').onclick = () => { DB.active = null; DB.tab = 'dash'; save(); welcome(); };
@@ -812,7 +827,7 @@
   // Chronomètre de chaque question (temps de réponse = indicateur du « par cœur »)
   let watch = null;
   function startWatch() {
-    clearInterval(watch); S.qStart = Date.now(); S.lastSpeed = null;
+    clearInterval(watch); S.qStart = Date.now(); S.lastSpeed = null; S.vStarted = false; S.qEnd = null;
     watch = setInterval(() => {
       const el = document.getElementById('sw'); if (!el || !S || S.lastSpeed) return;
       const dt = (Date.now() - S.qStart) / 1000; el.textContent = Math.floor(dt) + ' s';
@@ -839,7 +854,7 @@
     else if (firstTry) S.combo = 0;
     // Vitesse : ⚡ moins de 5 s = +5 XP, 🔥 moins de 10 s = +2 XP ; chaque temps est gardé pour mesurer le par cœur
     if (firstTry && S.qStart) {
-      const dt = (Date.now() - S.qStart) / 1000, sb = ok ? (dt < 5 ? 5 : dt < 10 ? 2 : 0) : 0;
+      const dt = ((S.qEnd || Date.now()) - S.qStart) / 1000, sb = ok ? (dt < 5 ? 5 : dt < 10 ? 2 : 0) : 0;
       g += sb; S.lastSpeed = { dt, sb, ok };
       (S.times = S.times || []).push({ dt, ok });
       const key = String(id).replace(/:w$/, ''); p.speed = p.speed || {};
@@ -1254,7 +1269,199 @@
     return vs.some(b => lev(a, b) <= (b.length <= 5 ? 0.5 : b.length <= 9 ? 1 : 2)) ? 'close' : false;
   }
   const verdictOf = r => r === 'exact' ? '<span class="wok">✓ juste</span>' : r === 'close' ? '<span class="wok">≈ c\'est bon, à une lettre près</span>' : '<span class="wko">✗</span>';
+  // ================= Répondre à l'oral (reconnaissance vocale du téléphone, arabe égyptien) =================
+  // Conception : Fable. Moteur gratuit du navigateur (Google sur Android, Siri sur iPhone), réseau nécessaire.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const voiceOn = () => !!SR && DB.voice !== false && (DB.voice === true || !IOS) && !DB.voiceOff && navigator.onLine !== false && !(S && S.noVoice);
+  function listen({ onInterim, onFinal, onFail, onStart }) {
+    if (!SR) return onFail('unsupported');
+    if (navigator.onLine === false) return onFail('offline');
+    let r; try { r = new SR(); } catch (e) { return onFail('unsupported'); }
+    r.lang = 'ar-EG'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 5;
+    let done = false, iosT = null; const t = {};
+    const finish = (fn, x) => { if (done) return; done = true; clearTimeout(wd); clearTimeout(iosT); try { r.abort(); } catch (e) {} fn(x, t); };
+    const wd = setTimeout(() => finish(onFail, 'no-speech'), 9000);
+    r.onaudiostart = () => { t.start = Date.now(); onStart && onStart(); };
+    r.onspeechend = () => { t.end = Date.now(); };
+    r.onresult = e => {
+      const res = e.results[e.results.length - 1], alts = [...res].map(a => a.transcript.trim()).filter(Boolean);
+      t.last = Date.now();
+      if (res.isFinal) return finish(onFinal, alts);
+      onInterim && onInterim(alts, t);
+      if (IOS) { clearTimeout(iosT); iosT = setTimeout(() => finish(onFinal, alts), 1200); }   // iOS ne finalise pas toujours
+    };
+    r.onerror = e => finish(onFail, e.error || 'error');
+    r.onend = () => finish(onFail, 'no-speech');
+    try { r.start(); } catch (e) { finish(onFail, 'aborted'); }
+    return { stop: () => finish(onFail, 'aborted') };
+  }
+  // ---- Comparaison en écriture arabe : squelette consonantique, lettres faibles et paires proches à demi-coût
+  const AR_DIAC = /[ً-ٰٟۖ-ۭـ]/g;
+  function arNorm(s) {
+    return String(s || '').normalize('NFKC').replace(AR_DIAC, '')
+      .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0)
+      .replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '')
+      .replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[گچڨ]/g, 'ج').replace(/ڤ/g, 'ف')
+      .replace(/[^ء-ي0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  const arSkel = s => arNorm(s).replace(/ /g, '').replace(/(.)\1+/g, '$1');
+  const WEAK = 'اوي', NEAR = ['تث', 'دذ', 'زذ', 'سث', 'سص', 'ضظ', 'زظ', 'دض', 'تط', 'هح', 'قا', 'كق'];
+  const nearPair = (x, y) => NEAR.some(p => (p[0] === x && p[1] === y) || (p[0] === y && p[1] === x));
+  function arLev(a, b) {
+    const m = a.length, n = b.length, del = c => WEAK.includes(c) ? 0.5 : 1;
+    let prev = [0]; for (let j = 1; j <= n; j++) prev[j] = prev[j - 1] + del(b[j - 1]);
+    for (let i = 1; i <= m; i++) {
+      const cur = [prev[0] + del(a[i - 1])];
+      for (let j = 1; j <= n; j++) {
+        const x = a[i - 1], y = b[j - 1], sub = x === y ? 0 : (WEAK.includes(x) && WEAK.includes(y)) || nearPair(x, y) ? 0.5 : 1;
+        cur[j] = Math.min(prev[j] + del(x), cur[j - 1] + del(y), prev[j - 1] + sub);
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  // Variantes acceptées : avec ou sans l'article, alif initial facultatif devant ت, futur ح ou ه
+  function arVariants(s) {
+    const n = arNorm(s), out = new Set([n]);
+    out.add(n.split(' ').map(w => w.replace(/^ال(?=..)/, '')).join(' '));
+    out.add(n.split(' ').map(w => w.replace(/^ا(?=ت|ست)/, '')).join(' '));
+    out.add(n.replace(/(^| )ح(?=[اتينب])/g, '$1ه'));
+    return [...out].map(x => x.replace(/ /g, '').replace(/(.)\1+/g, '$1'));
+  }
+  let RIV_AR = null;
+  const rivalsAr = () => RIV_AR || (RIV_AR = new Set([].concat(VOC().map(w => w.eg.ar), VERB().map(v => v.eg.pastAr), VERB().map(v => v.eg.presAr)).filter(Boolean).map(arSkel)));
+  const priceOf = t => { const m = arNorm(t).match(/\d+(?:[.,]\d+)?/g); return m && m.length === 1 ? parseFloat(m[0].replace(',', '.')) : null; };
+  // Juge : { r: 'exact' | 'close' | false, why }
+  function voiceJudge(alts, V) {
+    if (!alts || !alts.length) return { r: false };
+    if (V.price != null) for (const a of alts.slice(0, 3)) { const p = priceOf(a); if (p != null) return { r: p === V.price ? 'exact' : false, why: p === V.price ? '' : 'nombre' }; }
+    const T = V.targets.flatMap(t => arVariants(V.price != null ? String(t).replace(/جنيه|جنيهات|قرش/g, '') : t));
+    const strong = T[0].replace(/[اوي]/g, '').length;
+    const others = (V.others || []).map(arSkel), traps = (V.traps || []).map(arSkel);
+    let best = { d: Infinity, i: 9 };
+    alts.forEach((a, i) => {
+      if (/[a-z]/i.test(a) && V.latin) { const r = judge(a, V.latin); if (r && best.d > 0) best = { d: r === 'exact' ? 0 : 1, i }; return; }
+      const s = arSkel(V.price != null ? a.replace(/جنيه|جنيهات|قرش/g, '') : a);
+      for (const t of T) { const d = arLev(s, t); if (d < best.d || (d === best.d && i < best.i)) best = { d, i }; }
+    });
+    // Rejets prioritaires : une autre personne, un mot piège, un autre mot connu, prononcés distinctement
+    for (let i = 0; i < Math.min(2, alts.length); i++) {
+      const s = arSkel(alts[i]);
+      if (best.d === 0 && best.i <= i) break;
+      if (others.includes(s)) return { r: false, why: 'personne' };
+      if (traps.some(t => t && s.includes(t))) return { r: false, why: 'piège' };
+      if (V.src && arSkel(V.src) === s) return { r: false, why: 'maghreb' };
+      if (!V.price && rivalsAr().has(s) && !T.includes(s)) return { r: false, why: 'autre mot' };
+    }
+    const okExact = strong <= 4 ? best.d <= (strong <= 2 ? 0 : 0.5) : strong <= 8 ? best.d <= 0.5 : best.d <= 1;
+    if (okExact) return { r: 'exact' };
+    if (V.strict || strong <= 2 || best.i > 1) return { r: false };
+    const tol = strong <= 4 ? 1 : strong <= 8 ? 1.5 : Math.min(3, 0.2 * strong);
+    if (best.d > tol) return { r: false };
+    const dOther = Math.min(Infinity, ...alts.slice(0, 2).flatMap(a => others.map(o => arLev(arSkel(a), o))));
+    return dOther >= best.d + 1 ? { r: 'close' } : { r: false, why: 'personne' };
+  }
+  const WHY = { personne: 'c\'est la forme d\'une autre personne', piège: 'c\'est le mot piège maghrébin', maghreb: 'c\'est le mot de chez toi, pas celui du Caire', 'autre mot': 'c\'est un autre mot', nombre: 'ce n\'est pas le bon nombre' };
+  const bindQuit = () => { const q = document.getElementById('quit'); if (q) q.onclick = () => { stopTimer(); persist(); home(); }; };
+  function voice(cfg) {
+    S.answered = false; S.vTry = 0;
+    const V = cfg.voice;
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">🎙️ ${esc(cfg.tag.replace(/^Écrire/, 'Dire'))}</div>${cfg.prompt}
+      <div class="label">${esc(cfg.ask.replace(/^Écris/, 'Dis'))}</div>
+      <div class="micw"><button class="mic" id="mic" aria-label="Parler">🎙️</button></div>
+      <div class="heard" id="heard">${IOS ? 'Touche le micro et parle.' : 'Parle quand le micro s\'allume.'}</div>
+      <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn ghost" id="kbd">⌨️ Clavier</button></div>
+      </section></div><div id="fb"></div>`;
+    bindQuit(); bindSpeak(app);
+    const mic = document.getElementById('mic'), heard = document.getElementById('heard');
+    let ctl = null;
+    const done = (res, alts, t, skip) => {
+      if (S.answered) return; S.answered = true; if (ctl) ctl.stop();
+      mic.classList.remove('on'); mic.classList.add(res.r ? 'good' : 'bad');
+      if (t && t.start) { S.qStart = Math.min(S.qStart || t.start, t.start); S.qEnd = Math.max(t.end || t.last || Date.now(), S.qStart + 200); }
+      const ok = !!res.r;
+      try { navigator.vibrate && navigator.vibrate(ok ? 25 : [30, 60, 30]); } catch (e) {}
+      if (cfg.srs) srsUpdate(cfg.srs, 'write', ok);
+      if (cfg.onDone) cfg.onDone(ok);
+      const g = answer(cfg.id, ok, true); S.qEnd = null;
+      if (!ok) S.mistakes.push(cfg.mistake);
+      const said = (alts || [])[0] || '';
+      logHeard(cfg.id, V, alts, res.r);
+      if (cfg.say) cfg.say();
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.r === 'exact' ? 'Juste !' : 'C\'est bon !') : skip ? 'Pas de souci, voici la réponse.' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
+          ${cfg.srs ? srsLine(cfg.srs) : ''}
+          ${said ? `<div class="wres">J'ai entendu <b dir="rtl">${esc(said)}</b> ${ok ? '<span class="wok">✓</span>' : `<span class="wko">✗</span>${res.why ? ` <small>(${WHY[res.why]})</small>` : ''}`}</div>` : ''}
+          ${cfg.feedback(ok, [said], skip)}</div>${cfg.after ? cfg.after(ok, [said], skip) : ''}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
+      bindSpeak(fb); persist(); nextBtn();
+    };
+    const go = () => {
+      if (S.answered || mic.classList.contains('on')) return;
+      stopAll(); mic.classList.add('on'); heard.textContent = 'J\'écoute…';
+      ctl = listen({
+        onStart: () => { if (!S.vStarted) { S.qStart = Date.now(); S.vStarted = true; } },
+        onInterim: (alts, t) => { heard.textContent = alts[0] || '…'; const r = voiceJudge(alts.slice(0, 1), V); if (r.r === 'exact' && arSkel(V.targets[0]).replace(/[اوي]/g, '').length >= 3) done(r, alts, t); },
+        onFinal: (alts, t) => {
+          const r = voiceJudge(alts, V);
+          if (r.r || r.why) return done(r, alts, t);
+          S.vTry++; mic.classList.remove('on');
+          if (S.vTry >= 2) return done(r, alts, t);
+          heard.innerHTML = `J'ai entendu <b dir="rtl">${esc(alts[0] || '…')}</b>. Réessaie (dernier essai).`;
+        },
+        onFail: err => {
+          mic.classList.remove('on');
+          if (err === 'aborted') return;
+          if (err === 'no-speech') { heard.textContent = 'Je n\'ai rien entendu. Touche le micro.'; return; }
+          if (/not-allowed|service-not-allowed|audio-capture|unsupported/.test(err)) { DB.voiceOff = err; save(); toast('Micro indisponible : on passe au clavier. Tu peux réessayer dans Réglages.'); }
+          else toast('Pas de réseau pour la reconnaissance vocale : on passe au clavier.');
+          S.noVoice = true; write(Object.assign({}, cfg, { voice: null }));
+        }
+      });
+    };
+    mic.onclick = go;
+    document.getElementById('wskip').onclick = () => done({ r: false }, [], null, true);
+    document.getElementById('kbd').onclick = () => { if (ctl) ctl.stop(); write(Object.assign({}, cfg, { voice: null })); };
+    if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) go(); }, 350);
+  }
+  // Journal local de ce que le moteur a entendu (pour régler les seuils avec de vraies voix)
+  function logHeard(id, V, alts, r) {
+    try { DB.heard = (DB.heard || []).slice(-149); DB.heard.push({ id, t: (V.targets || [])[0], a: (alts || []).slice(0, 3), r: r || false, d: Date.now() }); save(); } catch (e) {}
+  }
+  // Page « Tester le micro » : montre les alternatives brutes du moteur
+  function micTest() {
+    infoPage(`<section class="card"><h2>Tester le micro</h2><p>Touche le micro et dis un mot égyptien, par exemple <b>chukran</b>, <b>izay̌ak</b> ou <b>khamsīn gnéh</b>. Tu verras ce que le téléphone a compris.</p>
+      <div class="micw"><button class="mic" id="tmic">🎙️</button></div><div class="heard" id="tres">${SR ? 'Prêt.' : 'La reconnaissance vocale n\'est pas disponible sur ce navigateur.'}</div>
+      ${DB.voiceOff ? `<p class="muted">Le micro avait été coupé (${esc(DB.voiceOff)}). Un essai réussi le réactive.</p>` : ''}</section>`);
+    const b = document.getElementById('tmic'), out = document.getElementById('tres');
+    b.onclick = () => { b.classList.add('on'); out.textContent = 'J\'écoute…';
+      listen({ onInterim: a => { out.textContent = a[0]; }, onFinal: a => { b.classList.remove('on'); DB.voiceOff = null; save(); out.innerHTML = a.map((x, i) => `<div>${i + 1}. <b dir="rtl">${esc(x)}</b></div>`).join('') || '…'; },
+        onFail: e => { b.classList.remove('on'); out.textContent = 'Erreur : ' + e + (e === 'not-allowed' ? ' (autorise le micro dans le navigateur)' : ''); } }); };
+  }
+  // « Copier mes stats » : un résumé à coller dans une conversation pour faire le point
+  function statsText() {
+    const p = P(), srs = Object.values(p.srs || {}), box = srs.reduce((a, c) => (a[c.box] = (a[c.box] || 0) + 1, a), {});
+    const prog = Object.entries(p.progress || {}), ok = prog.reduce((a, [, r]) => a + r.ok, 0), ko = prog.reduce((a, [, r]) => a + r.ko, 0);
+    const sp = Object.values(p.speed || {}), fast = sp.filter(x => x.lastOk && x.last < 5).length, avg = sp.length ? (sp.reduce((a, x) => a + (x.last || 0), 0) / sp.length).toFixed(1) : '—';
+    const kn = l => l.filter(x => { const c = srsGet(x.id); return c && c.box >= 1; }).length, ma = l => l.filter(x => isMastered(x.id)).length;
+    const worst = prog.filter(([, r]) => r.ko > r.ok).sort((a, b) => b[1].ko - a[1].ko).slice(0, 12).map(([id]) => { const k = id.replace(/:w$/, ''); const w = VOC().find(x => x.id === k); const v = VERB().find(x => x.id === k); return w ? w.fr + ' = ' + w.eg.l : v ? v.fr + ' = ' + v.eg.past : k; });
+    const voiceN = (DB.heard || []).length, voiceOk = (DB.heard || []).filter(h => h.r).length;
+    return [`Masri · stats de ${p.name} (${L().name}) · ${new Date().toLocaleDateString('fr-FR')}`,
+      `Niveau ${levelOf(p.xp) + 1} (${title(p)}), ${p.xp} XP, ${p.sessions || 0} séries, série de ${streakOf(p)} jour(s), ${p.badges.length} badges.`,
+      `Lecture (test) : ${p.onb && p.onb.read ? `phonétique ${p.onb.read.phon}, arabe ${p.onb.read.ar == null ? 'non lu' : p.onb.read.ar}` : 'non fait'} · affichage ${DB.display || 'int'}.`,
+      `Mots : ${kn(VOC())}/${VOC().length} connus, ${ma(VOC())} maîtrisés · Verbes : ${kn(VERB())}/${VERB().length} connus, ${ma(VERB())} maîtrisés.`,
+      `Calendrier : ${JSON.stringify(box)} (boîte 0 = à revoir, 3+ = maîtrisé).`,
+      `Réponses : ${ok} justes, ${ko} fausses (${ok + ko ? Math.round(ok / (ok + ko) * 100) : 0} %).`,
+      `Vitesse : ${fast} réflexes < 5 s, temps moyen ${avg} s.`,
+      `Oral : ${voiceOk}/${voiceN} réponses reconnues justes.`,
+      `Les plus ratés : ${worst.join(' ; ') || 'aucun'}.`].join('\n');
+  }
+  function copyStats() {
+    const t = statsText();
+    const done = () => toast('Stats copiées : colle-les dans la conversation.');
+    try { navigator.clipboard.writeText(t).then(done, () => sheet(`<div class="sh-h">Mes stats</div><textarea class="statsbox" readonly>${esc(t)}</textarea>`)); } catch (e) { sheet(`<div class="sh-h">Mes stats</div><textarea class="statsbox" readonly>${esc(t)}</textarea>`); }
+  }
   function write(cfg) {
+    if (cfg.voice && voiceOn()) return voice(cfg);
     S.answered = false;
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${esc(cfg.tag)}</div>${cfg.prompt}
       <div class="label">${esc(cfg.ask)}</div>
@@ -1262,6 +1469,7 @@
       <p class="muted whint">${DB.legend ? esc(LEGEND) + '. ' : ''}L'orthographe est souple : accents, chadda et voyelles longues facultatifs.</p>
       <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn primary" id="check">Vérifier</button></div>
       </section></div><div id="fb"></div>`;
+    bindQuit();
     const ins = cfg.fields.map((f, i) => document.getElementById('w' + i));
     const go = skip => {
       if (S.answered) return;
@@ -1292,7 +1500,7 @@
       id: w.id + ':w', srs: w.id, tag: 'Écrire · ' + w.cat, mistake: { kind: 8, id: w.id },
       prompt: `<div class="label">En ${L().name}</div>${wordBlock(src, L().voice, true)}<div class="fr">« ${esc(w.fr)} »</div>`,
       ask: 'Écris le mot du Caire',
-      fields: [{ answer: w.eg.l }],
+      fields: [{ answer: w.eg.l }], voice: { targets: [w.eg.ar], src: src.ar, latin: w.eg.l },
       say: () => speak(w.eg.ar, 'ar-EG', true),
       feedback: () => `<div class="label">Le mot du Caire</div><div class="eg strong">${esc(w.eg.l)}</div>${pronLine(w.eg.l)}${ar(w.eg.ar, 'ar-EG')}${w.note ? `<p>${esc(w.note)}</p>` : ''}`
     });
@@ -1304,6 +1512,7 @@
       prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src lat">${esc(src.past)} · ${esc(src.pres)}</div>${src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
       ask: 'Le verbe au Caire',
       fields: [{ label: 'Passé (il a…)', answer: v.eg.past, ph: 'ex. katab' }, { label: 'Présent (il…)', answer: v.eg.pres, ph: 'ex. yiktib' }],
+      voice: { targets: [v.eg.pastAr + ' ' + v.eg.presAr], src: (src.pastAr || '') + ' ' + (src.presAr || '') },
       say: () => speak(v.eg.pastAr, 'ar-EG', true),
       feedback: () => `<div class="label">Le verbe du Caire</div><div class="eg strong">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${pronLine(v.eg.past + ' · ' + v.eg.pres)}${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div>${spk(v.eg.pastAr, 'ar-EG')}</div>` : ''}${v.note ? `<p>${esc(v.note)}</p>` : ''}${fos7aBlock(v)}`
     });
@@ -1345,6 +1554,9 @@
         <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
       ask: 'Écris la forme du Caire',
       fields: [{ answer: f.l, judge: conjJudge(v, t, person), ph: t === 'pres' ? 'ex. bitiktib' : t === 'fut' ? 'ex. 7aktib' : 'ex. katabt' }],
+      // à l'oral seulement si aucune autre personne ne s'écrit pareil en arabe (sinon : clavier)
+      voice: Object.keys(PERS).some(p => p !== person && arSkel(v.conj[t][p].ar) === arSkel(f.ar) && skel(v.conj[t][p].l) !== skel(f.l)) ? null
+        : { targets: [f.ar], strict: true, others: Object.keys(PERS).filter(p => p !== person && skel(v.conj[t][p].l) !== skel(f.l)).map(p => v.conj[t][p].ar) },
       say: () => speak(f.ar, 'ar-EG', true),
       feedback: () => `<div class="eg strong">${esc(PERS[person].l)} ${esc(f.l)}</div>${ar(f.ar, 'ar-EG')}<div class="label">Tout le ${esc(TENSES[t])}</div>${conjTable(v, t, person)}`
     });
@@ -1356,6 +1568,7 @@
       prompt: `<div class="label">Le vendeur te montre ce prix. Comment le dis-tu ?</div><div class="price">${n.toLocaleString('fr-FR')} <small>£E</small></div>`,
       ask: 'Écris le prix en égyptien',
       fields: [{ answer: s.lat, judge: t => judgeLong(t, [s.lat, s.lat.replace(/\s*gn[eé]h\s*$/i, '')], bads), ph: 'ex. khamsa w 3ichrīn gnéh' }],
+      voice: { targets: [s.ar], price: n },
       say: () => speakTokens(s.tokens, true), onDone: ok => priceRun(ok),
       feedback: () => `<div class="label">Au Caire</div><div class="eg strong">${esc(s.lat)}</div><div class="ar-row">${DB.arabic ? `<div class="ar" dir="rtl">${esc(s.ar)}</div>` : ''}<button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></div>`,
       after: () => priceExplain(n)
@@ -1368,6 +1581,7 @@
       prompt: `<div class="label">En ${L().name}</div><div class="src lat">${esc(q.dz)}</div>${ar(q.dzAr, L().voice)}<div class="fr">« ${esc(q.fr)} »</div>`,
       ask: 'Écris-la comme un Égyptien',
       fields: [{ answer: good.eg, judge: t => judgeLong(t, [good.eg], bads.map(o => o.eg)), ph: 'La phrase en égyptien' }],
+      voice: { targets: [good.egAr], others: bads.map(o => o.egAr).filter(Boolean), src: q.dzAr },
       say: () => speak(good.egAr, 'ar-EG', true),
       feedback: (ok, vals, skip) => {
         let near = '';
@@ -1386,6 +1600,7 @@
       prompt: `<div class="label">Dis en égyptien</div><div class="src">« ${esc(q.fr)} »</div>${fem ? '<div class="note">Toi, tu diras <b>3ayza</b> (عايزة) au lieu de 3āyiz.</div>' : ''}`,
       ask: 'Écris la phrase',
       fields: [{ answer: goods[0], judge: t => hasTrap(t, goods.concat(fems), q.traps.map(x => x.eg)) ? false : judgeLong(t, goods.concat(fems), q.traps.map(x => x.eg)), ph: 'La phrase en égyptien' }],
+      voice: { targets: [full].concat(fem ? [full.replace(/عايز/g, 'عايزة')] : []), traps: q.traps.map(x => x.ar).filter(Boolean) },
       say: () => speak(full, 'ar-EG', true),
       feedback: () => `<div class="label">La bonne phrase</div><div class="gloss">${q.answer.map(w => `<div class="g"><span class="eg">${esc(w.eg)}</span>${DB.arabic ? `<span class="ar-s" dir="rtl" lang="ar">${esc(w.ar)}</span>` : ''}<span class="gl">${esc(w.gloss)}${(q.optional || []).includes(w.eg) ? ' · facultatif' : ''}</span>${spk(w.ar, 'ar-EG')}</div>`).join('')}</div>${pronLine(goods[0])}`,
       after: () => `<div class="rule"><div class="label">La règle</div><p>${esc(q.rule)}</p>${q.tip ? `<p class="tip">💡 ${esc(q.tip)}</p>` : ''}</div>`

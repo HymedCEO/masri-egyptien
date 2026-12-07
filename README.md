@@ -14,6 +14,10 @@ Une vraie app sans défilement : 4 onglets en bas (Accueil, Situations, Scores, 
 
 Le réglage « Écrire mes réponses » (activé par défaut) transforme chaque exercice en saisie : mots, verbes (passé + présent), conjugaison, prix, phrases à traduire ou à construire. La correction est souple sur l'orthographe (accents, chadda, voyelles longues, q/', ch/sh, 3 facultatif), mais refuse un mot piège, la forme d'une autre personne et le j maghrébin à la place du g cairote.
 
+## Répondre à l'oral
+
+Le mode « 🎙️ Oral » (par défaut sur Android) remplace la saisie par la voix : la reconnaissance vocale gratuite du téléphone (arabe égyptien, réseau nécessaire) écoute la réponse, et un juge compare le squelette arabe à la bonne réponse (variantes d'article, de futur ح/ه, emphatiques proches), en refusant la forme d'une autre personne, le mot maghrébin, un mot piège ou un autre mot connu ; un prix dit en chiffres est comparé par sa valeur. Deux essais, puis la réponse ; « ⌨️ Clavier » en secours, et bascule automatique si le micro est refusé ou hors réseau. Les conjugaisons qui s'écrivent pareil en arabe pour deux personnes restent au clavier. Conception : Fable. Réglages → « Tester le micro » montre ce que le téléphone entend.
+
 ## Convertir et tout mélanger
 
 « Convertir € ⇄ £E » entraîne au calcul de tête (à 12 % près, taux du 7 décembre 2026 : 1 € ≈ 58,6 £E). « Tout mélangé » propose une série de 16 questions qui combine tous les exercices.
