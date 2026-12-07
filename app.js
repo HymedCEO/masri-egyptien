@@ -363,13 +363,14 @@
     let body = '';
     if (tab === 'dash') {
       const nu = nextUp(p), mv = masteredOf(VOC()), mb = masteredOf(VERB()), mc = conjMastered();
-      const stat = (n, tot, u) => `<span class="act-s">${ring(n, tot)}<small>${n}/${tot} ${u}</small></span>`;
+      const knownOf = list => list.filter(x => { const c = srsGet(x.id); return c && c.box >= 1; }).length;
+      const stat = (n, tot, u, k) => `<span class="act-s">${ring(k == null ? n : k, tot)}<small>${k == null ? `${n}/${tot} ${u}` : `<b>${k}</b>/${tot} ${u} connus<br>${n} maîtrisé${n > 1 ? 's' : ''}`}</small></span>`;
       body = `<section class="card stats">
           <div class="lvl"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${p.xp} XP</span></div>
           <div class="kpis"><div><b>🔥 ${streakOf(p)}</b><span>jour${streakOf(p) > 1 ? 's' : ''}</span></div><div><b>⭐ ${totalStars(p)}</b><span>étoiles</span></div><div><b>🏅 ${p.badges.length}</b><span>badges</span></div></div>
         </section>
         <button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>
-        <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots'))}${actTile('verb', stat(mb, VERB().length, 'verbes'))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes'))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
+        <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes'))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
         <div class="minirow"><button class="mixbtn act" data-act="mix">🎲 <b>Tout mélangé</b></button><button class="boardline" id="bl">🏆 <span id="blt">Classement…</span></button></div>`;
     } else if (tab === 'sit') {
       body = `<div class="tab-h"><h2>Mise en situation</h2><p class="muted">Quand tu connais les mots et les verbes, passe aux phrases.</p></div>
@@ -819,6 +820,13 @@
     } else c.box = 0;
     c.due = dayN() + IV[c.box]; c.n = (c.n || 0) + 1;
     p.srs[id] = c; save();
+    if (S) { S.saved = S.saved || {}; S.saved[id] = c.box; }
+  }
+  // Ligne qui confirme l'enregistrement après chaque réponse
+  function srsLine(id) {
+    const c = (P().srs || {})[id]; if (!c) return '';
+    const when = c.box === 0 ? 'revient plus tard aujourd\'hui' : c.box === 1 ? 'revient demain' : `revient dans ${IV[c.box]} jours`;
+    return `<div class="saved">${c.box >= 3 ? '🏆 Maîtrisé' : c.box >= 1 ? '📅 Enregistré' : '🔁 À revoir'} · ${when}${c.box === 2 ? ' (à écrire pour le maîtriser)' : ''}</div>`;
   }
   const isMastered = id => {
     const c = srsGet(id); if (c) return c.box >= 3;
@@ -907,7 +915,7 @@
       if (ok) { const b = speedBonus(); g += b; S.xp += b; P().xp += b; save(); refreshTop(); } else { S.fast = 0; S.mistakes.push(cfg.mistake); }
       app.querySelectorAll('.opt').forEach((el, i) => { el.classList.add('done'); if (opts[i].ok) el.classList.add('good'); else if (i === k) el.classList.add('bad'); });
       if (cfg.say) cfg.say();
-      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : idk ? 'Pas de souci, voici la réponse.' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.feedback(ok, o)}</div>`,
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : idk ? 'Pas de souci, voici la réponse.' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.srs ? srsLine(cfg.srs) : ''}${cfg.feedback(ok, o)}</div>`,
         `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     };
@@ -1033,6 +1041,7 @@
       ins.forEach((x, i) => x.classList.add(res[i] ? 'good' : 'bad'));
       if (cfg.say) cfg.say();
       const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.every(r => r === 'exact') ? 'Juste !' : 'C\'est bon !') : 'Pas tout à fait.'} ${gainHtml(g)}</div>
+          ${cfg.srs ? srsLine(cfg.srs) : ''}
           ${skip ? '' : `<div class="wres">${cfg.fields.map((f, i) => `<div>${f.label ? `<small>${esc(f.label)}</small> ` : ''}tu as écrit <b>${esc(ins[i].value.trim())}</b> ${verdictOf(res[i])}</div>`).join('')}</div>`}
           ${cfg.feedback(ok, vals, skip)}</div>${cfg.after ? cfg.after(ok, vals, skip) : ''}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
@@ -1267,10 +1276,13 @@
     const lvUp = levelOf(p.xp) > before;
     const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
     const mistakes = S.mistakes.slice(), step = S.step, all = S.items.slice();
+    const sv = Object.values(S.saved || {}), svOk = sv.filter(b => b >= 1).length;
+    const savedHtml = sv.length ? `<div class="saved big">📅 ${sv.length} mot${sv.length > 1 ? 's' : ''} et verbe${sv.length > 1 ? 's' : ''} enregistré${sv.length > 1 ? 's' : ''} dans ton calendrier : ${svOk} réussi${svOk > 1 ? 's' : ''}, ${sv.length - svOk} à revoir aujourd'hui.</div>` : '';
     const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l + ' → ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     app.className = 'shell';
     app.innerHTML = `<div class="body"><section class="card end">${starsMsg}<div class="big">${S.score} / ${n}</div><p class="lead">${msg}</p>
         <div class="xpwin">+${S.xp} XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
+        ${savedHtml}
         ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » !</div>` : ''}
         ${got.length ? `<div class="label">Nouveaux badges</div><div class="badges">${got.map(id => `<div class="badge got"><span>${BADGES[id].i}</span><b>${esc(BADGES[id].t)}</b></div>`).join('')}</div>` : ''}
         ${mistakes.length ? `<div class="label">À revoir</div><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul>` : ''}
