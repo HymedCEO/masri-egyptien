@@ -172,15 +172,15 @@ window.VERBES = [
   "conj": {
    "past": {
     "ana": {
-     "l": "gēt",
+     "l": "gét",
      "ar": "جيت"
     },
     "inta": {
-     "l": "gēt",
+     "l": "gét",
      "ar": "جيت"
     },
     "inti": {
-     "l": "gēti",
+     "l": "géti",
      "ar": "جيتي"
     },
     "huwa": {
@@ -192,11 +192,11 @@ window.VERBES = [
      "ar": "جت"
     },
     "i7na": {
-     "l": "gēna",
+     "l": "géna",
      "ar": "جينا"
     },
     "intu": {
-     "l": "gētu",
+     "l": "gétu",
      "ar": "جيتوا"
     },
     "huma": {
@@ -1149,7 +1149,7 @@ window.VERBES = [
    "presAr": "يطلب",
    "root": "ط-ل-ب"
   },
-  "note": "La racine ط-ل-ب est la même partout. Au restaurant, le serveur dira tuṭlub ēh ? (« qu'est-ce que vous commandez ? »)."
+  "note": "La racine ط-ل-ب est la même partout. Au restaurant, le serveur dira tuṭlub éh ? (« qu'est-ce que vous commandez ? »)."
  },
  {
   "id": "v14",
@@ -1967,15 +1967,15 @@ window.VERBES = [
   "conj": {
    "past": {
     "ana": {
-     "l": "qarēt",
+     "l": "qarét",
      "ar": "قريت"
     },
     "inta": {
-     "l": "qarēt",
+     "l": "qarét",
      "ar": "قريت"
     },
     "inti": {
-     "l": "qarēti",
+     "l": "qaréti",
      "ar": "قريتي"
     },
     "huwa": {
@@ -1987,11 +1987,11 @@ window.VERBES = [
      "ar": "قرت"
     },
     "i7na": {
-     "l": "qarēna",
+     "l": "qaréna",
      "ar": "قرينا"
     },
     "intu": {
-     "l": "qarētu",
+     "l": "qarétu",
      "ar": "قريتوا"
     },
     "huma": {
@@ -2300,7 +2300,7 @@ window.VERBES = [
    "presAr": "يرد",
    "root": "ر-د-د"
   },
-  "note": "Verbe à consonne doublée (racine ر-د-د) : au passé « j'ai répondu » se dit radēt au Caire. Mā raďich veut dire « il n'a pas répondu »."
+  "note": "Verbe à consonne doublée (racine ر-د-د) : au passé « j'ai répondu » se dit radét au Caire. Mā raďich veut dire « il n'a pas répondu »."
  },
  {
   "id": "v27",
@@ -2337,15 +2337,15 @@ window.VERBES = [
   "conj": {
    "past": {
     "ana": {
-     "l": "ichtarēt",
+     "l": "ichtarét",
      "ar": "اشتريت"
     },
     "inta": {
-     "l": "ichtarēt",
+     "l": "ichtarét",
      "ar": "اشتريت"
     },
     "inti": {
-     "l": "ichtarēti",
+     "l": "ichtaréti",
      "ar": "اشتريتي"
     },
     "huwa": {
@@ -2357,11 +2357,11 @@ window.VERBES = [
      "ar": "اشترت"
     },
     "i7na": {
-     "l": "ichtarēna",
+     "l": "ichtaréna",
      "ar": "اشترينا"
     },
     "intu": {
-     "l": "ichtarētu",
+     "l": "ichtarétu",
      "ar": "اشتريتوا"
     },
     "huma": {
@@ -2643,15 +2643,15 @@ window.VERBES = [
   "conj": {
    "past": {
     "ana": {
-     "l": "iďēt",
+     "l": "iďét",
      "ar": "اديت"
     },
     "inta": {
-     "l": "iďēt",
+     "l": "iďét",
      "ar": "اديت"
     },
     "inti": {
-     "l": "iďēti",
+     "l": "iďéti",
      "ar": "اديتي"
     },
     "huwa": {
@@ -2663,11 +2663,11 @@ window.VERBES = [
      "ar": "ادت"
     },
     "i7na": {
-     "l": "iďēna",
+     "l": "iďéna",
      "ar": "ادينا"
     },
     "intu": {
-     "l": "iďētu",
+     "l": "iďétu",
      "ar": "اديتوا"
     },
     "huma": {
@@ -4424,7 +4424,7 @@ window.VERBES = [
    "presAr": "يضع",
    "root": "و-ض-ع"
   },
-  "note": "Verbe identique au Maghreb (racine ح-ط-ط). Au passé, « j'ai mis » se dit 7aṭēt au Caire."
+  "note": "Verbe identique au Maghreb (racine ح-ط-ط). Au passé, « j'ai mis » se dit 7aṭét au Caire."
  },
  {
   "id": "v54",
@@ -4461,15 +4461,15 @@ window.VERBES = [
   "conj": {
    "past": {
     "ana": {
-     "l": "istaňēt",
+     "l": "istaňét",
      "ar": "استنيت"
     },
     "inta": {
-     "l": "istaňēt",
+     "l": "istaňét",
      "ar": "استنيت"
     },
     "inti": {
-     "l": "istaňēti",
+     "l": "istaňéti",
      "ar": "استنيتي"
     },
     "huwa": {
@@ -4481,11 +4481,11 @@ window.VERBES = [
      "ar": "استنت"
     },
     "i7na": {
-     "l": "istaňēna",
+     "l": "istaňéna",
      "ar": "استنينا"
     },
     "intu": {
-     "l": "istaňētu",
+     "l": "istaňétu",
      "ar": "استنيتوا"
     },
     "huma": {
@@ -4593,7 +4593,7 @@ window.VERBES = [
    "presAr": "يضيع",
    "root": "ض-ي-ع"
   },
-  "note": "Ce verbe de forme II est le même partout (racine ض-ي-ع). « J'ai perdu mon passeport » : ḍay̌a3t il-basbōr."
+  "note": "Ce verbe de forme II est le même partout (racine ض-ي-ع). « J'ai perdu mon passeport » : ḍay̌a3t il-basbôr."
  },
  {
   "id": "v56",
@@ -5091,20 +5091,20 @@ window.VERBES = [
    "presAr": "يحب",
    "root": "ح-ب-ب"
   },
-  "note": "La racine ح-ب-ب est commune, mais au Caire 7ab̌ veut seulement dire « aimer » : pour « vouloir », on dit 3āyiz. « J'ai aimé » se dit 7ab̌ēt.",
+  "note": "La racine ح-ب-ب est commune, mais au Caire 7ab̌ veut seulement dire « aimer » : pour « vouloir », on dit 3āyiz. « J'ai aimé » se dit 7ab̌ét.",
   "core": true,
   "conj": {
    "past": {
     "ana": {
-     "l": "7ab̌ēt",
+     "l": "7ab̌ét",
      "ar": "حبيت"
     },
     "inta": {
-     "l": "7ab̌ēt",
+     "l": "7ab̌ét",
      "ar": "حبيت"
     },
     "inti": {
-     "l": "7ab̌ēti",
+     "l": "7ab̌éti",
      "ar": "حبيتي"
     },
     "huwa": {
@@ -5116,11 +5116,11 @@ window.VERBES = [
      "ar": "حبت"
     },
     "i7na": {
-     "l": "7ab̌ēna",
+     "l": "7ab̌éna",
      "ar": "حبينا"
     },
     "intu": {
-     "l": "7ab̌ētu",
+     "l": "7ab̌étu",
      "ar": "حبيتوا"
     },
     "huma": {
@@ -5260,7 +5260,7 @@ window.VERBES = [
    "presAr": "يضحك",
    "root": "ض-ح-ك"
   },
-  "note": "La racine ض-ح-ك est la même ; le Caire dit ḍi7ik au passé, avec deux i. Ḍi7ik 3alēh veut dire « il s'est moqué de lui »."
+  "note": "La racine ض-ح-ك est la même ; le Caire dit ḍi7ik au passé, avec deux i. Ḍi7ik 3aléh veut dire « il s'est moqué de lui »."
  },
  {
   "id": "v67",

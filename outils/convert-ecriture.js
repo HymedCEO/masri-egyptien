@@ -6,13 +6,13 @@ const CARON = '\u030C';
 const conv = s => String(s)
   .replace(/9/g, 'q').replace(/5/g, 'kh')
   .replace(/(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])\1/giu, '$1' + CARON)                       // ancienne double lettre
-  .replace(/([aeiouāīūēō])(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])'/giu, '$1$2' + CARON)          // ancienne chadda v3 (apostrophe)
+  .replace(/([aeiouāīūéô])(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])'/giu, '$1$2' + CARON)          // ancienne chadda v3 (apostrophe)
   .replace(/2/g, "'")                                                                               // hamza
-  .normalize('NFD').replace(/[\u0300-\u036f]+/g, m => m)                                            // garde l'accent séparé (sinon ť ressemble à t')
-  .replace(/([aeiou])\u0304/g, (m, v) => ({ a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū' })[v])             // voyelles longues recomposées
+  .normalize('NFD').replace(/[\u0300-\u036f]+/g, m => m)                                            // garde l'accent séparé (sinon ť ressemble à t')
+  .replace(/([aeiou])\u0304/g, (m, v) => ({ a: 'ā', e: 'é', i: 'ī', o: 'ô', u: 'ū' })[v])             // voyelles longues recomposées
   .replace(/([sdtz])\u0323/g, (m, c) => ({ s: 'ṣ', d: 'ḍ', t: 'ṭ', z: 'ẓ' })[c])                  // emphatiques recomposées
   .replace(/([SDTZ])\u0323/g, (m, c) => ({ S: 'Ṣ', D: 'Ḍ', T: 'Ṭ', Z: 'Ẓ' })[c])
-  .replace(/([AEIOU])\u0304/g, (m, v) => ({ A: 'Ā', E: 'Ē', I: 'Ī', O: 'Ō', U: 'Ū' })[v]);
+  .replace(/([AEIOU])\u0304/g, (m, v) => ({ A: 'Ā', E: 'É', I: 'Ī', O: 'Ô', U: 'Ū' })[v]);
 module.exports = conv;
 if (require.main === module) {
   for (const [file, name] of [['data-ex1.js', 'EX1'], ['data-ex1-ma.js', 'EX1_MA'], ['data-ex2.js', 'EX2'], ['data-ex2-ma.js', 'EX2_MA']]) {

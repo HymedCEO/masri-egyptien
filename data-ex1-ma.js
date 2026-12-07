@@ -10,7 +10,7 @@ window.EX1_MA = [
         "eg": "Iy̌eh.",
         "egAr": "إيه",
         "ok": false,
-        "why": "Au Caire, ce son ressemble à ēh, qui veut dire « quoi ? ». Votre interlocuteur croira que vous n'avez pas entendu et répétera sa question."
+        "why": "Au Caire, ce son ressemble à éh, qui veut dire « quoi ? ». Votre interlocuteur croira que vous n'avez pas entendu et répétera sa question."
       },
       {
         "eg": "Aywa.",
@@ -25,7 +25,7 @@ window.EX1_MA = [
         "why": "Na3am est le « oui » du fos7a. Au Caire, on l'entend surtout quand on répond à un appel (« oui ? », « pardon ? »), et il sonne très formel comme simple « oui »."
       }
     ],
-    "rule": "Au Caire, « oui » se dit aywa (familier : āh) et « non » se dit la', avec un coup de glotte final à la place du lā du fos7a et du « lla » marocain. Le iy̌eh marocain n'existe pas en Égypte et se confond avec ēh (« quoi ? »). Le fos7a na3am reste compris, mais on le réserve aux situations formelles."
+    "rule": "Au Caire, « oui » se dit aywa (familier : āh) et « non » se dit la', avec un coup de glotte final à la place du lā du fos7a et du « lla » marocain. Le iy̌eh marocain n'existe pas en Égypte et se confond avec éh (« quoi ? »). Le fos7a na3am reste compris, mais on le réserve aux situations formelles."
   },
   {
     "id": "m1-02",
@@ -44,7 +44,7 @@ window.EX1_MA = [
         "eg": "3aychek.",
         "egAr": "عيشك",
         "ok": false,
-        "why": "3aychek est la formule algérienne. Au Caire, 3ēch veut dire « pain », et la formule n'a aucun sens de politesse."
+        "why": "3aychek est la formule algérienne. Au Caire, 3éch veut dire « pain », et la formule n'a aucun sens de politesse."
       },
       {
         "eg": "Law sama7t.",
@@ -75,13 +75,13 @@ window.EX1_MA = [
         "why": "Ayna est du fos7a pur. On vous comprendra, mais cela sonne comme un bulletin d'informations."
       },
       {
-        "eg": "Fēn ?",
+        "eg": "Fén ?",
         "egAr": "فين؟",
         "ok": true,
-        "why": "Fēn est presque votre fīn marocain : seule la voyelle s'ouvre en ē. Un Égyptien vous comprendra même si vous dites fīn, mais fēn sonne cairote."
+        "why": "Fén est presque votre fīn marocain : seule la voyelle s'ouvre en é. Un Égyptien vous comprendra même si vous dites fīn, mais fén sonne cairote."
       }
     ],
-    "rule": "Le marocain fīn et l'égyptien fēn viennent tous deux de fī ayn (« dans quel lieu ») ; ils s'écrivent même pareil (فين). Le Caire prononce la diphtongue ay en ē, alors que le Maroc la ferme en ī. En égyptien, le mot interrogatif se place volontiers en fin de phrase : il-mat7af fēn ? (« le musée, il est où ? »)."
+    "rule": "Le marocain fīn et l'égyptien fén viennent tous deux de fī ayn (« dans quel lieu ») ; ils s'écrivent même pareil (فين). Le Caire prononce la diphtongue ay en é, alors que le Maroc la ferme en ī. En égyptien, le mot interrogatif se place volontiers en fin de phrase : il-mat7af fén ? (« le musée, il est où ? »)."
   },
   {
     "id": "m1-04",
@@ -100,7 +100,7 @@ window.EX1_MA = [
         "eg": "Fuqāch ?",
         "egAr": "فوقاش؟",
         "ok": false,
-        "why": "Fuqāch est purement marocain et un Égyptien ne le reconnaîtra pas. Il pourrait même l'entendre comme fōq (« en haut »)."
+        "why": "Fuqāch est purement marocain et un Égyptien ne le reconnaîtra pas. Il pourrait même l'entendre comme fôq (« en haut »)."
       },
       {
         "eg": "Matā ?",
@@ -131,13 +131,13 @@ window.EX1_MA = [
         "why": "Mādhā est du fos7a littéraire. Il est compris, mais il sonne comme un manuel scolaire."
       },
       {
-        "eg": "Ēh ?",
+        "eg": "Éh ?",
         "egAr": "إيه؟",
         "ok": true,
-        "why": "Ēh est le « quoi » égyptien. On l'utilise seul ou en fin de phrase : da ēh ? (« c'est quoi, ça ? »)."
+        "why": "Éh est le « quoi » égyptien. On l'utilise seul ou en fin de phrase : da éh ? (« c'est quoi, ça ? »)."
       }
     ],
-    "rule": "Le marocain āch et l'égyptien ēh viennent tous deux de l'expression du fos7a ay' chay' (« quelle chose »), qui a évolué différemment ; chnū y ajoute un pronom (ach + huwa). Ēh se place en général après ce qu'il interroge : ismak ēh ? (« tu t'appelles comment ? »). Attention au piège : ēh ressemble au « oui » marocain iy̌eh."
+    "rule": "Le marocain āch et l'égyptien éh viennent tous deux de l'expression du fos7a ay' chay' (« quelle chose »), qui a évolué différemment ; chnū y ajoute un pronom (ach + huwa). Éh se place en général après ce qu'il interroge : ismak éh ? (« tu t'appelles comment ? »). Attention au piège : éh ressemble au « oui » marocain iy̌eh."
   },
   {
     "id": "m1-06",
@@ -181,16 +181,16 @@ window.EX1_MA = [
         "why": "Jūj est propre au Maroc. Un Égyptien ne le reconnaîtra pas comme un chiffre."
       },
       {
-        "eg": "Gōz.",
+        "eg": "Gôz.",
         "egAr": "جوز",
         "ok": false,
-        "why": "C'est un faux ami : au Caire, gōz veut dire « une paire » ou « un mari ». Il vient bien de la même racine que votre jūj, mais il ne sert pas à compter."
+        "why": "C'est un faux ami : au Caire, gôz veut dire « une paire » ou « un mari ». Il vient bien de la même racine que votre jūj, mais il ne sert pas à compter."
       },
       {
-        "eg": "Itnēn.",
+        "eg": "Itnén.",
         "egAr": "اتنين",
         "ok": true,
-        "why": "Itnēn est le chiffre deux en égyptien. Le th du fos7a devient t au Caire."
+        "why": "Itnén est le chiffre deux en égyptien. Le th du fos7a devient t au Caire."
       },
       {
         "eg": "Ithnān.",
@@ -199,7 +199,7 @@ window.EX1_MA = [
         "why": "Ithnān est la forme du fos7a. Elle est comprise, mais le th et la terminaison sonnent très scolaires."
       }
     ],
-    "rule": "Le marocain jūj vient de zawj (« paire », racine ز-و-ج), alors que l'égyptien itnēn vient du fos7a ithnān (racine ث-ن-ي). En égyptien, zawj est devenu gōz : gōz gazma (« une paire de chaussures »), gōzi (« mon mari »). Le ث du fos7a se prononce t au Caire : talāta (trois), itnēn (deux)."
+    "rule": "Le marocain jūj vient de zawj (« paire », racine ز-و-ج), alors que l'égyptien itnén vient du fos7a ithnān (racine ث-ن-ي). En égyptien, zawj est devenu gôz : gôz gazma (« une paire de chaussures »), gôzi (« mon mari »). Le ث du fos7a se prononce t au Caire : talāta (trois), itnén (deux)."
   },
   {
     "id": "m1-08",
@@ -215,10 +215,10 @@ window.EX1_MA = [
         "why": "C'est un faux ami : au Caire, ṭabla désigne la darbouka, le tambour. Demander une ṭabla au restaurant fera sourire le serveur."
       },
       {
-        "eg": "Ṭarabēza.",
+        "eg": "Ṭarabéza.",
         "egAr": "ترابيزة",
         "ok": true,
-        "why": "Ṭarabēza est le mot courant pour « table » en Égypte. On dit ṭarabēza l-itnēn pour une table pour deux."
+        "why": "Ṭarabéza est le mot courant pour « table » en Égypte. On dit ṭarabéza l-itnén pour une table pour deux."
       },
       {
         "eg": "Mā'ida.",
@@ -227,7 +227,7 @@ window.EX1_MA = [
         "why": "Mā'ida est du fos7a et évoque plutôt un banquet ou le titre d'une sourate. Personne ne l'emploie pour réserver une table."
       }
     ],
-    "rule": "Le marocain ṭabla vient de l'espagnol et du français « table », alors que l'égyptien ṭarabēza vient du grec trapeza, par l'italien et le turc. En égyptien, ṭabla (racine ط-ب-ل, comme le fos7a ṭabl, « tambour ») désigne la darbouka. Le fos7a mā'ida reste réservé aux textes et à la langue soutenue."
+    "rule": "Le marocain ṭabla vient de l'espagnol et du français « table », alors que l'égyptien ṭarabéza vient du grec trapeza, par l'italien et le turc. En égyptien, ṭabla (racine ط-ب-ل, comme le fos7a ṭabl, « tambour ») désigne la darbouka. Le fos7a mā'ida reste réservé aux textes et à la langue soutenue."
   },
   {
     "id": "m1-09",
@@ -243,19 +243,19 @@ window.EX1_MA = [
         "why": "Ghurfa est le mot du fos7a, qu'on lit sur les panneaux d'hôtels. Il est compris, mais on ne l'emploie pas à l'oral."
       },
       {
-        "eg": "Bēt.",
+        "eg": "Bét.",
         "egAr": "بيت",
         "ok": false,
-        "why": "C'est un faux ami : en égyptien, bēt veut dire « maison ». Si vous demandez un bēt à l'hôtel, on croira que vous voulez louer une maison."
+        "why": "C'est un faux ami : en égyptien, bét veut dire « maison ». Si vous demandez un bét à l'hôtel, on croira que vous voulez louer une maison."
       },
       {
-        "eg": "Ōḍa.",
+        "eg": "Ôḍa.",
         "egAr": "أوضة",
         "ok": true,
-        "why": "Ōḍa est le mot courant pour « chambre » ou « pièce » au Caire. On dit ōḍa l-itnēn pour une chambre double."
+        "why": "Ôḍa est le mot courant pour « chambre » ou « pièce » au Caire. On dit ôḍa l-itnén pour une chambre double."
       }
     ],
-    "rule": "L'égyptien ōḍa vient du turc oda, héritage de la période ottomane. Le marocain bīt et l'égyptien bēt viennent de la même racine ب-ي-ت (passer la nuit), mais le marocain a gardé le sens de « pièce » et l'égyptien celui de « maison ». Le fos7a ghurfa (racine غ-ر-ف) est écrit partout mais peu dit."
+    "rule": "L'égyptien ôḍa vient du turc oda, héritage de la période ottomane. Le marocain bīt et l'égyptien bét viennent de la même racine ب-ي-ت (passer la nuit), mais le marocain a gardé le sens de « pièce » et l'égyptien celui de « maison ». Le fos7a ghurfa (racine غ-ر-ف) est écrit partout mais peu dit."
   },
   {
     "id": "m1-10",
@@ -339,7 +339,7 @@ window.EX1_MA = [
         "why": "Bi-kām (« à combien ? ») est la question naturelle au souk. On dit da bi-kām ? (« ça, c'est combien ? »)."
       }
     ],
-    "rule": "Bi-kām est formé de bi- (« pour, à ») + kām (« combien »), du fos7a bi-kam. Le marocain bch7āl contient aussi bi-, mais avec ch7āl (de ay' chay' 7āl). On répond avec bi- : bi-3achara genēh (« dix livres »). Pour « combien » sans prix, on dit kām : 3andak kām sana ? (« quel âge as-tu ? »)."
+    "rule": "Bi-kām est formé de bi- (« pour, à ») + kām (« combien »), du fos7a bi-kam. Le marocain bch7āl contient aussi bi-, mais avec ch7āl (de ay' chay' 7āl). On répond avec bi- : bi-3achara genéh (« dix livres »). Pour « combien » sans prix, on dit kām : 3andak kām sana ? (« quel âge as-tu ? »)."
   },
   {
     "id": "m1-13",
@@ -526,16 +526,16 @@ window.EX1_MA = [
         "eg": "Miy̌a dirham.",
         "egAr": "مية درهم",
         "ok": false,
-        "why": "Le dirham n'a pas cours en Égypte : on compte en genēh (livre) et en qirch (piastre). De plus, miy̌a ne prend pas cette forme devant un nom."
+        "why": "Le dirham n'a pas cours en Égypte : on compte en genéh (livre) et en qirch (piastre). De plus, miy̌a ne prend pas cette forme devant un nom."
       },
       {
-        "eg": "Mīt genēh.",
+        "eg": "Mīt genéh.",
         "egAr": "مية جنيه",
         "ok": true,
-        "why": "Devant un nom, miy̌a devient mīt : mīt genēh (cent livres). Notez le g de genēh, prononciation cairote du ج."
+        "why": "Devant un nom, miy̌a devient mīt : mīt genéh (cent livres). Notez le g de genéh, prononciation cairote du ج."
       }
     ],
-    "rule": "Miy̌a (racine م-ء-ي, fos7a mi'a) devient mīt à l'état construit, c'est-à-dire devant le nom compté : mīt genēh, mīt sana. Le marocain dit simplement mya derhem. La monnaie égyptienne est le genēh (de l'anglais guinea), divisé en 100 qirch, et le ج se prononce g au Caire."
+    "rule": "Miy̌a (racine م-ء-ي, fos7a mi'a) devient mīt à l'état construit, c'est-à-dire devant le nom compté : mīt genéh, mīt sana. Le marocain dit simplement mya derhem. La monnaie égyptienne est le genéh (de l'anglais guinea), divisé en 100 qirch, et le ج se prononce g au Caire."
   },
   {
     "id": "m1-20",
@@ -545,10 +545,10 @@ window.EX1_MA = [
     "fr": "Deux cafés sans sucre.",
     "options": [
       {
-        "eg": "Gōz qahwa sāda.",
+        "eg": "Gôz qahwa sāda.",
         "egAr": "جوز قهوة سادة",
         "ok": false,
-        "why": "Gōz veut dire « une paire » ou « un mari » au Caire. Le serveur comprendra peut-être, mais la phrase sonne bizarre."
+        "why": "Gôz veut dire « une paire » ou « un mari » au Caire. Le serveur comprendra peut-être, mais la phrase sonne bizarre."
       },
       {
         "eg": "Jūj d l-qhāwi bla suǩar.",
@@ -557,19 +557,19 @@ window.EX1_MA = [
         "why": "Jūj, d (« de ») et bla sont tous marocains. Seul suǩar serait reconnu par le serveur."
       },
       {
-        "eg": "Itnēn qahwa mazbūṭ.",
+        "eg": "Itnén qahwa mazbūṭ.",
         "egAr": "اتنين قهوة مظبوط",
         "ok": false,
         "why": "C'est un vrai piège : mazbūṭ veut dire « juste dosé », c'est-à-dire avec un sucre moyen. Vous recevriez deux cafés sucrés."
       },
       {
-        "eg": "Itnēn qahwa sāda.",
+        "eg": "Itnén qahwa sāda.",
         "egAr": "اتنين قهوة سادة",
         "ok": true,
-        "why": "Pour commander, l'Égyptien met le chiffre devant le nom au singulier : itnēn qahwa. Sāda (« nature ») veut dire sans sucre."
+        "why": "Pour commander, l'Égyptien met le chiffre devant le nom au singulier : itnén qahwa. Sāda (« nature ») veut dire sans sucre."
       }
     ],
-    "rule": "Au café égyptien, on précise le sucre par un mot : sāda (sans), 3ala r-rī7a (à peine), mazbūṭ (moyen), ziyāda (très sucré). Pour commander, on dit chiffre + nom au singulier (itnēn qahwa, talāta chāy), sans le d marocain. Dans qahwa (racine ق-ه-و), le ق (q) se prononce ' (coup de glotte) au Caire : qahwa se dit 'ahwa."
+    "rule": "Au café égyptien, on précise le sucre par un mot : sāda (sans), 3ala r-rī7a (à peine), mazbūṭ (moyen), ziyāda (très sucré). Pour commander, on dit chiffre + nom au singulier (itnén qahwa, talāta chāy), sans le d marocain. Dans qahwa (racine ق-ه-و), le ق (q) se prononce ' (coup de glotte) au Caire : qahwa se dit 'ahwa."
   },
   {
     "id": "m1-21",
@@ -594,7 +594,7 @@ window.EX1_MA = [
         "eg": "Il-7isāb 3aychek.",
         "egAr": "الحساب عيشك",
         "ok": false,
-        "why": "3aychek est la formule algérienne. Au Caire, 3ēch veut dire « pain » : la phrase n'a pas de sens."
+        "why": "3aychek est la formule algérienne. Au Caire, 3éch veut dire « pain » : la phrase n'a pas de sens."
       }
     ],
     "rule": "7isāb vient de la racine ح-س-ب (compter), comme le fos7a 7isāb. Le marocain réduit les voyelles courtes (l-7sāb), alors que l'égyptien les garde (il-7isāb) et dit il- au lieu de l- pour l'article. Pour payer, on dit ana 7adfa3 (« c'est moi qui paie ») : le 7a- + a- de 7adfa3 dit déjà « je », et ana sert ici à insister."
@@ -686,12 +686,12 @@ window.EX1_MA = [
   {
     "id": "m1-25",
     "theme": "Conjugaison",
-    "dz": "Chnū bghīti ? (à une fem̌e)",
+    "dz": "Chnū bghīti ? (à une femme)",
     "dzAr": "شنو بغيتي؟",
     "fr": "Qu'est-ce que tu veux ? (à une femme)",
     "options": [
       {
-        "eg": "3āyiz ēh ?",
+        "eg": "3āyiz éh ?",
         "egAr": "عايز إيه؟",
         "ok": false,
         "why": "3āyiz est la forme masculine. Une femme comprendra, mais la phrase n'est pas accordée."
@@ -703,13 +703,13 @@ window.EX1_MA = [
         "why": "Chnū et bghīti sont marocains tous les deux. Une Égyptienne ne reconnaîtra pas la question."
       },
       {
-        "eg": "3ayza ēh ?",
+        "eg": "3ayza éh ?",
         "egAr": "عايزة إيه؟",
         "ok": true,
-        "why": "3ayza est le participe féminin, et ēh se place à la fin. L'ordre est donc inversé par rapport à votre chnū bghīti."
+        "why": "3ayza est le participe féminin, et éh se place à la fin. L'ordre est donc inversé par rapport à votre chnū bghīti."
       }
     ],
-    "rule": "Le participe 3āyiz s'accorde comme un adjectif : 3āyiz (masculin), 3ayza (féminin), 3ayzīn (pluriel). Le marocain marque le féminin par -i sur le verbe (bghīti), alors que l'égyptien le marque par -a sur le participe. Le mot interrogatif ēh se met après le verbe, à l'inverse du marocain."
+    "rule": "Le participe 3āyiz s'accorde comme un adjectif : 3āyiz (masculin), 3ayza (féminin), 3ayzīn (pluriel). Le marocain marque le féminin par -i sur le verbe (bghīti), alors que l'égyptien le marque par -a sur le participe. Le mot interrogatif éh se met après le verbe, à l'inverse du marocain."
   },
   {
     "id": "m1-26",
@@ -742,7 +742,7 @@ window.EX1_MA = [
   {
     "id": "m1-27",
     "theme": "Verbes",
-    "dz": "Kanqaľeb 3la l-otēl.",
+    "dz": "Kanqaľeb 3la l-otél.",
     "dzAr": "كنقلب على الأوطيل",
     "fr": "Je cherche l'hôtel.",
     "options": [
@@ -762,7 +762,7 @@ window.EX1_MA = [
         "eg": "Badaw̌ar 3ala l-fondoq.",
         "egAr": "بدور على الفندق",
         "ok": true,
-        "why": "Daw̌ar 3ala est le « chercher » égyptien, avec bi- pour le présent et a- pour « je ». Au Caire, on dit aussi bien il-fondoq que il-otēl."
+        "why": "Daw̌ar 3ala est le « chercher » égyptien, avec bi- pour le présent et a- pour « je ». Au Caire, on dit aussi bien il-fondoq que il-otél."
       }
     ],
     "rule": "Le verbe égyptien daw̌ar 3ala vient de la racine د-و-ر (tourner) : on « tourne autour » de ce qu'on cherche. Le marocain qaľeb 3la vient de ق-ل-ب (retourner) : on « retourne » les choses pour trouver. Au Caire, qaľib a gardé le seul sens concret de « retourner »."
@@ -831,16 +831,16 @@ window.EX1_MA = [
     "fr": "Où sont les toilettes ?",
     "options": [
       {
-        "eg": "Fēn bēt il-may̌a ?",
+        "eg": "Fén bét il-may̌a ?",
         "egAr": "فين بيت المية؟",
         "ok": false,
-        "why": "C'est une traduction mot à mot : au Caire, bēt il-may̌a voudrait dire « la maison de l'eau ». On vous comprendra peut-être, mais ce n'est pas l'expression."
+        "why": "C'est une traduction mot à mot : au Caire, bét il-may̌a voudrait dire « la maison de l'eau ». On vous comprendra peut-être, mais ce n'est pas l'expression."
       },
       {
-        "eg": "Il-7am̌ām fēn ?",
+        "eg": "Il-7am̌ām fén ?",
         "egAr": "الحمام فين؟",
         "ok": true,
-        "why": "Au Caire, 7am̌ām désigne les toilettes et la salle de bains. Le mot interrogatif fēn se met naturellement à la fin."
+        "why": "Au Caire, 7am̌ām désigne les toilettes et la salle de bains. Le mot interrogatif fén se met naturellement à la fin."
       },
       {
         "eg": "Fīn kāyn bīt l-ma ?",
@@ -849,7 +849,7 @@ window.EX1_MA = [
         "why": "Kāyn et bīt l-ma sont marocains. Seul fīn serait reconnu."
       }
     ],
-    "rule": "C'est un faux ami classique : au Maroc, le 7am̌ām est le bain public, alors qu'au Caire, c'est la salle de bains ou les toilettes. Le mot vient de la racine ح-م-م (chauffer). L'égyptien n'utilise pas kāyn (« il y a ») dans cette question : il met simplement le nom puis fēn."
+    "rule": "C'est un faux ami classique : au Maroc, le 7am̌ām est le bain public, alors qu'au Caire, c'est la salle de bains ou les toilettes. Le mot vient de la racine ح-م-م (chauffer). L'égyptien n'utilise pas kāyn (« il y a ») dans cette question : il met simplement le nom puis fén."
   },
   {
     "id": "m1-31",
@@ -924,7 +924,7 @@ window.EX1_MA = [
         "eg": "Ghīr kanchūf.",
         "egAr": "غير كنشوف",
         "ok": false,
-        "why": "Ghīr au sens de « seulement » et le préfixe ka- sont marocains. Au Caire, ghēr veut dire « autre que » ou « sans »."
+        "why": "Ghīr au sens de « seulement » et le préfixe ka- sont marocains. Au Caire, ghér veut dire « autre que » ou « sans »."
       },
       {
         "eg": "Batfařag baš.",
@@ -1050,7 +1050,7 @@ window.EX1_MA = [
   {
     "id": "m1-38",
     "theme": "Hôtel",
-    "dz": "3andi réservation.",
+    "dz": "3andi réservation.",
     "dzAr": "عندي ريزيرفاسيون",
     "fr": "J'ai une réservation.",
     "options": [
@@ -1067,13 +1067,13 @@ window.EX1_MA = [
         "why": "7agz est le mot égyptien pour « réservation ». On ajoute volontiers bi-sm (« au nom de ») et son nom."
       },
       {
-        "eg": "3andi rizirvāsyōn.",
+        "eg": "3andi rizirvāsyôn.",
         "egAr": "عندي ريزرفاسيون",
         "ok": false,
         "why": "Le mot français, très courant au Maroc, n'est pas utilisé au Caire. On y emprunte plutôt à l'anglais, ou on dit 7agz."
       }
     ],
-    "rule": "7agz vient de la racine ح-ج-ز (retenir, réserver), comme le fos7a 7ajz. Au Caire, le ج se prononce toujours g dur : 7agz, gamīl, genēh. Le marocain emprunte au français (réservation), alors que l'égyptien garde le mot arabe ou emprunte à l'anglais."
+    "rule": "7agz vient de la racine ح-ج-ز (retenir, réserver), comme le fos7a 7ajz. Au Caire, le ج se prononce toujours g dur : 7agz, gamīl, genéh. Le marocain emprunte au français (réservation), alors que l'égyptien garde le mot arabe ou emprunte à l'anglais."
   },
   {
     "id": "m1-39",
@@ -1111,16 +1111,16 @@ window.EX1_MA = [
     "fr": "La chambre n'est pas propre.",
     "options": [
       {
-        "eg": "Il-ōḍa māchi naḍīfa.",
+        "eg": "Il-ôḍa māchi naḍīfa.",
         "egAr": "الأوضة ماشي نضيفة",
         "ok": false,
         "why": "C'est le piège de māchi : au Caire, il veut dire « d'accord ». Le réceptionniste entendra « la chambre, d'accord, propre »."
       },
       {
-        "eg": "Il-ōḍa mich naḍīfa.",
+        "eg": "Il-ôḍa mich naḍīfa.",
         "egAr": "الأوضة مش نضيفة",
         "ok": true,
-        "why": "Mich nie l'adjectif, et naḍīfa s'accorde avec ōḍa, qui est féminin. C'est la plainte claire et polie."
+        "why": "Mich nie l'adjectif, et naḍīfa s'accorde avec ôḍa, qui est féminin. C'est la plainte claire et polie."
       },
       {
         "eg": "L-bīt māchi nqi.",
@@ -1139,16 +1139,16 @@ window.EX1_MA = [
     "fr": "Quel est le mot de passe du wifi ?",
     "options": [
       {
-        "eg": "Il-bāsword dyāl il-wāy-fāy ēh ?",
+        "eg": "Il-bāsword dyāl il-wāy-fāy éh ?",
         "egAr": "الباسورد ديال الواي فاي إيه؟",
         "ok": false,
         "why": "La structure est égyptienne, mais dyāl est marocain. Au Caire, on dit bitā3."
       },
       {
-        "eg": "Il-bāsword bitā3 il-wāy-fāy ēh ?",
+        "eg": "Il-bāsword bitā3 il-wāy-fāy éh ?",
         "egAr": "الباسورد بتاع الواي فاي إيه؟",
         "ok": true,
-        "why": "Bitā3 remplace votre dyāl, et ēh se met à la fin. On prononce wifi à l'anglaise, wāy-fāy."
+        "why": "Bitā3 remplace votre dyāl, et éh se met à la fin. On prononce wifi à l'anglaise, wāy-fāy."
       },
       {
         "eg": "Chnū hūwa il-bāsword bitā3 il-wāy-fāy ?",
@@ -1167,25 +1167,25 @@ window.EX1_MA = [
     "fr": "Je veux une chambre pour deux nuits.",
     "options": [
       {
-        "eg": "3āyiz ōḍa li-tnēn layāli.",
+        "eg": "3āyiz ôḍa li-tnén layāli.",
         "egAr": "عايز أوضة لاتنين ليالي",
         "ok": false,
-        "why": "La phrase est compréhensible, mais l'égyptien n'utilise pas itnēn + pluriel pour deux. Il emploie la forme du duel."
+        "why": "La phrase est compréhensible, mais l'égyptien n'utilise pas itnén + pluriel pour deux. Il emploie la forme du duel."
       },
       {
-        "eg": "Bghīt ōḍa l-jūj lyāli.",
+        "eg": "Bghīt ôḍa l-jūj lyāli.",
         "egAr": "بغيت أوضة لجوج ليالي",
         "ok": false,
-        "why": "Bghīt et jūj sont marocains. Seul le mot ōḍa sera reconnu."
+        "why": "Bghīt et jūj sont marocains. Seul le mot ôḍa sera reconnu."
       },
       {
-        "eg": "3āyiz ōḍa li-lēltēn.",
+        "eg": "3āyiz ôḍa li-léltén.",
         "egAr": "عايز أوضة لليلتين",
         "ok": true,
-        "why": "Lēltēn est le duel égyptien de lēla (« nuit ») : la terminaison -ēn signifie « deux ». C'est exactement la forme du fos7a laylatayn."
+        "why": "Léltén est le duel égyptien de léla (« nuit ») : la terminaison -én signifie « deux ». C'est exactement la forme du fos7a laylatayn."
       }
     ],
-    "rule": "L'égyptien a gardé le duel du fos7a (-ayn → -ēn) pour les noms courants : lēltēn (deux nuits), yumēn (deux jours), mitēn (deux cents). Le marocain l'a perdu et dit jūj + pluriel. Lēla vient de la racine ل-ي-ل (nuit)."
+    "rule": "L'égyptien a gardé le duel du fos7a (-ayn → -én) pour les noms courants : léltén (deux nuits), yumén (deux jours), mitén (deux cents). Le marocain l'a perdu et dit jūj + pluriel. Léla vient de la racine ل-ي-ل (nuit)."
   },
   {
     "id": "m1-43",
@@ -1195,7 +1195,7 @@ window.EX1_MA = [
     "fr": "Sans piment, s'il te plaît.",
     "options": [
       {
-        "eg": "Min ghēr 7ař law sama7t.",
+        "eg": "Min ghér 7ař law sama7t.",
         "egAr": "من غير حر لو سمحت",
         "ok": false,
         "why": "C'est un faux ami : en égyptien, 7ař veut dire « la chaleur » (il-gaw' 7ař, « il fait chaud »). Le serveur ne comprendra pas que vous parlez de piment."
@@ -1207,13 +1207,13 @@ window.EX1_MA = [
         "why": "Bla et 3afāk sont maghrébins, et l-7āř n'est pas le mot égyptien pour le piment. Le serveur ne comprendra pas votre demande."
       },
       {
-        "eg": "Min ghēr chaṭ̌a law sama7t.",
+        "eg": "Min ghér chaṭ̌a law sama7t.",
         "egAr": "من غير شطة لو سمحت",
         "ok": true,
-        "why": "Chaṭ̌a est le piment ou la sauce pimentée en Égypte, et min ghēr veut dire « sans ». C'est la phrase à dire au comptoir de kochari."
+        "why": "Chaṭ̌a est le piment ou la sauce pimentée en Égypte, et min ghér veut dire « sans ». C'est la phrase à dire au comptoir de kochari."
       }
     ],
-    "rule": "« Sans » se dit min ghēr en égyptien (littéralement « d'autre que », racine غ-ي-ر), là où le marocain dit bla, du fos7a bi-lā. Le fos7a 7āř (racine ح-ر-ر, chaleur) a pris le sens de « pimenté » au Maroc, mais pas au Caire. Pour « pimenté », l'égyptien dit 7ařāq ou fīh chaṭ̌a."
+    "rule": "« Sans » se dit min ghér en égyptien (littéralement « d'autre que », racine غ-ي-ر), là où le marocain dit bla, du fos7a bi-lā. Le fos7a 7āř (racine ح-ر-ر, chaleur) a pris le sens de « pimenté » au Maroc, mais pas au Caire. Pour « pimenté », l'égyptien dit 7ařāq ou fīh chaṭ̌a."
   },
   {
     "id": "m1-44",
@@ -1232,7 +1232,7 @@ window.EX1_MA = [
         "eg": "Arū7 il-mat7af ižāy ?",
         "egAr": "أروح المتحف إزاي؟",
         "ok": true,
-        "why": "A- marque « je », et ižāy (« comment ») se place à la fin, comme fēn et imta. C'est la question naturelle à poser à un passant."
+        "why": "A- marque « je », et ižāy (« comment ») se place à la fin, comme fén et imta. C'est la question naturelle à poser à un passant."
       },
       {
         "eg": "Kifāch nmchi l l-mat7af ?",

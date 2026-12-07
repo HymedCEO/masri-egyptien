@@ -1,11 +1,11 @@
 // Convertit les mots arabizi cités dans les explications vers la règle v4, sans toucher au français.
 const fs = require('fs'), path = require('path');
 const conv = require('./convert-ecriture.js');
-const C = "(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])", V = '[aeiouāīūēō]';
+const C = "(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])", V = '[aeiouāīūéô]';
 const isArabizi = w => {
   const n = w.normalize('NFD');
   if (/[0-9]/.test(w) && /\p{L}/u.test(w) && /[23579]/.test(w)) return true;
-  if (/[āīūēōṣḍṭẓ]/u.test(w)) return true;
+  if (/[āīūéôṣḍṭẓ]/u.test(w)) return true;
   if (new RegExp(V + C + "'" + V, 'iu').test(n)) return true;
   return false;
 };

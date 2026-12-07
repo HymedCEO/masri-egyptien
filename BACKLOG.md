@@ -23,7 +23,7 @@ Idées à faire plus tard, par ordre de priorité. Rien d'urgent.
 
 ## 2. Doutes linguistiques à faire valider par Hymed et Myriam
 
-- Vocabulaire maghrébin : wīna, āchmen, chbāb, orānj, kuvirta, larē, tiki, dāb, gichē, wje3.
+- Vocabulaire maghrébin : wīna, āchmen, chbāb, orānj, kuvirta, laré, tiki, dāb, giché, wje3.
 - Verbes : ḍ̌a / yḍ̌i (algérien), 3ay̌eṭ, sala, 7aw̌es, tqaľeq.
 - 3āyiz est présenté comme un participe (passé : kān 3āyiz).
 - Certaines formes cairotes sont données raccourcies (bitakli).

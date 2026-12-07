@@ -453,7 +453,7 @@
     const ex = [5, 20, 50, 100, 200].map(n => { const s = NUM.say(n); return `<tr><td><b>${n} £E</b></td><td>${esc(s.lat)}${pronLine(s.lat)}</td><td>${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(s.ar)}</span>` : ''}<button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></td></tr>`; }).join('');
     infoPage(`<section class="card">
       <h2>L'argent en Égypte</h2>
-      <p>La monnaie est la <b>livre égyptienne</b> (EGP, notée <b>LE</b> ou <b>£E</b>). Au Caire, on dit <b>gnēh</b> (جنيه). Une livre vaut 100 piastres, en égyptien <b>qirch</b> (قرش), qui se prononce <b>'irch</b>. On ne les voit presque plus que dans « nuṣ̌ gnēh », une demi-livre.</p>
+      <p>La monnaie est la <b>livre égyptienne</b> (EGP, notée <b>LE</b> ou <b>£E</b>). Au Caire, on dit <b>gnéh</b> (جنيه). Une livre vaut 100 piastres, en égyptien <b>qirch</b> (قرش), qui se prononce <b>'irch</b>. On ne les voit presque plus que dans « nuṣ̌ gnéh », une demi-livre.</p>
       <div class="label">Billets et pièces</div>
       <p>Billets de 5, 10, 20, 50, 100 et 200 livres (les billets de 10 et 20 récents sont en plastique). Pièces de 50 piastres et de 1 livre.</p>
       <div class="label">Le taux (à vérifier avant de partir)</div>
@@ -465,7 +465,7 @@
       <div class="label">Bonne nouvelle pour un Maghrébin</div>
       <p>Pas de piège des centimes comme en Algérie : un prix annoncé est un prix en livres. « Miy̌a » veut vraiment dire 100 £E.</p></section>
       <section class="card"><h2>Comment on dit un prix</h2>
-      <p>L'unité se dit avant la dizaine, comme chez toi. Le prix se termine par <b>gnēh</b>. Pour 2 livres, on dit <b>gnēhēn</b>.</p>
+      <p>L'unité se dit avant la dizaine, comme chez toi. Le prix se termine par <b>gnéh</b>. Pour 2 livres, on dit <b>gnéhén</b>.</p>
       <table class="mtable">${ex}</table>
       <div class="actions"><button class="btn primary" id="m-say">Dire un prix</button><button class="btn primary" id="m-hear">Comprendre un prix</button></div></section>
       <p class="muted">Sources du taux et des usages : 3ommla.com (moyenne des banques égyptiennes, ${RATE_DATE}) et le guide « Money in Egypt » de Pure Nile Tours.</p>`);
@@ -481,7 +481,7 @@
         row('kh', 'خ', "khalāṣ, khubz"), row('gh', 'غ (comme le R français)', 'ghāli'), row('q', 'ق', 'qahwa, ma laqitch'),
         row('k', 'ك', "kitīr, kway'is"), row("'", 'ء (hamza)', "la', su'āl"), row('ch', 'ش', 'chukran'),
         row('g / j', 'ج', 'g au Caire, j au Maghreb'), row('ṣ ḍ ṭ ẓ', 'ص ض ط ظ', 'lettres emphatiques'),
-        row('ˇ', 'chadda (lettre doublée)', "7am̌ām = حمّام, siťa = ستّة"), row('ā ī ū ē ō', 'voyelles longues', 'māchi, fēn')].join('')}</table>
+        row('ˇ', 'chadda (lettre doublée)', "7am̌ām = حمّام, siťa = ستّة"), row('ā ī ū', 'a, i, ou longs (le ī a une barre)', 'māchi, kitīr, kūra'), row('é', 'é long, comme dans « été » (jamais « eu »)', 'fén, gnéh, bét'), row('ô', 'o long, comme dans « côte »', 'yôm, lôn')].join('')}</table>
       <div class="label">Le ق au Caire</div>
       <p>On écrit toujours la vraie lettre, <b>q</b>, mais au Caire elle se prononce comme une hamza, un petit arrêt de la voix noté <b>'</b>. L'application l'affiche sous chaque mot : <b>qahwa</b>, se prononce <b>'ahwa</b>.</p>
       <div class="label">La chadda</div>
@@ -762,7 +762,7 @@
     if (fo) opts.push({ lat: fo.lat, why: 'La dizaine est placée avant l\'unité, à la française. En arabe, on dit l\'unité d\'abord : khamsa w 3ichrīn = 25.' });
     const mh = NUM.maghrebHundreds(n, P().lang);
     if (mh) opts.push({ lat: mh.lat, why: `« ${mh.mag} » est la forme maghrébine. Au Caire, les centaines forment un seul mot : ${NUM.HUND[Math.floor((n % 1000) / 100)][0]}.` });
-    if (/itnēn/.test(good.lat)) opts.push({ lat: good.lat.replace('itnēn', NUM.MAG[P().lang].two), why: `${NUM.MAG[P().lang].two} est le 2 maghrébin. Au Caire, on dit itnēn.` });
+    if (/itnén/.test(good.lat)) opts.push({ lat: good.lat.replace('itnén', NUM.MAG[P().lang].two), why: `${NUM.MAG[P().lang].two} est le 2 maghrébin. Au Caire, on dit itnén.` });
     const tries = [n + 10, n - 10, n + 100, n + 1, n - 1, n * 2, n + 5].filter(x => x > 0 && x !== n);
     for (const x of shuffle(tries)) { if (opts.length >= 4) break; const s = NUM.say(x); if (!opts.some(o => o.lat === s.lat)) opts.push({ lat: s.lat, why: `Ça, c'est ${x.toLocaleString('fr-FR')} livres, pas ${n.toLocaleString('fr-FR')}.` }); }
     return shuffle(opts.filter((o, i, a) => a.findIndex(z => z.lat === o.lat) === i).slice(0, 4));
@@ -1033,7 +1033,7 @@
   // Squelette strict (conjugaison) : garde le 3 et le y, qui distinguent les personnes (michīt / michyit, rigi3t / rig3it)
   function skelS(t) {
     let x = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, '');
-    x = x.replace(/sh/g, 'c').replace(/ch/g, 'c').replace(/dj/g, 'j').replace(/kh/g, 'x').replace(/gh/g, 'r').replace(/ou/g, 'u').replace(/q/g, '').replace(/7/g, 'h').replace(/o/g, 'u');   // le e (ē) reste distinct du i : qarēt (je) ≠ qarit (elle), fēn ≠ fīn
+    x = x.replace(/sh/g, 'c').replace(/ch/g, 'c').replace(/dj/g, 'j').replace(/kh/g, 'x').replace(/gh/g, 'r').replace(/ou/g, 'u').replace(/q/g, '').replace(/7/g, 'h').replace(/o/g, 'u');   // le e (é) reste distinct du i : qarét (je) ≠ qarit (elle), fén ≠ fīn
     return x.replace(/(.)\1+/g, '$1');
   }
   // 'exact' (même squelette), 'close' (une voyelle ou une lettre d'écart selon la longueur), sinon false
@@ -1147,7 +1147,7 @@
       id: 'prix', tag: 'Les prix · dire', mistake: { kind: 3, num: n },
       prompt: `<div class="label">Le vendeur te montre ce prix. Comment le dis-tu ?</div><div class="price">${n.toLocaleString('fr-FR')} <small>£E</small></div>`,
       ask: 'Écris le prix en égyptien',
-      fields: [{ answer: s.lat, judge: t => judgeLong(t, [s.lat, s.lat.replace(/\s*gn[eē]h\s*$/i, '')], bads), ph: 'ex. khamsa w 3ichrīn gnēh' }],
+      fields: [{ answer: s.lat, judge: t => judgeLong(t, [s.lat, s.lat.replace(/\s*gn[eé]h\s*$/i, '')], bads), ph: 'ex. khamsa w 3ichrīn gnéh' }],
       say: () => speakTokens(s.tokens, true), onDone: ok => priceRun(ok),
       feedback: () => `<div class="label">Au Caire</div><div class="eg strong">${esc(s.lat)}</div><div class="ar-row">${DB.arabic ? `<div class="ar" dir="rtl">${esc(s.ar)}</div>` : ''}<button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></div>`,
       after: () => priceExplain(n)
@@ -1235,19 +1235,19 @@
       <p>Au présent, la voyelle longue revient : <b>yirū7, yichūf, yinām, yiqūl</b>. Le verbe <b>kān</b> (être, au passé) suit le même modèle : <b>kunt, kunti, kān, kānit, kunna, kuntu, kānu</b>.</p>
       ${T('v01', 'past')}`) +
     ch('10 · Cas particulier : les verbes qui finissent par une voyelle', `
-      <p><b>michi</b> (marcher), <b>qara</b> (lire), <b>ichtara</b> (acheter), <b>iďa</b> (donner), <b>istaňa</b> (attendre). Au passé, « je » et « tu » prennent <b>-ēt</b> ou <b>-īt</b> : <b>qarēt, ichtarēt, michīt</b>. Hiy̌a prend <b>-it</b> ou <b>-yit</b> : <b>qarit, michyit</b>.</p>
+      <p><b>michi</b> (marcher), <b>qara</b> (lire), <b>ichtara</b> (acheter), <b>iďa</b> (donner), <b>istaňa</b> (attendre). Au passé, « je » et « tu » prennent <b>-ét</b> ou <b>-īt</b> : <b>qarét, ichtarét, michīt</b>. Hiy̌a prend <b>-it</b> ou <b>-yit</b> : <b>qarit, michyit</b>.</p>
       <p>Au présent, la voyelle finale avale le -i de inti : <b>inti bitimchi</b> se dit comme <b>inta bitimchi</b>. Le contexte fait la différence.</p>
       ${T('v03', 'past')}${T('v03', 'pres')}`) +
     ch('11 · Cas particulier : les verbes doublés (7ab̌)', `
-      <p>Les verbes dont la dernière lettre est doublée prennent <b>-ēt</b> au passé pour « je », « tu » et « nous » : <b>7ab̌ēt</b> (j'ai aimé), <b>7ab̌ēna</b>. Ailleurs, rien ne change : <b>7ab̌, 7ab̌it, 7ab̌u</b>. Au présent : <b>ba7ib̌, biyi7ib̌</b>.</p>
+      <p>Les verbes dont la dernière lettre est doublée prennent <b>-ét</b> au passé pour « je », « tu » et « nous » : <b>7ab̌ét</b> (j'ai aimé), <b>7ab̌éna</b>. Ailleurs, rien ne change : <b>7ab̌, 7ab̌it, 7ab̌u</b>. Au présent : <b>ba7ib̌, biyi7ib̌</b>.</p>
       ${T('v64', 'past')}`) +
     ch('12 · Les irréguliers à connaître par cœur', `
-      <p><b>gih · yīgi</b> (venir) : <b>gēt</b> (je suis venu), <b>gat</b> (elle est venue), <b>gum</b> (ils sont venus). Présent : <b>bāgi</b> (je viens), <b>biyīgi</b>. Impératif : <b>ta3āla</b>.</p>
+      <p><b>gih · yīgi</b> (venir) : <b>gét</b> (je suis venu), <b>gat</b> (elle est venue), <b>gum</b> (ils sont venus). Présent : <b>bāgi</b> (je viens), <b>biyīgi</b>. Impératif : <b>ta3āla</b>.</p>
       <p><b>akal · yākul</b> (manger) et <b>khad · yākhud</b> (prendre) : au passé, « je » perd le a : <b>kalt, khadt</b>. Au présent, le préfixe devient long : <b>bākul, bitākul</b>, et la voyelle saute devant une fin : <b>inti bitakli, hum̌a biyaklu</b>.</p>
-      <p><b>iďa · yiďi</b> (donner) : <b>iďēt</b> (j'ai donné), <b>baďi</b>. Pour « donne-moi », on dit plutôt <b>hāt</b>.</p>
+      <p><b>iďa · yiďi</b> (donner) : <b>iďét</b> (j'ai donné), <b>baďi</b>. Pour « donne-moi », on dit plutôt <b>hāt</b>.</p>
       ${T('v02', 'past')}${T('v11', 'pres')}`) +
     ch('13 · Les formes longues (it-, ista-, doublées)', `
-      <p><b>itkaľim · yitkaľim</b> (parler), <b>istaňa · yistaňa</b> (attendre), <b>dawař · yidawař</b> (chercher), <b>sāfir · yisāfir</b> (voyager) : le passé et le présent ont la même base, on ajoute seulement les morceaux habituels.</p>
+      <p><b>itkaľim · yitkaľim</b> (parler), <b>istaňa · yistaňa</b> (attendre), <b>dawař · yidawař</b> (chercher), <b>sāfir · yisāfir</b> (voyager) : le passé et le présent ont la même base, on ajoute seulement les morceaux habituels.</p>
       <p>Un détail : le ā de <b>sāfir</b> raccourcit quand une voyelle suit : <b>hiy̌a safrit</b>, <b>inti bitsafri</b>.</p>
       ${T('v17', 'pres')}`) +
     ch('14 · Les mots qui remplacent un verbe', `

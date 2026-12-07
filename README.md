@@ -40,7 +40,7 @@ Un module à part génère des prix au hasard, à l'infini : on doit dire un pri
 
 ## La règle d'écriture
 
-3 = ع, 7 = ح (H fort), h = ه (h léger), kh = خ, gh = غ, q = ق, k = ك, **' = hamza** ء (coup de glotte), et un **accent ˇ sur la lettre doublée** pour la chadda (7am̌ām = حمّام). Le ق s'écrit toujours q, et l'application affiche dessous la prononciation cairote (qahwa se prononce 'ahwa). La phonétique est toujours affichée sous l'arabe.
+3 = ع, 7 = ح (H fort), h = ه (h léger), kh = خ, gh = غ, q = ق, k = ك, **' = hamza** ء (coup de glotte), et un **accent ˇ sur la lettre doublée** pour la chadda (7am̌ām = حمّام). Le ق s'écrit toujours q, et l'application affiche dessous la prononciation cairote (qahwa se prononce 'ahwa). Les voyelles longues : ā, ī, ū (avec une barre), **é** comme dans « été » et **ô** comme dans « côte » (fén, gnéh, yôm). La phonétique est toujours affichée sous l'arabe.
 
 ## Les voix
 

@@ -22,7 +22,7 @@ window.EX1 = [
         "eg": "Iy̌eh.",
         "egAr": "إيه",
         "ok": false,
-        "why": "Iy̌eh est un « oui » maghrébin. En égyptien, il ressemble à ēh, qui veut dire « quoi ? » : votre interlocuteur croira que vous n'avez pas entendu."
+        "why": "Iy̌eh est un « oui » maghrébin. En égyptien, il ressemble à éh, qui veut dire « quoi ? » : votre interlocuteur croira que vous n'avez pas entendu."
       }
     ],
     "rule": "Au Caire, « oui » se dit aywa (familier : āh) et « non » se dit la', avec un coup de glotte final là où le fos7a dit lā. La hamza finale (') de la' est importante : elle rend le refus net et naturel. Le « oui » maghrébin (wah, iy̌eh) n'est pas utilisé en Égypte."
@@ -63,16 +63,16 @@ window.EX1 = [
     "fr": "Où ?",
     "options": [
       {
-        "eg": "Fēn ?",
+        "eg": "Fén ?",
         "egAr": "فين؟",
         "ok": true,
-        "why": "Fēn est le mot égyptien pour « où ». Il se place souvent en fin de phrase : il-mat7af fēn ? (« le musée, il est où ? »)."
+        "why": "Fén est le mot égyptien pour « où ». Il se place souvent en fin de phrase : il-mat7af fén ? (« le musée, il est où ? »)."
       },
       {
         "eg": "Win ?",
         "egAr": "وين؟",
         "ok": false,
-        "why": "Win est compris parce qu'il ressemble au wēn levantin, mais il n'est pas égyptien. Il trahit immédiatement l'accent étranger."
+        "why": "Win est compris parce qu'il ressemble au wén levantin, mais il n'est pas égyptien. Il trahit immédiatement l'accent étranger."
       },
       {
         "eg": "Ayna ?",
@@ -81,7 +81,7 @@ window.EX1 = [
         "why": "Ayna est du fos7a pur. On vous comprendra, mais cela sonne comme un journal télévisé ou un texte religieux."
       }
     ],
-    "rule": "Fēn est une contraction de fī ayn (« dans quel lieu »), alors que l'algérien win vient de wa-ayn. En égyptien, le mot interrogatif se met volontiers à la fin : il-7am̌ām fēn ? Pour « d'où », on dit minēn."
+    "rule": "Fén est une contraction de fī ayn (« dans quel lieu »), alors que l'algérien win vient de wa-ayn. En égyptien, le mot interrogatif se met volontiers à la fin : il-7am̌ām fén ? Pour « d'où », on dit minén."
   },
   {
     "id": "e1-04",
@@ -119,10 +119,10 @@ window.EX1 = [
     "fr": "Quoi ?",
     "options": [
       {
-        "eg": "Ēh ?",
+        "eg": "Éh ?",
         "egAr": "إيه؟",
         "ok": true,
-        "why": "Ēh est le « quoi » égyptien. On l'utilise seul (ēh ?) ou en fin de phrase : ismak ēh ? (« tu t'appelles comment ? »)."
+        "why": "Éh est le « quoi » égyptien. On l'utilise seul (éh ?) ou en fin de phrase : ismak éh ? (« tu t'appelles comment ? »)."
       },
       {
         "eg": "Wāch ?",
@@ -137,7 +137,7 @@ window.EX1 = [
         "why": "Chnū est marocain (et du Golfe). Il ne sera pas compris naturellement au Caire."
       }
     ],
-    "rule": "L'égyptien ēh et l'algérien wāch viennent tous deux de la même expression du fos7a ay' chay' (« quelle chose »), qui a évolué différemment. En égyptien, ēh se place en général après ce qu'il interroge : da ēh ? (« c'est quoi, ça ? »). Attention : ēh ressemble au « oui » maghrébin iy̌eh, d'où des quiproquos fréquents."
+    "rule": "L'égyptien éh et l'algérien wāch viennent tous deux de la même expression du fos7a ay' chay' (« quelle chose »), qui a évolué différemment. En égyptien, éh se place en général après ce qu'il interroge : da éh ? (« c'est quoi, ça ? »). Attention : éh ressemble au « oui » maghrébin iy̌eh, d'où des quiproquos fréquents."
   },
   {
     "id": "e1-06",
@@ -147,10 +147,10 @@ window.EX1 = [
     "fr": "Pourquoi ?",
     "options": [
       {
-        "eg": "Lēh ?",
+        "eg": "Léh ?",
         "egAr": "ليه؟",
         "ok": true,
-        "why": "Lēh est le « pourquoi » égyptien, formé de li- (« pour ») + ēh (« quoi »). C'est littéralement « pour quoi ? »."
+        "why": "Léh est le « pourquoi » égyptien, formé de li- (« pour ») + éh (« quoi »). C'est littéralement « pour quoi ? »."
       },
       {
         "eg": "3lāch ?",
@@ -165,7 +165,7 @@ window.EX1 = [
         "why": "Limādhā est du fos7a soutenu. Il est compris, mais il sonne comme un discours officiel."
       }
     ],
-    "rule": "L'égyptien construit « pourquoi » avec li- + ēh, comme le fos7a limādhā (li- + mādhā). L'algérien utilise 3la + ach, avec une autre préposition. Retenez la logique : ēh (quoi), lēh (pourquoi), fēn (où), imta (quand), ižāy (comment), mīn (qui)."
+    "rule": "L'égyptien construit « pourquoi » avec li- + éh, comme le fos7a limādhā (li- + mādhā). L'algérien utilise 3la + ach, avec une autre préposition. Retenez la logique : éh (quoi), léh (pourquoi), fén (où), imta (quand), ižāy (comment), mīn (qui)."
   },
   {
     "id": "e1-07",
@@ -175,16 +175,16 @@ window.EX1 = [
     "fr": "Deux.",
     "options": [
       {
-        "eg": "Itnēn.",
+        "eg": "Itnén.",
         "egAr": "اتنين",
         "ok": true,
-        "why": "Itnēn est le chiffre 2 en égyptien. C'est le fos7a ithnān, avec le ث prononcé t."
+        "why": "Itnén est le chiffre 2 en égyptien. C'est le fos7a ithnān, avec le ث prononcé t."
       },
       {
-        "eg": "Zōg.",
+        "eg": "Zôg.",
         "egAr": "زوج",
         "ok": false,
-        "why": "En égyptien, zōg (ou gōz) désigne d'abord un mari ou une paire, et ne sert pas à compter. Dire zōg pour « deux » provoquera au mieux un sourire."
+        "why": "En égyptien, zôg (ou gôz) désigne d'abord un mari ou une paire, et ne sert pas à compter. Dire zôg pour « deux » provoquera au mieux un sourire."
       },
       {
         "eg": "Ithnān.",
@@ -193,7 +193,7 @@ window.EX1 = [
         "why": "Ithnān est la forme du fos7a avec le th anglais. Elle est comprise, mais elle sonne livresque."
       }
     ],
-    "rule": "Le fos7a ithnān (racine ث-ن-ي) devient itnēn en égyptien, car le ث se prononce t dans les mots courants. L'algérien zouj vient de la racine ز-و-ج (paire, époux). Devant un nom, l'égyptien utilise plutôt le duel en -ēn : lēltēn (deux nuits), mitēn (deux cents)."
+    "rule": "Le fos7a ithnān (racine ث-ن-ي) devient itnén en égyptien, car le ث se prononce t dans les mots courants. L'algérien zouj vient de la racine ز-و-ج (paire, époux). Devant un nom, l'égyptien utilise plutôt le duel en -én : léltén (deux nuits), mitén (deux cents)."
   },
   {
     "id": "e1-08",
@@ -226,7 +226,7 @@ window.EX1 = [
   {
     "id": "e1-09",
     "theme": "Transport",
-    "dz": "Ṭōmōbīl.",
+    "dz": "Ṭômôbīl.",
     "dzAr": "طوموبيل",
     "fr": "Une voiture.",
     "options": [
@@ -237,10 +237,10 @@ window.EX1 = [
         "why": "3arabiy̌a est le mot courant pour une voiture au Caire. Un taxi se dit taks ou taksi."
       },
       {
-        "eg": "Ṭōmōbīl.",
+        "eg": "Ṭômôbīl.",
         "egAr": "طوموبيل",
         "ok": false,
-        "why": "Ṭōmōbīl est un emprunt au français typique de l'Algérie. Un Égyptien moyen ne le comprendra pas."
+        "why": "Ṭômôbīl est un emprunt au français typique de l'Algérie. Un Égyptien moyen ne le comprendra pas."
       },
       {
         "eg": "Say̌āra.",
@@ -259,25 +259,25 @@ window.EX1 = [
     "fr": "Une chambre.",
     "options": [
       {
-        "eg": "Ōḍa.",
+        "eg": "Ôḍa.",
         "egAr": "أوضة",
         "ok": true,
-        "why": "Ōḍa est le mot égyptien pour une pièce ou une chambre d'hôtel. On dit ōḍa li-chakhṣēn pour une chambre double."
+        "why": "Ôḍa est le mot égyptien pour une pièce ou une chambre d'hôtel. On dit ôḍa li-chakhṣén pour une chambre double."
       },
       {
-        "eg": "Bēt.",
+        "eg": "Bét.",
         "egAr": "بيت",
         "ok": false,
-        "why": "En égyptien, bēt veut dire « maison », pas « chambre ». Le réceptionniste croira que vous parlez de votre maison."
+        "why": "En égyptien, bét veut dire « maison », pas « chambre ». Le réceptionniste croira que vous parlez de votre maison."
       },
       {
         "eg": "Ghurfa.",
         "egAr": "غرفة",
         "ok": false,
-        "why": "Ghurfa est le mot du fos7a, celui qu'on lit sur les sites de réservation. À l'oral, on dit ōḍa."
+        "why": "Ghurfa est le mot du fos7a, celui qu'on lit sur les sites de réservation. À l'oral, on dit ôḍa."
       }
     ],
-    "rule": "Ōḍa vient du turc oda, hérité de l'époque ottomane, et se prononce avec un ḍ emphatique. Le bēt égyptien (بيت, racine ب-ي-ت) correspond au bayt du fos7a et garde son sens de « maison ». En algérien, bīt a glissé vers le sens de « pièce »."
+    "rule": "Ôḍa vient du turc oda, hérité de l'époque ottomane, et se prononce avec un ḍ emphatique. Le bét égyptien (بيت, racine ب-ي-ت) correspond au bayt du fos7a et garde son sens de « maison ». En algérien, bīt a glissé vers le sens de « pièce »."
   },
   {
     "id": "e1-11",
@@ -380,7 +380,7 @@ window.EX1 = [
         "eg": "3aychek.",
         "egAr": "عيشك",
         "ok": false,
-        "why": "3aychek (« que Dieu te fasse vivre ») est une formule algérienne inconnue au Caire. De plus, 3ēch veut dire « pain » en égyptien, ce qui peut prêter à sourire."
+        "why": "3aychek (« que Dieu te fasse vivre ») est une formule algérienne inconnue au Caire. De plus, 3éch veut dire « pain » en égyptien, ce qui peut prêter à sourire."
       },
       {
         "eg": "3afāk.",
@@ -554,7 +554,7 @@ window.EX1 = [
         "eg": "qahwa bla suǩar.",
         "egAr": "قهوة بلا سكر",
         "ok": false,
-        "why": "La phrase est compréhensible, mais bla est maghrébin (l'égyptien dirait min ghēr) et elle ignore l'échelle de sucre égyptienne. Le serveur vous demandera sans doute « sāda ? » pour confirmer."
+        "why": "La phrase est compréhensible, mais bla est maghrébin (l'égyptien dirait min ghér) et elle ignore l'échelle de sucre égyptienne. Le serveur vous demandera sans doute « sāda ? » pour confirmer."
       }
     ],
     "rule": "Au Caire, le ق (q) de qahwa se prononce ' (coup de glotte) : qahwa se dit 'ahwa, comme qalb (cœur) se dit 'alb et qawi (très) se dit 'awi. Le café turc se commande selon quatre niveaux de sucre : sāda (sans), 3ar-rī7a (une pointe), mazbūṭ (moyen) et ziyāda (très sucré). Cette échelle remplace les formules du type « sans sucre »."
@@ -567,25 +567,25 @@ window.EX1 = [
     "fr": "Deux cents (livres égyptiennes).",
     "options": [
       {
-        "eg": "Mitēn genēh.",
+        "eg": "Mitén genéh.",
         "egAr": "ميتين جنيه",
         "ok": true,
-        "why": "Mitēn est le duel de miy̌a (cent), et genēh est la livre égyptienne. C'est la façon normale d'annoncer ce prix."
+        "why": "Mitén est le duel de miy̌a (cent), et genéh est la livre égyptienne. C'est la façon normale d'annoncer ce prix."
       },
       {
-        "eg": "Mitīn jnēh.",
+        "eg": "Mitīn jnéh.",
         "egAr": "ميتين جنيه",
         "ok": false,
-        "why": "Le ج de genēh se prononce g au Caire, et la voyelle mitīn est algérienne. On vous comprendra, mais la prononciation est étrangère."
+        "why": "Le ج de genéh se prononce g au Caire, et la voyelle mitīn est algérienne. On vous comprendra, mais la prononciation est étrangère."
       },
       {
-        "eg": "Zouj miy̌a genēh.",
+        "eg": "Zouj miy̌a genéh.",
         "egAr": "زوج مية جنيه",
         "ok": false,
-        "why": "L'égyptien n'utilise jamais zouj pour compter : pour 200, il emploie le duel mitēn. Zouj ajouterait en plus une confusion avec zōg (« mari »)."
+        "why": "L'égyptien n'utilise jamais zouj pour compter : pour 200, il emploie le duel mitén. Zouj ajouterait en plus une confusion avec zôg (« mari »)."
       }
     ],
-    "rule": "Le duel égyptien se forme en -ēn (fos7a -ān / -ayn) : miy̌a → mitēn, alf → alfēn, yōm → yomēn. Le ج se prononce toujours g au Caire : genēh, gamīl, gamal. À partir de trois cents, on dit tultumiy̌a, rub3umiy̌a, khumsumiy̌a (500)."
+    "rule": "Le duel égyptien se forme en -én (fos7a -ān / -ayn) : miy̌a → mitén, alf → alfén, yôm → yomén. Le ج se prononce toujours g au Caire : genéh, gamīl, gamal. À partir de trois cents, on dit tultumiy̌a, rub3umiy̌a, khumsumiy̌a (500)."
   },
   {
     "id": "e1-22",
@@ -725,7 +725,7 @@ window.EX1 = [
         "why": "Ghādi est le futur marocain et n- marque « nous » en égyptien. Un Cairote ne reconnaîtra pas cette construction."
       }
     ],
-    "rule": "Le futur égyptien se forme avec 7a- (écrit ح ou ه) devant l'inaccompli : 7arū7 (j'irai), 7atrū7 (tu iras), 7anrū7 (nous irons). Ce 7a- vient de rāyi7 (« allant »), alors que l'algérien met rā7 / rāyi7 devant le verbe (rā7 nrou7). Avec les verbes de mouvement, l'égyptien omet souvent la préposition : barū7 il-bēt (je vais à la maison)."
+    "rule": "Le futur égyptien se forme avec 7a- (écrit ح ou ه) devant l'inaccompli : 7arū7 (j'irai), 7atrū7 (tu iras), 7anrū7 (nous irons). Ce 7a- vient de rāyi7 (« allant »), alors que l'algérien met rā7 / rāyi7 devant le verbe (rā7 nrou7). Avec les verbes de mouvement, l'égyptien omet souvent la préposition : barū7 il-bét (je vais à la maison)."
   },
   {
     "id": "e1-27",
@@ -786,18 +786,18 @@ window.EX1 = [
   {
     "id": "e1-29",
     "theme": "Conjugaison",
-    "dz": "Wāch t7ab̌i ? (à une fem̌e)",
+    "dz": "Wāch t7ab̌i ? (à une femme)",
     "dzAr": "واش تحبي؟",
     "fr": "Qu'est-ce que tu veux ? (à une femme)",
     "options": [
       {
-        "eg": "3ayza ēh ?",
+        "eg": "3ayza éh ?",
         "egAr": "عايزة إيه؟",
         "ok": true,
-        "why": "3ayza est le féminin de 3āyiz, et ēh se place à la fin. La phrase est correcte et naturelle."
+        "why": "3ayza est le féminin de 3āyiz, et éh se place à la fin. La phrase est correcte et naturelle."
       },
       {
-        "eg": "3āyiz ēh ?",
+        "eg": "3āyiz éh ?",
         "egAr": "عايز إيه؟",
         "ok": false,
         "why": "3āyiz est au masculin. Adressé à une femme, l'accord est faux et choque l'oreille égyptienne."
@@ -806,15 +806,15 @@ window.EX1 = [
         "eg": "Wāch t7ib̌i ?",
         "egAr": "واش تحبي؟",
         "ok": false,
-        "why": "Wāch n'est pas égyptien, donc la question n'est pas comprise. Notez que t7ib̌i + verbe existe en égyptien (t7ib̌i tākli ēh ? « qu'aimerais-tu manger ? »), mais jamais avec wāch."
+        "why": "Wāch n'est pas égyptien, donc la question n'est pas comprise. Notez que t7ib̌i + verbe existe en égyptien (t7ib̌i tākli éh ? « qu'aimerais-tu manger ? »), mais jamais avec wāch."
       }
     ],
-    "rule": "3āyiz se comporte comme un adjectif et s'accorde avec la personne : 3āyiz (homme), 3ayza (femme), 3ayzīn (pluriel). Le mot interrogatif ēh vient en fin de phrase. Pour une invitation polie, l'égyptien emploie volontiers t7ib̌ / t7ib̌i + verbe (« aimerais-tu… »)."
+    "rule": "3āyiz se comporte comme un adjectif et s'accorde avec la personne : 3āyiz (homme), 3ayza (femme), 3ayzīn (pluriel). Le mot interrogatif éh vient en fin de phrase. Pour une invitation polie, l'égyptien emploie volontiers t7ib̌ / t7ib̌i + verbe (« aimerais-tu… »)."
   },
   {
     "id": "e1-30",
     "theme": "Verbes",
-    "dz": "Rāni nqaľeb 3la l-ōtēl.",
+    "dz": "Rāni nqaľeb 3la l-ôtél.",
     "dzAr": "راني نقلب على الأوطيل",
     "fr": "Je cherche l'hôtel.",
     "options": [
@@ -847,25 +847,25 @@ window.EX1 = [
     "fr": "Qu'est-ce que je fais ? (que dois-je faire ?)",
     "options": [
       {
-        "eg": "A3mil ēh ?",
+        "eg": "A3mil éh ?",
         "egAr": "أعمل إيه؟",
         "ok": true,
-        "why": "3amal / yi3mil est le verbe « faire » en égyptien. Sans bi-, a3mil ēh ? exprime l'hésitation : « que dois-je faire ? »."
+        "why": "3amal / yi3mil est le verbe « faire » en égyptien. Sans bi-, a3mil éh ? exprime l'hésitation : « que dois-je faire ? »."
       },
       {
-        "eg": "Ndīr ēh ?",
+        "eg": "Ndīr éh ?",
         "egAr": "ندير إيه؟",
         "ok": false,
         "why": "Dār / ydīr ne veut pas dire « faire » en égyptien, et n- marque « nous ». Le mélange n'a pas de sens pour un Cairote."
       },
       {
-        "eg": "Na3mil ēh ?",
+        "eg": "Na3mil éh ?",
         "egAr": "نعمل إيه؟",
         "ok": false,
         "why": "Le verbe est juste, mais na3mil veut dire « qu'est-ce qu'on fait ? » (nous). Vous parlez alors du groupe, pas de vous."
       }
     ],
-    "rule": "« Faire » se dit 3amal / yi3mil en égyptien (racine ع-م-ل, travailler, faire), alors que l'algérien utilise dār / ydīr. L'inaccompli sans bi- sert aux questions de délibération et aux souhaits : a3mil ēh ? (que faire ?), arū7 fēn ? (où aller ?). Avec bi-, ba3mil décrit ce que je fais réellement."
+    "rule": "« Faire » se dit 3amal / yi3mil en égyptien (racine ع-م-ل, travailler, faire), alors que l'algérien utilise dār / ydīr. L'inaccompli sans bi- sert aux questions de délibération et aux souhaits : a3mil éh ? (que faire ?), arū7 fén ? (où aller ?). Avec bi-, ba3mil décrit ce que je fais réellement."
   },
   {
     "id": "e1-32",
@@ -903,13 +903,13 @@ window.EX1 = [
     "fr": "Où sont les toilettes ?",
     "options": [
       {
-        "eg": "Il-7am̌ām fēn ?",
+        "eg": "Il-7am̌ām fén ?",
         "egAr": "الحمام فين؟",
         "ok": true,
-        "why": "En Égypte, 7am̌ām désigne les toilettes ou la salle de bain. La question il-7am̌ām fēn ? est la formule standard."
+        "why": "En Égypte, 7am̌ām désigne les toilettes ou la salle de bain. La question il-7am̌ām fén ? est la formule standard."
       },
       {
-        "eg": "Bēt il-may̌a fēn ?",
+        "eg": "Bét il-may̌a fén ?",
         "egAr": "بيت المية فين؟",
         "ok": false,
         "why": "C'est un calque mot à mot de l'algérien. Un Égyptien entendra « la maison de l'eau » et ne fera pas le lien avec les toilettes."
@@ -921,7 +921,7 @@ window.EX1 = [
         "why": "C'est la phrase algérienne entière : ni bīt l-ma, ni win, ni rāh ne sont égyptiens. Vous risquez de ne pas être compris du tout."
       }
     ],
-    "rule": "Le mot 7am̌ām (racine ح-م-م, chaleur) a des sens différents : en Algérie, c'est le bain maure ; en Égypte, ce sont les toilettes ou la salle de bain. La construction égyptienne place le mot interrogatif à la fin (il-7am̌ām fēn ?). Fī 7am̌ām hina ? (« y a-t-il des toilettes ici ? ») est aussi très utile."
+    "rule": "Le mot 7am̌ām (racine ح-م-م, chaleur) a des sens différents : en Algérie, c'est le bain maure ; en Égypte, ce sont les toilettes ou la salle de bain. La construction égyptienne place le mot interrogatif à la fin (il-7am̌ām fén ?). Fī 7am̌ām hina ? (« y a-t-il des toilettes ici ? ») est aussi très utile."
   },
   {
     "id": "e1-34",
@@ -993,10 +993,10 @@ window.EX1 = [
         "why": "Itfařag signifie « regarder pour le plaisir » et bas' veut dire « seulement ». C'est la phrase idéale pour flâner au souk sans être harcelé."
       },
       {
-        "eg": "Ghēr nchūf.",
+        "eg": "Ghér nchūf.",
         "egAr": "غير نشوف",
         "ok": false,
-        "why": "En égyptien, ghēr veut dire « autre que, sauf », et n- marque « nous ». Le vendeur ne comprendra pas votre intention."
+        "why": "En égyptien, ghér veut dire « autre que, sauf », et n- marque « nous ». Le vendeur ne comprendra pas votre intention."
       },
       {
         "eg": "Bark nchūf.",
@@ -1066,7 +1066,7 @@ window.EX1 = [
   {
     "id": "e1-39",
     "theme": "Hôtel",
-    "dz": "3andi réservation.",
+    "dz": "3andi réservation.",
     "dzAr": "عندي ريزيرفاسيون",
     "fr": "J'ai une réservation.",
     "options": [
@@ -1077,7 +1077,7 @@ window.EX1 = [
         "why": "7agz est le mot égyptien pour une réservation. On ajoute souvent bi-ism… (« au nom de… »)."
       },
       {
-        "eg": "3andi rizirvāsyōn.",
+        "eg": "3andi rizirvāsyôn.",
         "egAr": "عندي ريزيرفاسيون",
         "ok": false,
         "why": "Le mot français est typique de l'algérien. Un réceptionniste d'hôtel touristique le comprendra peut-être, mais le mot égyptien est 7agz."
@@ -1089,7 +1089,7 @@ window.EX1 = [
         "why": "Rāni n'existe pas en égyptien, et le ج y est prononcé j au lieu de g. La forme est doublement étrangère."
       }
     ],
-    "rule": "7agz vient de la racine ح-ج-ز (retenir, bloquer), avec le ج prononcé g au Caire. Le verbe est 7agaz / yi7giz : 7agazt ōḍa (j'ai réservé une chambre ; le -t final dit déjà « je »). Le possessif se fait avec 3and + pronom : 3andi (j'ai), 3andak (tu as)."
+    "rule": "7agz vient de la racine ح-ج-ز (retenir, bloquer), avec le ج prononcé g au Caire. Le verbe est 7agaz / yi7giz : 7agazt ôḍa (j'ai réservé une chambre ; le -t final dit déjà « je »). Le possessif se fait avec 3and + pronom : 3andi (j'ai), 3andak (tu as)."
   },
   {
     "id": "e1-40",
@@ -1099,10 +1099,10 @@ window.EX1 = [
     "fr": "Quel est le mot de passe du wifi ?",
     "options": [
       {
-        "eg": "Il-bāsword bitā3 il-wāy-fāy ēh ?",
+        "eg": "Il-bāsword bitā3 il-wāy-fāy éh ?",
         "egAr": "الباسورد بتاع الواي فاي إيه؟",
         "ok": true,
-        "why": "Bitā3 est le possessif égyptien (« de, appartenant à »), et ēh se place en fin de phrase. C'est exactement ce qu'on dit au Caire."
+        "why": "Bitā3 est le possessif égyptien (« de, appartenant à »), et éh se place en fin de phrase. C'est exactement ce qu'on dit au Caire."
       },
       {
         "eg": "Wāch huwa il-bāsword ntā3 il-wāy-fāy ?",
@@ -1111,13 +1111,13 @@ window.EX1 = [
         "why": "Wāch et ntā3 sont algériens. Le réceptionniste comprendra les mots anglais, mais pas la structure de la phrase."
       },
       {
-        "eg": "Il-bāsword dyāl il-wāy-fāy ēh ?",
+        "eg": "Il-bāsword dyāl il-wāy-fāy éh ?",
         "egAr": "الباسورد ديال الواي فاي إيه؟",
         "ok": false,
         "why": "Dyāl est le possessif marocain. La phrase est donc un mélange marocain-égyptien."
       }
     ],
-    "rule": "Le possessif analytique se dit bitā3 en égyptien, ntā3 en algérien et dyāl au Maroc. Bitā3 s'accorde avec l'objet possédé : bitā3 (m.), bitā3it (f.), bitū3 (pl.), par exemple il-ōḍa bitā3ti (ma chambre). Le mot interrogatif ēh se place à la fin."
+    "rule": "Le possessif analytique se dit bitā3 en égyptien, ntā3 en algérien et dyāl au Maroc. Bitā3 s'accorde avec l'objet possédé : bitā3 (m.), bitā3it (f.), bitū3 (pl.), par exemple il-ôḍa bitā3ti (ma chambre). Le mot interrogatif éh se place à la fin."
   },
   {
     "id": "e1-41",
@@ -1155,25 +1155,25 @@ window.EX1 = [
     "fr": "Je veux une chambre pour deux nuits.",
     "options": [
       {
-        "eg": "3āyiz ōḍa li-lēltēn.",
+        "eg": "3āyiz ôḍa li-léltén.",
         "egAr": "عايز أوضة لليلتين",
         "ok": true,
-        "why": "Lēltēn est le duel de lēla (nuit). Avec 3āyiz et ōḍa, la phrase est entièrement égyptienne."
+        "why": "Léltén est le duel de léla (nuit). Avec 3āyiz et ôḍa, la phrase est entièrement égyptienne."
       },
       {
-        "eg": "3āyiz ōḍa li-tnēn layāli.",
+        "eg": "3āyiz ôḍa li-tnén layāli.",
         "egAr": "عايز أوضة لاتنين ليالي",
         "ok": false,
-        "why": "En égyptien, on n'emploie pas itnēn devant un nom pour dire « deux » : on utilise le duel. La phrase est compréhensible mais fautive."
+        "why": "En égyptien, on n'emploie pas itnén devant un nom pour dire « deux » : on utilise le duel. La phrase est compréhensible mais fautive."
       },
       {
-        "eg": "N7ib̌ bēt li-zōg layāli.",
+        "eg": "N7ib̌ bét li-zôg layāli.",
         "egAr": "نحب بيت لزوج ليالي",
         "ok": false,
         "why": "Mot à mot, un Égyptien entend « nous aimons une maison pour un mari de nuits ». Les trois mots clés sont des faux amis."
       }
     ],
-    "rule": "Pour deux unités, l'égyptien utilise le duel en -ēn : lēla → lēltēn (le ة final devient t), yōm → yomēn, ōḍa → ōḍtēn. À partir de trois, on met le nombre et le pluriel : talat layāli, arba3 layāli. L'algérien remplace le duel par zouj + pluriel."
+    "rule": "Pour deux unités, l'égyptien utilise le duel en -én : léla → léltén (le ة final devient t), yôm → yomén, ôḍa → ôḍtén. À partir de trois, on met le nombre et le pluriel : talat layāli, arba3 layāli. L'algérien remplace le duel par zouj + pluriel."
   },
   {
     "id": "e1-43",

@@ -290,7 +290,7 @@ window.EX2_MA = [
     "fr": "Où sont les toilettes ?",
     "answer": [
       {
-        "eg": "fēn",
+        "eg": "fén",
         "ar": "فين",
         "gloss": "où"
       },
@@ -303,14 +303,14 @@ window.EX2_MA = [
     "alternatives": [
       [
         "il-7am̌ām",
-        "fēn"
+        "fén"
       ]
     ],
     "traps": [
       {
         "eg": "fīn",
         "ar": "فين",
-        "why": "Fīn est le « où » marocain ; au Caire, la voyelle s'ouvre : fēn."
+        "why": "Fīn est le « où » marocain ; au Caire, la voyelle s'ouvre : fén."
       },
       {
         "eg": "bīt l-mā",
@@ -318,7 +318,7 @@ window.EX2_MA = [
         "why": "Bīt l-mā (« la pièce de l'eau ») désigne les toilettes au Maroc ; au Caire, on dit il-7am̌ām."
       }
     ],
-    "rule": "Le mot interrogatif fēn peut se placer au début (fēn il-7am̌ām ?) ou à la fin (il-7am̌ām fēn ?), et l'égyptien aime beaucoup la seconde place. L'article il- correspond au l- marocain et au al- du fos7a. 7am̌ām désigne à la fois la salle de bain et les toilettes.",
+    "rule": "Le mot interrogatif fén peut se placer au début (fén il-7am̌ām ?) ou à la fin (il-7am̌ām fén ?), et l'égyptien aime beaucoup la seconde place. L'article il- correspond au l- marocain et au al- du fos7a. 7am̌ām désigne à la fois la salle de bain et les toilettes.",
     "tip": "Au Caire, le 7am̌ām n'est pas le bain maure : c'est simplement la salle de bain ou les toilettes."
   },
   {
@@ -333,7 +333,7 @@ window.EX2_MA = [
         "gloss": "ton nom (à un homme)"
       },
       {
-        "eg": "ēh",
+        "eg": "éh",
         "ar": "إيه",
         "gloss": "quoi"
       }
@@ -343,7 +343,7 @@ window.EX2_MA = [
       {
         "eg": "chnū",
         "ar": "شنو",
-        "why": "Chnū est le « quoi » marocain ; en égyptien, on dit ēh, placé à la fin."
+        "why": "Chnū est le « quoi » marocain ; en égyptien, on dit éh, placé à la fin."
       },
       {
         "eg": "smītek",
@@ -351,8 +351,8 @@ window.EX2_MA = [
         "why": "Smītek est le « ton nom » marocain ; au Caire, on dit ismak à un homme."
       }
     ],
-    "rule": "L'égyptien laisse le mot interrogatif à la place de la réponse, c'est-à-dire à la fin : ismak ēh ? (« ton nom [est] quoi ? »), alors que le marocain met chnū en tête. Le suffixe -ak marque « ton » pour un homme et -ik pour une femme (ismik ēh ?). Pour vouvoyer une personne âgée, on dit ism 7aḍritak ēh ?",
-    "tip": "La réponse a la même forme : « ismi Hymed » remplace simplement ēh par votre nom."
+    "rule": "L'égyptien laisse le mot interrogatif à la place de la réponse, c'est-à-dire à la fin : ismak éh ? (« ton nom [est] quoi ? »), alors que le marocain met chnū en tête. Le suffixe -ak marque « ton » pour un homme et -ik pour une femme (ismik éh ?). Pour vouvoyer une personne âgée, on dit ism 7aḍritak éh ?",
+    "tip": "La réponse a la même forme : « ismi Hymed » remplace simplement éh par votre nom."
   },
   {
     "id": "m2-10",
@@ -614,7 +614,7 @@ window.EX2_MA = [
         "gloss": "cent"
       },
       {
-        "eg": "gnēh",
+        "eg": "gnéh",
         "ar": "جنيه",
         "gloss": "livre (égyptienne)"
       },
@@ -629,7 +629,7 @@ window.EX2_MA = [
         "ākhir kalām",
         "7aďīk",
         "miy̌a",
-        "gnēh"
+        "gnéh"
       ]
     ],
     "traps": [
@@ -646,10 +646,10 @@ window.EX2_MA = [
       {
         "eg": "derham",
         "ar": "درهم",
-        "why": "Le derham est la monnaie marocaine ; en Égypte, on compte en gnēh (livre égyptienne)."
+        "why": "Le derham est la monnaie marocaine ; en Égypte, on compte en gnéh (livre égyptienne)."
       }
     ],
-    "rule": "Le futur se forme avec le préfixe 7a- devant l'inaccompli : 7a + aďīk (« je te donne ») donne 7aďīk, là où le marocain dit ghādi n3ṭīk. Le a- marque déjà « je » : inutile d'ajouter ana. Après miy̌a (« cent »), le nom reste au singulier : miy̌a gnēh. Ākhir kalām (« dernier mot ») annonce votre ultime offre.",
+    "rule": "Le futur se forme avec le préfixe 7a- devant l'inaccompli : 7a + aďīk (« je te donne ») donne 7aďīk, là où le marocain dit ghādi n3ṭīk. Le a- marque déjà « je » : inutile d'ajouter ana. Après miy̌a (« cent »), le nom reste au singulier : miy̌a gnéh. Ākhir kalām (« dernier mot ») annonce votre ultime offre.",
     "tip": "« Ghādi n3ṭīk » devient un seul mot au Caire : « 7aďīk »."
   },
   {
@@ -664,7 +664,7 @@ window.EX2_MA = [
         "gloss": "nous voulons"
       },
       {
-        "eg": "ṭarabēza",
+        "eg": "ṭarabéza",
         "ar": "ترابيزة",
         "gloss": "table"
       },
@@ -683,7 +683,7 @@ window.EX2_MA = [
       [
         "law sama7t",
         "3ayzīn",
-        "ṭarabēza",
+        "ṭarabéza",
         "l-arba3a"
       ]
     ],
@@ -701,10 +701,10 @@ window.EX2_MA = [
       {
         "eg": "ṭābla",
         "ar": "طابلة",
-        "why": "Ṭābla est la « table » marocaine ; au Caire, on dit ṭarabēza."
+        "why": "Ṭābla est la « table » marocaine ; au Caire, on dit ṭarabéza."
       }
     ],
-    "rule": "Le participe 3āyiz prend la marque du pluriel -īn quand on parle pour un groupe : 3ayzīn. Comme c'est un participe, il ne porte pas la personne, mais le contexte suffit et i7na n'est pas nécessaire. La préposition li- (« pour ») se colle au nombre : l-arba3a. Ṭarabēza vient de l'italien et du grec trapeza, comme beaucoup de mots du quotidien égyptien.",
+    "rule": "Le participe 3āyiz prend la marque du pluriel -īn quand on parle pour un groupe : 3ayzīn. Comme c'est un participe, il ne porte pas la personne, mais le contexte suffit et i7na n'est pas nécessaire. La préposition li- (« pour ») se colle au nombre : l-arba3a. Ṭarabéza vient de l'italien et du grec trapeza, comme beaucoup de mots du quotidien égyptien.",
     "tip": "Au café, la ṭawla désigne le backgammon : ne la demandez pas pour vous asseoir."
   },
   {
@@ -754,7 +754,7 @@ window.EX2_MA = [
         "why": "Wā7da est féminin ; chāy est masculin, donc on dit wā7id chāy."
       }
     ],
-    "rule": "Pour commander, l'égyptien met le nombre avant le nom : wā7id chāy, itnēn chāy. Le nombre s'accorde avec le nom (wā7id chāy, mais wā7da bīra). La préposition bi- (« avec ») se fond dans l'article : bi + in-na3nā3 donne bi-n'a3nā3, l'équivalent de « atāy b na3na3 » au Maroc.",
+    "rule": "Pour commander, l'égyptien met le nombre avant le nom : wā7id chāy, itnén chāy. Le nombre s'accorde avec le nom (wā7id chāy, mais wā7da bīra). La préposition bi- (« avec ») se fond dans l'article : bi + in-na3nā3 donne bi-n'a3nā3, l'équivalent de « atāy b na3na3 » au Maroc.",
     "tip": "Précisez « suǩar khafīf » si vous voulez peu de sucre : le thé égyptien est aussi sucré qu'un atāy marocain."
   },
   {
@@ -817,7 +817,7 @@ window.EX2_MA = [
         "gloss": "vous avez"
       },
       {
-        "eg": "ōḍa",
+        "eg": "ôḍa",
         "ar": "أوضة",
         "gloss": "chambre"
       },
@@ -827,7 +827,7 @@ window.EX2_MA = [
         "gloss": "libre, vide (féminin)"
       },
       {
-        "eg": "il-lēla",
+        "eg": "il-léla",
         "ar": "الليلة",
         "gloss": "la nuit"
       },
@@ -842,21 +842,21 @@ window.EX2_MA = [
       {
         "eg": "bīt",
         "ar": "بيت",
-        "why": "Au Maroc, bīt désigne la chambre ; au Caire, bēt veut dire « maison », et la chambre se dit ōḍa."
+        "why": "Au Maroc, bīt désigne la chambre ; au Caire, bét veut dire « maison », et la chambre se dit ôḍa."
       },
       {
         "eg": "hād",
         "ar": "هاد",
-        "why": "Hād est le démonstratif marocain, placé avant le nom ; au Caire, on dit di, après le nom : il-lēla di."
+        "why": "Hād est le démonstratif marocain, placé avant le nom ; au Caire, on dit di, après le nom : il-léla di."
       },
       {
         "eg": "ghurfa",
         "ar": "غرفة",
-        "why": "Ghurfa est le mot du fos7a ; à la réception d'un hôtel du Caire, on dit ōḍa."
+        "why": "Ghurfa est le mot du fos7a ; à la réception d'un hôtel du Caire, on dit ôḍa."
       }
     ],
-    "rule": "La possession se dit avec 3and + suffixe, comme en marocain : 3andi (« j'ai »), 3andak (« tu as »), 3andoku (« vous avez »), à la place du 3andkum marocain. Ōḍa (du turc oda) est féminin, donc l'adjectif prend -a : fāḍya. Le démonstratif égyptien se place après le nom défini : il-lēla di (« cette nuit »), là où le marocain dit had l-līla.",
-    "tip": "Retenez le duo ōḍa fāḍya : fāḍi (« libre, vide ») sert aussi pour une table ou une place."
+    "rule": "La possession se dit avec 3and + suffixe, comme en marocain : 3andi (« j'ai »), 3andak (« tu as »), 3andoku (« vous avez »), à la place du 3andkum marocain. Ôḍa (du turc oda) est féminin, donc l'adjectif prend -a : fāḍya. Le démonstratif égyptien se place après le nom défini : il-léla di (« cette nuit »), là où le marocain dit had l-līla.",
+    "tip": "Retenez le duo ôḍa fāḍya : fāḍi (« libre, vide ») sert aussi pour une table ou une place."
   },
   {
     "id": "m2-21",
@@ -880,7 +880,7 @@ window.EX2_MA = [
         "gloss": "qui fonctionne"
       },
       {
-        "eg": "fi-l-ōḍa",
+        "eg": "fi-l-ôḍa",
         "ar": "في الأوضة",
         "gloss": "dans la chambre"
       }
@@ -961,7 +961,7 @@ window.EX2_MA = [
         "gloss": "tout droit"
       },
       {
-        "eg": "ba3dēn",
+        "eg": "ba3dén",
         "ar": "بعدين",
         "gloss": "ensuite"
       },
@@ -994,7 +994,7 @@ window.EX2_MA = [
         "why": "Līser est la « gauche » marocaine ; au Caire, on dit chimāl."
       }
     ],
-    "rule": "Deux impératifs masculins s'enchaînent avec ba3dēn (« ensuite »). Imchi vient de machā (« marcher ») et 7aw̌id de 7aw̌id (« bifurquer ») ; au féminin, on dit imchi (même forme) et 7aw̌idi. 3ala ṭūl signifie « tout droit » mais aussi « tout de suite » selon le contexte. Attention : en marocain, mchi veut dire « va-t'en » ; au Caire, imchi indique simplement le chemin.",
+    "rule": "Deux impératifs masculins s'enchaînent avec ba3dén (« ensuite »). Imchi vient de machā (« marcher ») et 7aw̌id de 7aw̌id (« bifurquer ») ; au féminin, on dit imchi (même forme) et 7aw̌idi. 3ala ṭūl signifie « tout droit » mais aussi « tout de suite » selon le contexte. Attention : en marocain, mchi veut dire « va-t'en » ; au Caire, imchi indique simplement le chemin.",
     "tip": "Quand quelqu'un vous indique le chemin, guettez ces trois mots : 3ala ṭūl, yimīn, chimāl."
   },
   {
@@ -1112,7 +1112,7 @@ window.EX2_MA = [
         "gloss": "s'il te plaît (à un homme)"
       },
       {
-        "eg": "fēn",
+        "eg": "fén",
         "ar": "فين",
         "gloss": "où"
       },
@@ -1129,7 +1129,7 @@ window.EX2_MA = [
     ],
     "alternatives": [
       [
-        "fēn",
+        "fén",
         "aqrab",
         "agzakhāna",
         "law sama7t"
@@ -1139,7 +1139,7 @@ window.EX2_MA = [
       {
         "eg": "fīn",
         "ar": "فين",
-        "why": "Fīn est le « où » marocain ; au Caire, on dit fēn."
+        "why": "Fīn est le « où » marocain ; au Caire, on dit fén."
       },
       {
         "eg": "3afāk",
@@ -1288,7 +1288,7 @@ window.EX2_MA = [
         "gloss": "je prendrai"
       },
       {
-        "eg": "itnēn",
+        "eg": "itnén",
         "ar": "اتنين",
         "gloss": "deux"
       }
@@ -1296,7 +1296,7 @@ window.EX2_MA = [
     "alternatives": [
       [
         "7ākhud",
-        "itnēn",
+        "itnén",
         "law",
         "3amaltili",
         "si3r",
@@ -1307,7 +1307,7 @@ window.EX2_MA = [
       {
         "eg": "jūj",
         "ar": "جوج",
-        "why": "Jūj est le « deux » marocain ; au Caire, on dit itnēn."
+        "why": "Jūj est le « deux » marocain ; au Caire, on dit itnén."
       },
       {
         "eg": "mezyān",
@@ -1448,7 +1448,7 @@ window.EX2_MA = [
         "why": "Ṣ-ṣbā7 est le « matin » marocain ; au Caire, on dit iṣ-ṣub7 après l'heure."
       }
     ],
-    "rule": "Le futur égyptien se forme avec 7a- devant l'inaccompli : 7a + arū7 donne 7arū7 (« j'irai »), là où le marocain dit ghādi nmchi. Le a- dit déjà « je » : ana est facultatif et ne sert qu'à insister (bukra 7arū7 il-maṭār suffit). Le verbe rā7 se construit sans préposition devant le lieu. L'heure se dit is-sā3a + nombre (is-sā3a siťa), suivie de iṣ-ṣub7 ou bil-lēl pour préciser.",
+    "rule": "Le futur égyptien se forme avec 7a- devant l'inaccompli : 7a + arū7 donne 7arū7 (« j'irai »), là où le marocain dit ghādi nmchi. Le a- dit déjà « je » : ana est facultatif et ne sert qu'à insister (bukra 7arū7 il-maṭār suffit). Le verbe rā7 se construit sans préposition devant le lieu. L'heure se dit is-sā3a + nombre (is-sā3a siťa), suivie de iṣ-ṣub7 ou bil-lél pour préciser.",
     "tip": "Dites-le la veille à la réception pour réserver le taxi : ils ajouteront souvent un petit-déjeuner à emporter."
   },
   {
@@ -1521,7 +1521,7 @@ window.EX2_MA = [
         "gloss": "nous voulons"
       },
       {
-        "eg": "ōḍa",
+        "eg": "ôḍa",
         "ar": "أوضة",
         "gloss": "chambre"
       },
@@ -1536,7 +1536,7 @@ window.EX2_MA = [
         "gloss": "pour une durée de"
       },
       {
-        "eg": "lēltēn",
+        "eg": "léltén",
         "ar": "ليلتين",
         "gloss": "deux nuits"
       },
@@ -1556,7 +1556,7 @@ window.EX2_MA = [
       {
         "eg": "jūj lyāli",
         "ar": "جوج ليالي",
-        "why": "Le marocain compte avec jūj + pluriel ; l'égyptien garde le duel : lēltēn."
+        "why": "Le marocain compte avec jūj + pluriel ; l'égyptien garde le duel : léltén."
       },
       {
         "eg": "l-fṭūr",
@@ -1564,8 +1564,8 @@ window.EX2_MA = [
         "why": "L-fṭūr est le petit-déjeuner marocain ; au Caire, on dit il-fiṭār, ici fondu avec bi- : bi-l-fiṭār."
       }
     ],
-    "rule": "Le participe 3āyiz prend le pluriel 3ayzīn parce qu'on parle à deux ; il remplace bghīna. Pour « deux » choses, l'égyptien garde le duel en -ēn (lēla donne lēltēn) au lieu de dire jūj + pluriel comme en marocain. Li-muďa (« pour une durée de ») introduit la durée, et bi- (« avec ») se fond dans l'article : bi-l-fiṭār.",
-    "tip": "Le duel en -ēn revient partout : yomēn (deux jours), tazkartēn (deux billets), chāyēn (deux thés)."
+    "rule": "Le participe 3āyiz prend le pluriel 3ayzīn parce qu'on parle à deux ; il remplace bghīna. Pour « deux » choses, l'égyptien garde le duel en -én (léla donne léltén) au lieu de dire jūj + pluriel comme en marocain. Li-muďa (« pour une durée de ») introduit la durée, et bi- (« avec ») se fond dans l'article : bi-l-fiṭār.",
+    "tip": "Le duel en -én revient partout : yomén (deux jours), tazkartén (deux billets), chāyén (deux thés)."
   },
   {
     "id": "m2-34",
@@ -1579,7 +1579,7 @@ window.EX2_MA = [
         "gloss": "la climatisation"
       },
       {
-        "eg": "fi ōḍti",
+        "eg": "fi ôḍti",
         "ar": "في أوضتي",
         "gloss": "dans ma chambre"
       },
@@ -1627,7 +1627,7 @@ window.EX2_MA = [
         "why": "kheďām veut dire « qui fonctionne » au Maroc ; au Caire, khaďām veut dire « domestique ». On dit chagȟāl."
       }
     ],
-    "rule": "La première partie est nominale : sujet it-takyīf + négation mich + participe chagȟāl, car mich nie les participes, comme le māchi marocain. Ōḍa devient ōḍt- devant un suffixe, d'où ōḍti (« ma chambre »). Après mumkin, le verbe est à l'inaccompli sans bi- avec le préfixe ti- pour « tu » : tib3at, qui dit déjà la personne. 7aď (« quelqu'un ») remplace le chi wā7ed marocain et donne aussi ma7aďich (« personne »).",
+    "rule": "La première partie est nominale : sujet it-takyīf + négation mich + participe chagȟāl, car mich nie les participes, comme le māchi marocain. Ôḍa devient ôḍt- devant un suffixe, d'où ôḍti (« ma chambre »). Après mumkin, le verbe est à l'inaccompli sans bi- avec le préfixe ti- pour « tu » : tib3at, qui dit déjà la personne. 7aď (« quelqu'un ») remplace le chi wā7ed marocain et donne aussi ma7aďich (« personne »).",
     "tip": "En été, cette phrase est la plus utile de l'hôtel : appelez la réception plutôt que de descendre."
   },
   {
@@ -1839,7 +1839,7 @@ window.EX2_MA = [
         "gloss": "j'ai perdu"
       },
       {
-        "eg": "il-basbōr",
+        "eg": "il-basbôr",
         "ar": "الباسبور",
         "gloss": "le passeport"
       },
@@ -1849,7 +1849,7 @@ window.EX2_MA = [
         "gloss": "le mien, mon"
       },
       {
-        "eg": "fēn",
+        "eg": "fén",
         "ar": "فين",
         "gloss": "où"
       },
@@ -1879,10 +1879,10 @@ window.EX2_MA = [
       {
         "eg": "fīn",
         "ar": "فين",
-        "why": "Fīn est le « où » marocain ; au Caire, on dit fēn."
+        "why": "Fīn est le « où » marocain ; au Caire, on dit fén."
       }
     ],
-    "rule": "Ḍay̌a3t est l'accompli à la 1re personne du verbe ḍay̌a3 (« perdre ») : la terminaison -t dit déjà « je », sans ana, comme dans le ḍiy̌a3t marocain. La possession se dit avec bitā3 placé après le nom défini : il-basbōr bitā3i (« le passeport à moi »), exactement comme dyāli en marocain. qism ich-churṭa est une annexion (« le poste de la police ») ; le ق (q) se prononce comme un coup de glotte (') au Caire.",
+    "rule": "Ḍay̌a3t est l'accompli à la 1re personne du verbe ḍay̌a3 (« perdre ») : la terminaison -t dit déjà « je », sans ana, comme dans le ḍiy̌a3t marocain. La possession se dit avec bitā3 placé après le nom défini : il-basbôr bitā3i (« le passeport à moi »), exactement comme dyāli en marocain. qism ich-churṭa est une annexion (« le poste de la police ») ; le ق (q) se prononce comme un coup de glotte (') au Caire.",
     "tip": "Gardez une photo de votre passeport dans votre téléphone : le qism et le consulat la demanderont."
   },
   {
@@ -2001,7 +2001,7 @@ window.EX2_MA = [
         "why": "Ma jbertch est le « je n'ai pas trouvé » marocain ; au Caire, on dit ma laqitch."
       }
     ],
-    "rule": "Āsif est un participe accordé avec le locuteur (āsif pour un homme, asfa pour une femme). It'akȟart est l'accompli de it'akȟar (« être en retard », verbe réfléchi ou intransitif de forme V, it- au Caire et ta- en fos7a), à la place du t3eṭ̌elt marocain : le -t final dit déjà « je », donc ana ne sert qu'à insister (āsif, ana it'akȟart). Ma laqitch est la négation ma…ch autour de l'accompli laqēt (« j'ai trouvé », racine l-q-y), dont le ē se raccourcit en i devant -ch ; le ق (q) se prononce comme un coup de glotte (') au Caire. 3achān sert à la fois de « pour » et de « parce que ».",
-    "tip": "Au Caire, le retard est souvent excusé d'un « ma3lēch » : répondez-le aussi quand on vous fait attendre."
+    "rule": "Āsif est un participe accordé avec le locuteur (āsif pour un homme, asfa pour une femme). It'akȟart est l'accompli de it'akȟar (« être en retard », verbe réfléchi ou intransitif de forme V, it- au Caire et ta- en fos7a), à la place du t3eṭ̌elt marocain : le -t final dit déjà « je », donc ana ne sert qu'à insister (āsif, ana it'akȟart). Ma laqitch est la négation ma…ch autour de l'accompli laqét (« j'ai trouvé », racine l-q-y), dont le é se raccourcit en i devant -ch ; le ق (q) se prononce comme un coup de glotte (') au Caire. 3achān sert à la fois de « pour » et de « parce que ».",
+    "tip": "Au Caire, le retard est souvent excusé d'un « ma3léch » : répondez-le aussi quand on vous fait attendre."
   }
 ];

@@ -58,7 +58,7 @@ for (const [id, where, t] of textFields) {
   for (const w of words) {
     const n = w.normalize('NFD');
     if (/[ʿʾ]/.test(w) || (/[259]/.test(w) && /\p{L}/u.test(w))) errs.push(`${id} ${where} : ancienne écriture « ${w} »`);
-    else if (/[378āīūēōṣḍṭẓ\u030C]/u.test(n) && /\p{L}/u.test(w) && /(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])\1/iu.test(n)) errs.push(`${id} ${where} : chadda à écrire avec ˇ « ${w} »`);
+    else if (/[378āīūéôṣḍṭẓ\u030C]/u.test(n) && /\p{L}/u.test(w) && /(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])\1/iu.test(n)) errs.push(`${id} ${where} : chadda à écrire avec ˇ « ${w} »`);
   }
 }
 console.log(D.length + ' items, ' + errs.length + ' erreur(s)');
