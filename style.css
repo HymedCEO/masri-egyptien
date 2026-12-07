@@ -696,3 +696,19 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .dif mark.dextra{background:#E4DBF5;color:#4B2E83;text-decoration:line-through}
 .difw{margin:2px 0 6px 18px;font-size:14px}
 .difw li{margin:2px 0}
+/* Réglages : ce que je vois */
+.card.view{padding:10px 12px}
+.view-h{font-weight:800;font-size:15px;margin-bottom:6px}
+.view-h small{font-weight:600;color:var(--muted);font-size:11px;margin-left:4px}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vopt{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center;text-align:left;padding:7px 8px;border-radius:12px;border:2px solid var(--line,#E6DFD2);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.vopt span{grid-row:span 2;font-size:20px}
+.vopt b{font-size:13px;line-height:1.15}
+.vopt small{font-size:11px;color:var(--muted);line-height:1.2}
+.vopt.on{border-color:var(--nile);background:color-mix(in srgb,var(--nile) 12%,var(--card))}
+.vopt.on b::after{content:' ✓';color:var(--nile)}
+.card.view .switch{margin-top:6px}
+.card.list.links{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.card.list.links .li{border:1px solid var(--line);border-radius:12px;padding:6px 8px;min-height:40px;font-size:13px;line-height:1.2;justify-content:flex-start}
+.card.list.links .li span{display:none}
+.card.view .switch{font-size:14px}

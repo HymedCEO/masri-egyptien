@@ -250,7 +250,7 @@
     app.querySelectorAll('.who').forEach(b => b.onclick = () => {
       const id = b.dataset.id;
       if (!DB.profiles[id]) { const pr = PRESETS.find(x => x.id === id); DB.profiles[id] = newProfile(id, pr.name, pr.lang, pr.g); }
-      DB.active = id; save(); (P().onb ? home() : onboarding(-1)); push();
+      DB.active = id; if (P().view) setView(P().view); save(); (P().onb ? home() : onboarding(-1)); push();
     });
     document.getElementById('other').onclick = () => {
       document.getElementById('newp').innerHTML = `<section class="card">
@@ -274,13 +274,22 @@
     ['parler', '💬', 'Parler, faire des phrases'], ['lire', '🔤', 'Lire l\'écriture arabe'], ['conj', '🧩', 'Maîtriser la conjugaison']
   ];
   const LVL = {
+    lat: ['🔤', 'Phonétique seule', 'Tu ne lis pas encore l\'arabe : tout est en lettres latines. Quand tu voudras commencer à lire, passe à « Débutant » dans Réglages → Ce que je vois.'],
     deb: ['🌱', 'Débutant', 'On part de la phonétique : l\'arabe est affiché en petit, les racines en lettres latines. Tu vas apprendre à lire en douceur.'],
     int: ['🌿', 'Intermédiaire', 'Tu lis déjà un peu : phonétique et arabe côte à côte, les racines dans les deux écritures.'],
     lec: ['🌳', 'Lecteur', 'Tu lis l\'arabe : les questions arrivent en arabe seul, la phonétique n\'apparaît qu\'avec la correction.']
   };
   const lvlHtml = k => `<div class="lvl-k">Ton niveau de lecture</div><div class="lvl-n2"><span>${LVL[k][0]}</span>${LVL[k][1]}</div><p>${LVL[k][2]}</p>`;
-  const DISP = { deb: 'Débutant : la phonétique en grand, l\'arabe en petit', int: 'Intermédiaire : phonétique et arabe', lec: 'Lecteur : la question en arabe seul, la phonétique avec la correction' };
+  const DISP = { lat: 'Phonétique seule : pas d\'écriture arabe', deb: 'Débutant : la phonétique en grand, l\'arabe en petit', int: 'Intermédiaire : phonétique et arabe', lec: 'Lecteur : la question en arabe seul, la phonétique avec la correction' };
   let OB = null;
+  // Ce que je vois : une seule règle d'affichage (écriture arabe + niveau de lecture), modifiable dans Réglages
+  const VIEWS = [['lat', '🔤', 'Phonétique seule', 'Je ne lis pas l\'arabe'], ['deb', '🌱', 'Débutant', 'Phonétique en grand, arabe en petit'], ['int', '🌿', 'Intermédiaire', 'Phonétique et arabe'], ['lec', '🌳', 'Lecteur', 'Question en arabe seul']];
+  const viewOf = () => DB.arabic === false ? 'lat' : (DB.display || 'int');
+  function setView(k) {
+    DB.arabic = k !== 'lat'; DB.display = k === 'lat' ? 'deb' : k;
+    const p = P(); if (p) { p.view = k; if (p.onb) p.onb.disp = k; }
+    save(); applyDisplay();
+  }
   const dots = k => `<div class="dots">${[0, 1, 2, 3].map(i => `<span class="${i === k ? 'on' : i < k ? 'done' : ''}"></span>`).join('')}</div>`;
   // Mots de TA langue maternelle : partie A en phonétique (un mot par signe : 3, 7, kh, ch, q, ', ˇ, gh), partie B en écriture arabe
   function readingTest(lang) {
@@ -396,6 +405,7 @@
       const phon = OB.sc.phon / nA, arr = OB.skipAr ? 0 : OB.sc.ar / nB;
       let disp = arr >= 0.8 ? 'lec' : arr >= 0.4 ? 'int' : 'deb';
       if (OB.goals.includes('lire') && disp === 'int') disp = 'lec';
+      if (OB.skipAr && !OB.goals.includes('lire')) disp = 'lat';
       const legend = phon < 0.7, per = Math.max(1, Math.round(OB.min / 5));
       const days = OB.dep ? Math.ceil((new Date(OB.dep + 'T12:00') - new Date()) / 864e5) : null;
       const plan = ['📅 Révisions du jour'].concat(OB.goals.includes('souk') ? ['💱 Prix et conversions (repères 1)'] : [], OB.goals.includes('oral') ? ['👂 Comprendre un prix à l\'oral'] : [], OB.goals.includes('conj') ? ['🧩 Une série de conjugaison'] : [], OB.goals.includes('parler') ? ['💬 Les phrases dès 30 mots connus'] : []).slice(0, per + 1);
@@ -412,10 +422,10 @@
       document.getElementById('b').onclick = () => go(1);
       document.getElementById('disp').onchange = e => { document.getElementById('lvlann').innerHTML = lvlHtml(e.target.value); };
       document.getElementById('n').onclick = () => {
-        DB.display = document.getElementById('disp').value; DB.write = document.getElementById('o-w').checked;
-        DB.legend = document.getElementById('o-l').checked; DB.chrono = document.getElementById('o-c').checked; DB.arabic = true;
+        setView(document.getElementById('disp').value); DB.write = document.getElementById('o-w').checked;
+        DB.legend = document.getElementById('o-l').checked; DB.chrono = document.getElementById('o-c').checked;
         if (OB.goals.includes('souk')) DB.convLevel = DB.convLevel || 1;
-        p.onb = { done: Date.now(), goals: OB.goals, dep: OB.dep, min: OB.min, per, read: { phon: OB.sc.phon, ar: OB.skipAr ? null : OB.sc.ar }, disp: DB.display };
+        p.onb = { done: Date.now(), goals: OB.goals, dep: OB.dep, min: OB.min, per, read: { phon: OB.sc.phon, ar: OB.skipAr ? null : OB.sc.ar }, disp: viewOf() };
         p.updated = Date.now(); save(); push(); applyDisplay(); OB = null; obEnd(() => home('dash'));
       };
     }
@@ -575,14 +585,16 @@
         <div class="tab-h"><h2>Badges <small>${p.badges.length} / ${Object.keys(BADGES).length}</small></h2></div>
         <div class="bgrid">${Object.entries(BADGES).map(([id, b]) => `<button class="bdg ${p.badges.includes(id) ? 'got' : ''}" data-b="${id}"><span>${b.i}</span><small>${esc(b.t)}</small></button>`).join('')}</div>`;
     } else {
-      body = `<section class="card me"><span class="me-f">${L().flag}</span><div><b>${esc(p.name)}</b><small>Niveau ${lv + 1} · ${esc(title(p))}${next ? ` · encore ${next - p.xp} XP` : ''}</small></div></section>
+      body = `<section class="card view"><div class="view-h">👁️ Ce que je vois <small>réglé par ton test d'accueil</small></div>
+          <div class="vgrid">${VIEWS.map(([k, i, t, d]) => `<button class="vopt ${viewOf() === k ? 'on' : ''}" data-v="${k}"><span>${i}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+          <label class="switch"><input type="checkbox" id="leg" ${DB.legend ? 'checked' : ''}> Légende 3, 7, kh… sous les questions</label>
+        </section>
         <section class="card list">
-          <label class="switch"><input type="checkbox" id="arw" ${DB.arabic ? 'checked' : ''}> Afficher l'écriture arabe</label>
           <div class="switch theme">🎨 Thème <span class="tseg">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button data-th="${k}" class="${(DB.theme || 'auto') === k ? 'on' : ''}">${t}</button>`).join('')}</span></div>
           <div class="switch wsw">Réponse ${modeSeg()}</div>
           <label class="switch"><input type="checkbox" id="chrono" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre dans les QCM</label>
         </section>
-        <section class="card list">
+        <section class="card list links">
           <button class="li" id="rules">📖 La règle d'écriture <span>3, 7, kh, q, ', ˇ</span></button>
           <button class="li" id="course">📘 Le cours de conjugaison</button>
           <button class="li" id="money">💷 L'argent en Égypte</button>
@@ -608,7 +620,8 @@
       app.querySelectorAll('.bdg').forEach(b => b.onclick = () => { const x = BADGES[b.dataset.b]; toast(`${x.i} ${x.t} : ${x.d}${p.badges.includes(b.dataset.b) ? ' Obtenu !' : ''}`); });
       drawBoard();
     } else {
-      document.getElementById('arw').onchange = e => { DB.arabic = e.target.checked; save(); };
+      app.querySelectorAll('.vopt').forEach(b => b.onclick = () => { setView(b.dataset.v); app.querySelectorAll('.vopt').forEach(x => x.classList.toggle('on', x === b)); toast(`${LVL[b.dataset.v][0]} ${LVL[b.dataset.v][1]} : ${LVL[b.dataset.v][2]}`); });
+      document.getElementById('leg').onchange = e => { DB.legend = e.target.checked; save(); applyDisplay(); };
       document.getElementById('chrono').onchange = e => { DB.chrono = e.target.checked; save(); };
       bindMode(app);
       document.getElementById('rules').onclick = writingRules;

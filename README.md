@@ -4,7 +4,7 @@ Petite application web (PWA) pour s'entraîner à l'arabe égyptien du Caire qua
 
 ## Le parcours d'accueil
 
-Au premier lancement (et depuis Réglages) : une ouverture animée, la méthode en 3 idées, des objectifs à cocher (souk, oral, parler, lire, conjugaison), la date de départ et le temps par jour, puis un test de lecture sur des mots de ta langue maternelle (6 en phonétique, 5 en écriture arabe). Le résultat règle l'app : affichage débutant (phonétique d'abord, racines en latin), intermédiaire (les deux) ou lecteur (question en arabe seul, racines en arabe), légende des signes, programme du jour et compte à rebours avant le départ. Photos : Wikimedia Commons (F. Schulenburg CC BY-SA, R. Liberato CC BY-SA 2.0, V. Argenberg CC BY 4.0), téléchargées par l'action « Photos de l'accueil ».
+Au premier lancement (et depuis Réglages) : une ouverture animée, la méthode en 3 idées, des objectifs à cocher (souk, oral, parler, lire, conjugaison), la date de départ et le temps par jour, puis un test de lecture sur des mots de ta langue maternelle (6 en phonétique, 5 en écriture arabe). Le résultat règle l'app (modifiable à tout moment dans Réglages → « 👁️ Ce que je vois » : Phonétique seule, Débutant, Intermédiaire, Lecteur) : affichage débutant (phonétique d'abord, racines en latin), intermédiaire (les deux) ou lecteur (question en arabe seul, racines en arabe), légende des signes, programme du jour et compte à rebours avant le départ. Photos : Wikimedia Commons (F. Schulenburg CC BY-SA, R. Liberato CC BY-SA 2.0, V. Argenberg CC BY 4.0), téléchargées par l'action « Photos de l'accueil ».
 
 ## L'interface
 
