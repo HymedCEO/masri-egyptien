@@ -1,3 +1,4 @@
+// Relance du 7 décembre 2026 (verbes en « se… »)
 // Liste toutes les phrases à lire : node outils/audio-list.js > liste.json
 // La clé doit rester identique à celle calculée dans app.js (FNV-1a sur « voix|texte »).
 global.window = {};
