@@ -247,8 +247,8 @@
 
   // Les activités : texte court sur la tuile, texte complet dans l'info-bulle (ⓘ)
   const ACTS = {
-    voc: { i: '📖', t: 'Les mots', d: () => `Mot ${L().name} → mot du Caire`, info: () => `Un mot en ${L().name}, le français dessous : tu as 8 secondes pour trouver le mot du Caire. Les mots sont tirés au hasard dans toutes les catégories, ou dans une seule si tu veux. Les mots ratés reviennent plus souvent.` },
-    verb: { i: '🔁', t: 'Les verbes', d: () => `Ton verbe → le verbe du Caire`, info: () => `Le verbe en ${L().name} au passé et au présent, avec le français dessous : trouve le verbe égyptien. Après la réponse, tu as la forme en fos7a et la racine.` },
+    voc: { i: '📖', t: 'Les mots', d: () => `Mot ${L().name} → mot du Caire`, info: () => `Un mot en ${L().name}, le français dessous : tu as 15 secondes pour trouver le mot du Caire. « Écrire » : tu tapes le mot égyptien comme tu l'entends, l'orthographe est souple. Les mots ratés reviennent plus souvent.` },
+    verb: { i: '🔁', t: 'Les verbes', d: () => `Ton verbe → le verbe du Caire`, info: () => `Le verbe en ${L().name} au passé et au présent, avec le français dessous : trouve le verbe égyptien. « Écrire » : tu tapes le passé et le présent du Caire comme tu les entends, l'orthographe est souple. Après la réponse, tu as la forme en fos7a et la racine.` },
     conj: { i: '🧩', t: 'Conjugaison', d: () => 'La bonne forme : ana, inta, hiy̌a…', info: () => 'Un verbe, un temps (passé, présent avec bi-, futur avec 7a-) et une personne : choisis la bonne forme du Caire. La correction affiche tout le tableau du temps.' },
     prix: { i: '💰', t: 'Les prix', d: () => 'Dire et comprendre un prix', info: () => 'Des prix tirés au hasard, à l\'infini. « Dire » : tu choisis comment annoncer le prix affiché. « Comprendre » : tu écoutes le vendeur et tu tapes le nombre.' },
     ex1: { i: '💬', t: 'Traduire', d: () => `Phrase ${L().name} → égyptien`, info: () => `Une phrase en ${L().name} : choisis comment un Égyptien la dirait. Chaque réponse est expliquée, avec la règle de grammaire.` },
@@ -258,6 +258,8 @@
   const GO = {
     voc: cat => { mark('voc'); start(pick(VOC().filter(w => !cat || w.cat === cat), 20).map(w => ({ kind: 5, id: w.id })), null); },
     verb: () => { mark('verb'); start(pick(VERB(), 12).map(v => ({ kind: 6, id: v.id })), null); },
+    vocw: cat => { mark('vocw'); start(pick(VOC().filter(w => !cat || w.cat === cat), 12).map(w => ({ kind: 8, id: w.id })), null); },
+    verbw: () => { mark('verbw'); start(pick(VERB(), 10).map(v => ({ kind: 9, id: v.id })), null); },
     conj: tense => { mark('conj'); start(genConj(12, tense), null); },
     say: () => { mark('prix'); start(genPrices(10, 3), null); },
     hear: () => { mark('prix'); start(genPrices(10, 4), null); },
@@ -271,6 +273,8 @@
     const cands = [
       { k: 'voc', ok: true, t: 'Les mots par cœur', s: '20 mots au hasard', go: () => GO.voc('') },
       { k: 'verb', ok: mv >= 15, t: 'Les verbes', s: '12 verbes', go: GO.verb },
+      { k: 'vocw', ok: mv >= 20, t: 'Écrire les mots', s: '12 mots à taper', go: () => GO.vocw('') },
+      { k: 'verbw', ok: mb >= 10, t: 'Écrire les verbes', s: 'Passé et présent à taper', go: GO.verbw },
       { k: 'conj', ok: mb >= 8, t: 'La conjugaison', s: '12 formes', go: () => GO.conj('') },
       { k: 'sit', ok: mv >= 60 && mb >= 15, t: 'Mise en situation', s: 'Les phrases du parcours', go: () => { const k = PATH.findIndex((s, i) => stepUnlocked(i) && !(p.path[i] && p.path[i].stars)); startStep(k < 0 ? 0 : k); } }
     ].filter(c => c.ok);
@@ -292,9 +296,10 @@
   function infoSheet(k) { const a = ACTS[k]; sheet(`<div class="sh-h">${a.i} ${esc(a.t)}</div><p>${esc(a.info())}</p><button class="btn primary" id="sgo">Lancer</button>`, o => o.querySelector('#sgo').onclick = () => { closeSheet(); launch(k); }); }
   function launch(k) {
     const a = ACTS[k], head = `<div class="sh-h">${a.i} ${esc(a.t)}</div><p class="muted">${esc(a.info())}</p>`;
-    if (k === 'voc') sheet(head + `<label class="field">Catégorie <select id="vcat"><option value="">Toutes les catégories</option>${cats(VOC()).map(c => `<option>${esc(c)}</option>`).join('')}</select></label>${chronoSwitch()}<button class="btn primary" id="govoc">Lancer 20 mots</button>`,
-      o => { bindChrono(o); o.querySelector('#govoc').onclick = () => { const c = o.querySelector('#vcat').value; closeSheet(); GO.voc(c); }; });
-    else if (k === 'verb') sheet(head + chronoSwitch() + `<button class="btn primary" id="goverb">Lancer 12 verbes</button>`, o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { closeSheet(); GO.verb(); }; });
+    if (k === 'voc') sheet(head + `<label class="field">Catégorie <select id="vcat"><option value="">Toutes les catégories</option>${cats(VOC()).map(c => `<option>${esc(c)}</option>`).join('')}</select></label>${chronoSwitch()}<div class="actions"><button class="btn ghost" id="govocw">✍️ Écrire 12 mots</button><button class="btn primary" id="govoc">QCM 20 mots</button></div>`,
+      o => { bindChrono(o); o.querySelector('#govoc').onclick = () => { const c = o.querySelector('#vcat').value; closeSheet(); GO.voc(c); }; o.querySelector('#govocw').onclick = () => { const c = o.querySelector('#vcat').value; closeSheet(); GO.vocw(c); }; });
+    else if (k === 'verb') sheet(head + chronoSwitch() + `<div class="actions"><button class="btn ghost" id="goverbw">✍️ Écrire passé + présent</button><button class="btn primary" id="goverb">QCM 12 verbes</button></div>`,
+      o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { closeSheet(); GO.verb(); }; o.querySelector('#goverbw').onclick = () => { closeSheet(); GO.verbw(); }; });
     else if (k === 'conj') sheet(head + `<label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${chronoSwitch()}
       <div class="actions"><button class="btn ghost" id="tables">📋 Tableaux</button><button class="btn primary" id="goconj">Lancer 12 formes</button></div>`,
       o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value; closeSheet(); GO.conj(t); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; });
@@ -451,7 +456,8 @@
     if (it.kind === 1) return L().ex1().find(q => q.id === it.id);
     if (it.kind === 2) return L().ex2().find(q => q.id === it.id);
     if (it.kind === 5) return VOC().find(w => w.id === it.id);
-    if (it.kind === 6 || it.kind === 7) return VERB().find(v => v.id === it.id);
+    if (it.kind === 8) return VOC().find(w => w.id === it.id);
+    if (it.kind === 6 || it.kind === 7 || it.kind === 9) return VERB().find(v => v.id === it.id);
     return { id: 'prix-' + it.num, num: it.num };
   }
   function startStep(k) {
@@ -477,7 +483,7 @@
     const it = S.items[S.i], q = findItem(it);
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
     if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num);
-    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else renderConj(q, it.tense, it.person);
+    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else renderConj(q, it.tense, it.person);
     document.getElementById('quit').onclick = () => { stopTimer(); persist(); home(); };
     bindSpeak(app);
   }
@@ -740,7 +746,6 @@
       const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.feedback(ok, o)}</div>`,
         `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
-      if (ok && DB.chrono !== false) setTimeout(() => { const b = document.getElementById('next'); if (b && S && S.answered) b.click(); }, 1600);
     };
     app.querySelectorAll('.opt').forEach(b => b.onclick = e => { if (e.target.closest('.spk')) return; done(+b.dataset.k); });
     startTimer(cfg.seconds, () => done(null));
@@ -751,7 +756,7 @@
     const pool = same.length >= 3 ? same : VOC().filter(x => x.id !== w.id && x.eg.l !== w.eg.l);
     const distract = shuffle(pool).filter((x, i, arr) => arr.findIndex(y => y.eg.l === x.eg.l) === i).slice(0, 3);
     quick({
-      id: w.id, tag: 'Vocabulaire · ' + w.cat, seconds: 8, mistake: { kind: 5, id: w.id },
+      id: w.id, tag: 'Vocabulaire · ' + w.cat, seconds: 15, mistake: { kind: 5, id: w.id },
       prompt: `<div class="label">En ${L().name}</div>${wordBlock(src, L().voice, true)}<div class="fr">« ${esc(w.fr)} »</div>`,
       ask: 'Et au Caire ?',
       options: [{ ok: true, html: wordBlock(w.eg, 'ar-EG') }].concat(distract.map(x => ({ ok: false, html: wordBlock(x.eg, 'ar-EG') }))),
@@ -765,7 +770,7 @@
     const lang = lk(), src = v[lang] || v.dz;
     const distract = shuffle(VERB().filter(x => x.id !== v.id && x.eg.past !== v.eg.past)).slice(0, 3);
     quick({
-      id: v.id, tag: 'Verbes · ' + (v.cat || ''), seconds: 10, mistake: { kind: 6, id: v.id },
+      id: v.id, tag: 'Verbes · ' + (v.cat || ''), seconds: 20, mistake: { kind: 6, id: v.id },
       prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src">${esc(src.past)} · ${esc(src.pres)}</div>${DB.arabic && src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
       ask: 'Le verbe au Caire ?',
       options: [{ ok: true, html: verbLine(v.eg, 'ar-EG') }].concat(distract.map(x => ({ ok: false, html: verbLine(x.eg, 'ar-EG') }))),
@@ -780,7 +785,7 @@
     const f = v.conj[t][person];
     const others = shuffle(Object.keys(PERS).filter(p => p !== person && v.conj[t][p].l !== f.l)).slice(0, 3).map(p => v.conj[t][p]);
     quick({
-      id: `${v.id}-${t}-${person}`, tag: 'Conjugaison · ' + TENSES[t], seconds: 10, mistake: { kind: 7, id: v.id, tense: t, person },
+      id: `${v.id}-${t}-${person}`, tag: 'Conjugaison · ' + TENSES[t], seconds: 20, mistake: { kind: 7, id: v.id, tense: t, person },
       prompt: `<div class="label">Le verbe</div><div class="src">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div><div class="fr">« ${esc(v.fr)} »</div>
         <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
       ask: 'Quelle forme ?',
@@ -794,6 +799,95 @@
     infoPage(`<section class="card"><h2>Les tableaux de conjugaison</h2><p class="muted">Présent avec bi-, passé, et futur avec 7a-. Touche un verbe pour l'ouvrir.</p></section>` +
       core.map(v => `<details class="card verbcard"><summary><b>${esc(v.eg.past)} · ${esc(v.eg.pres)}</b> <span class="muted">${esc(v.fr)}</span></summary>
         ${['pres', 'past', 'fut'].map(t => `<div class="label">${esc(TENSES[t])}</div>${conjTable(v, t)}`).join('')}${v.note ? `<p>${esc(v.note)}</p>` : ''}</details>`).join(''));
+  }
+
+  // ================= Écrire (phonétique libre, orthographe souple) =================
+  // On compare des squelettes : sans accents ni chadda, ' et 3 facultatifs, q = ' (Caire), ch = sh, j = g, e = i, o = u, lettres doublées simplifiées
+  function skel(t) {
+    let x = String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    x = x.replace(/[’ʿʾ`´]/g, "'").replace(/[^a-z0-9' ]/g, ' ');
+    x = x.replace(/\b(bi|b|ma|il|el|al)\s+(?=[a-z])/g, '$1').replace(/\s+/g, '');
+    x = x.replace(/sh/g, 'c').replace(/ch/g, 'c').replace(/dj/g, 'g').replace(/j/g, 'g').replace(/kh/g, 'x').replace(/gh/g, 'r').replace(/th/g, 't').replace(/dh/g, 'd').replace(/ou/g, 'u')
+      .replace(/q/g, '').replace(/[3'29]/g, '').replace(/7/g, 'h').replace(/5/g, 'x').replace(/e/g, 'i').replace(/o/g, 'u').replace(/w/g, 'u').replace(/y/g, 'i');
+    return x.replace(/(.)\1+/g, '$1');
+  }
+  // Distance pondérée : une voyelle (a, i, u) compte pour 0,5, une consonne pour 1
+  const isV = c => c === 'a' || c === 'i' || c === 'u';
+  function lev(a, b) {
+    const m = a.length, n = b.length, del = c => isV(c) ? 0.5 : 1;
+    let prev = [0]; for (let j = 1; j <= n; j++) prev[j] = prev[j - 1] + del(b[j - 1]);
+    for (let i = 1; i <= m; i++) {
+      const cur = [prev[0] + del(a[i - 1])];
+      for (let j = 1; j <= n; j++) {
+        const x = a[i - 1], y = b[j - 1], sub = x === y ? 0 : isV(x) && isV(y) ? 0.5 : 1;
+        cur[j] = Math.min(prev[j] + del(x), cur[j - 1] + del(y), prev[j - 1] + sub);
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+  // Tous les mots connus : si ce que tu tapes est exactement un AUTRE mot, ce n'est pas « à peu près juste »
+  let RIVALS = null;
+  const rivals = () => RIVALS || (RIVALS = new Set([].concat(VOC().map(w => w.eg.l), VERB().map(v => v.eg.past), VERB().map(v => v.eg.pres)).flatMap(t => String(t).split(/\s*(?:\/|,| ou )\s*/)).map(skel)));
+  // 'exact' (même squelette), 'close' (une voyelle ou une lettre d'écart selon la longueur), sinon false
+  function judge(typed, target) {
+    const variants = String(target).split(/\s*(?:\/|,| ou )\s*/).filter(Boolean);
+    const a = skel(typed); if (!a) return false;
+    const vs = variants.map(skel);
+    if (vs.includes(a)) return 'exact';
+    if (rivals().has(a)) return false;
+    return vs.some(b => lev(a, b) <= (b.length <= 5 ? 0.5 : b.length <= 9 ? 1 : 2)) ? 'close' : false;
+  }
+  const verdictOf = r => r === 'exact' ? '<span class="wok">✓ juste</span>' : r === 'close' ? '<span class="wok">≈ c\'est bon, à une lettre près</span>' : '<span class="wko">✗</span>';
+  function write(cfg) {
+    S.answered = false;
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${esc(cfg.tag)}</div>${cfg.prompt}
+      <div class="label">${esc(cfg.ask)}</div>
+      ${cfg.fields.map((f, i) => `<label class="wfield">${f.label ? `<span>${esc(f.label)}</span>` : ''}<input class="numin win" id="w${i}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${i + 1 < cfg.fields.length ? 'next' : 'done'}" placeholder="${esc(f.ph || 'Écris en lettres latines')}"></label>`).join('')}
+      <p class="muted whint">3 = ع, 7 = ح, kh, gh, ch… L'orthographe est souple : les accents, la chadda et les voyelles longues sont facultatifs.</p>
+      <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn primary" id="check">Vérifier</button></div>
+      </section></div><div id="fb"></div>`;
+    const ins = cfg.fields.map((f, i) => document.getElementById('w' + i));
+    const go = skip => {
+      if (S.answered) return;
+      if (!skip && ins.some(x => !x.value.trim())) return toast('Écris ta réponse (ou touche « Je ne sais pas »).');
+      S.answered = true; ins.forEach(x => { x.blur(); x.disabled = true; });
+      const res = cfg.fields.map((f, i) => skip ? false : judge(ins[i].value, f.answer));
+      const ok = res.every(Boolean);
+      const g = answer(cfg.id, ok, true);
+      if (!ok) S.mistakes.push(cfg.mistake);
+      ins.forEach((x, i) => x.classList.add(res[i] ? 'good' : 'bad'));
+      if (cfg.say) cfg.say();
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.every(r => r === 'exact') ? 'Juste !' : 'C\'est bon !') : 'Pas tout à fait.'} ${gainHtml(g)}</div>
+          ${skip ? '' : `<div class="wres">${cfg.fields.map((f, i) => `<div>${f.label ? `<small>${esc(f.label)}</small> ` : ''}tu as écrit <b>${esc(ins[i].value.trim())}</b> ${verdictOf(res[i])}</div>`).join('')}</div>`}
+          ${cfg.feedback()}</div>`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
+      bindSpeak(fb); persist(); nextBtn();
+    };
+    ins.forEach((x, i) => x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (i + 1 < ins.length) ins[i + 1].focus(); else go(false); } });
+    document.getElementById('check').onclick = () => go(false);
+    document.getElementById('wskip').onclick = () => go(true);
+  }
+  function renderVocabW(w) {
+    const lang = lk(), src = w[lang] || w.dz;
+    write({
+      id: w.id + ':w', tag: 'Écrire · ' + w.cat, mistake: { kind: 8, id: w.id },
+      prompt: `<div class="label">En ${L().name}</div>${wordBlock(src, L().voice, true)}<div class="fr">« ${esc(w.fr)} »</div>`,
+      ask: 'Écris le mot du Caire',
+      fields: [{ answer: w.eg.l }],
+      say: () => speak(w.eg.ar, 'ar-EG', true),
+      feedback: () => `<div class="label">Le mot du Caire</div><div class="eg strong">${esc(w.eg.l)}</div>${pronLine(w.eg.l)}${ar(w.eg.ar, 'ar-EG')}${w.note ? `<p>${esc(w.note)}</p>` : ''}`
+    });
+  }
+  function renderVerbW(v) {
+    const lang = lk(), src = v[lang] || v.dz;
+    write({
+      id: v.id + ':w', tag: 'Écrire · verbes', mistake: { kind: 9, id: v.id },
+      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src">${esc(src.past)} · ${esc(src.pres)}</div><div class="fr">« ${esc(v.fr)} »</div>`,
+      ask: 'Le verbe au Caire',
+      fields: [{ label: 'Passé (il a…)', answer: v.eg.past, ph: 'ex. katab' }, { label: 'Présent (il…)', answer: v.eg.pres, ph: 'ex. yiktib' }],
+      say: () => speak(v.eg.pastAr, 'ar-EG', true),
+      feedback: () => `<div class="label">Le verbe du Caire</div><div class="eg strong">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${pronLine(v.eg.past + ' · ' + v.eg.pres)}${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div>${spk(v.eg.pastAr, 'ar-EG')}</div>` : ''}${v.note ? `<p>${esc(v.note)}</p>` : ''}${fos7aBlock(v)}`
+    });
   }
   // Affiche la chadda (ˇ, U+030C) comme un vrai petit accent au-dessus de n'importe quelle lettre
   function decorate(root) {
@@ -837,19 +931,20 @@
     p.updated = Date.now(); DB.session = null; save(); push();
     const lvUp = levelOf(p.xp) > before;
     const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
-    const mistakes = S.mistakes.slice(), step = S.step;
-    const label = m => { const q = findItem(m); if (m.kind === 5) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l + ' → ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
+    const mistakes = S.mistakes.slice(), step = S.step, all = S.items.slice();
+    const label = m => { const q = findItem(m); if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l + ' → ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     app.className = 'shell';
     app.innerHTML = `<div class="body"><section class="card end">${starsMsg}<div class="big">${S.score} / ${n}</div><p class="lead">${msg}</p>
         <div class="xpwin">+${S.xp} XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
         ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » !</div>` : ''}
         ${got.length ? `<div class="label">Nouveaux badges</div><div class="badges">${got.map(id => `<div class="badge got"><span>${BADGES[id].i}</span><b>${esc(BADGES[id].t)}</b></div>`).join('')}</div>` : ''}
-        ${mistakes.length ? `<div class="label">À revoir</div><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul><button class="btn primary" id="redo">Refaire mes erreurs</button>` : ''}
-        ${step != null ? `<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="again">Rejouer l'étape</button>` : ''}
+        ${mistakes.length ? `<div class="label">À revoir</div><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul>` : ''}
+        <div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Refaire toute la série</button></div>
+        
         <button class="btn gold" id="share">Défier quelqu'un avec mon score</button>
         <button class="btn ghost" id="home">← Retour à l'accueil</button></section></div>`;
     if (mistakes.length) document.getElementById('redo').onclick = () => start(shuffle(mistakes), null);
-    if (step != null) document.getElementById('again').onclick = () => startStep(step);
+    document.getElementById('redoall').onclick = () => start(shuffle(all), step);
     document.getElementById('share').onclick = shareScore;
     document.getElementById('home').onclick = () => home();
   }
@@ -862,12 +957,13 @@
 
   // ================= Mise à l'échelle : l'interface est dessinée pour 375 × 740 et s'adapte à l'écran réel =================
   function fit() {
-    const vv = window.visualViewport, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
+    const a = document.activeElement; if (a && a.tagName === 'INPUT' && document.documentElement.style.getPropertyValue('--z')) return;
+    const W = innerWidth, H = innerHeight;
     const z = Math.max(0.7, Math.min(1.3, W / 375, H / 740));
     const r = document.documentElement.style;
     r.setProperty('--z', z.toFixed(4)); r.setProperty('--appH', (H / z).toFixed(1) + 'px');
   }
-  fit(); addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  fit(); addEventListener('resize', fit); addEventListener('focusout', () => setTimeout(fit, 300));
 
   // ================= Démarrage =================
   pull().then(() => { if (!S && !document.getElementById('np-name')) (P() ? home() : welcome()); if (DB.dirty) push(); });

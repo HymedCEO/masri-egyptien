@@ -408,3 +408,14 @@ main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:au
 .act-t .act-i{font-size:19px}
 .sheet{padding-bottom:18px}
 .fba{padding-bottom:12px}
+/* ---------- Exercice « Écrire » ---------- */
+.wfield{display:block;margin-top:6px}
+.wfield span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.win{font-size:20px;padding:11px;margin-top:0}
+.win.good{border-color:var(--ok);background:var(--okbg)}
+.win.bad{border-color:var(--ko);background:var(--kobg)}
+.whint{font-size:12px;margin:8px 0 2px}
+.wres{margin:6px 0 4px;font-size:15px}
+.wres small{color:var(--muted);font-weight:700}
+.wok{color:var(--ok);font-weight:700;font-size:13px}
+.wko{color:var(--ko);font-weight:800}
