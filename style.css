@@ -254,3 +254,20 @@ body{background-image:none}
 .mtable td:last-child{text-align:right}
 .mtable .spk{display:inline-grid;margin-left:6px;vertical-align:middle}
 @media (prefers-color-scheme: dark){.arch{background-color:#173B47}.arch h1{color:#F6EBD6}}
+
+/* ---------- Chadda (ˇ), chrono, conjugaison ---------- */
+.sh{position:relative;display:inline-block}
+.sh.tall::after{top:-.06em}
+.sh::after{content:'ˇ';position:absolute;left:50%;top:.45em;transform:translateX(-50%);font-size:.8em;line-height:1;font-weight:700;color:var(--terra);pointer-events:none}
+.timer{height:6px;background:var(--sand2);border-radius:99px;overflow:hidden;margin:2px 0 12px}
+.timer span{display:block;height:100%;width:100%;background:var(--nile);transition:width .1s linear}
+.timer span.low{background:var(--terra)}
+.conjask{display:flex;align-items:baseline;gap:10px;background:var(--sand2);border-radius:14px;padding:12px 14px;margin-top:12px}
+.conjask span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--terra)}
+.conjask b{font-size:24px;color:var(--nile)}
+.conjask small{color:var(--muted)}
+.mtable.conj tr.hi td{background:var(--okbg)}
+.mtable.conj small{color:var(--muted);font-size:12px}
+.verbcard summary{cursor:pointer;list-style:none;font-size:17px}
+.verbcard summary::-webkit-details-marker{display:none}
+.pad{padding:0 4px;margin-top:-2px}

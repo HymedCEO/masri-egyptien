@@ -2,7 +2,7 @@
 // La clé doit rester identique à celle calculée dans app.js (FNV-1a sur « voix|texte »).
 global.window = {};
 const path = require('path');
-for (const f of ['data-ex1.js', 'data-ex1-ma.js', 'data-ex2.js', 'data-ex2-ma.js', 'numbers.js']) require(path.resolve(__dirname, '..', f));
+for (const f of ['data-ex1.js', 'data-ex1-ma.js', 'data-ex2.js', 'data-ex2-ma.js', 'numbers.js', 'data-vocab.js', 'data-verbes.js']) { try { require(path.resolve(__dirname, '..', f)); } catch (e) { if (!/data-(vocab|verbes)/.test(f)) throw e; } }
 function fnv(str) { const b = Buffer.from(str, 'utf8'); let h = 0x811c9dc5; for (const x of b) { h ^= x; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 const VOICES = { eg: 'ar-EG-SalmaNeural', dz: 'ar-DZ-IsmaelNeural', ma: 'ar-MA-JamalNeural' };
 const out = new Map();
@@ -10,5 +10,10 @@ const add = (v, text) => { if (!text) return; const key = fnv(v + '|' + text); o
 for (const [list, v] of [[window.EX1, 'dz'], [window.EX1_MA, 'ma']]) for (const q of list) { add(v, q.dzAr); q.options.forEach(o => add('eg', o.egAr)); }
 for (const list of [window.EX2, window.EX2_MA]) for (const q of list) { q.answer.forEach(w => add('eg', w.ar)); add('eg', q.answer.map(w => w.ar).join(' ')); }
 window.MASRI_NUM.audioTokens().forEach(t => add('eg', t));
+for (const w of (window.VOCAB || [])) { add('eg', w.eg && w.eg.ar); add('dz', w.dz && w.dz.ar); add('ma', w.ma && w.ma.ar); }
+for (const v of (window.VERBES || [])) {
+  add('eg', v.eg.pastAr); add('dz', v.dz && v.dz.pastAr); add('ma', v.ma && v.ma.pastAr);
+  if (v.conj) for (const t of Object.values(v.conj)) for (const f of Object.values(t)) add('eg', f.ar);
+}
 add('eg', 'أهلاً وسهلاً، إزيك؟');
 process.stdout.write(JSON.stringify(Array.from(out.values()), null, 0));

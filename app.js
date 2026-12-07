@@ -1,6 +1,6 @@
 /* Masri — l'arabe égyptien pour qui parle algérien ou marocain
    Profils, XP, parcours, badges, prix, voix (fichiers audio + secours), scores partagés.
-   Écriture latine : 3 = ع, 7 = ح, 5 = خ, 9 = ق, 2 = ء. Au Caire, le 9 se prononce 2. */
+   Écriture latine : 3 = ع, 7 = ح, h = ه, kh = خ, gh = غ, q = ق, k = ك, ' = ء (hamza), chadda = ˇ (U+030C) sur la lettre. Au Caire, le q se prononce '. */
 (function () {
   'use strict';
 
@@ -89,6 +89,10 @@
     combo5: { i: '🔥', t: 'Combo x5', d: 'Cinq bonnes réponses d\'affilée.' },
     combo10: { i: '☄️', t: 'Combo x10', d: 'Dix bonnes réponses d\'affilée.' },
     money: { i: '💷', t: 'Roi du souk', d: 'Réussir dix prix d\'affilée.' },
+    mots50: { i: '📚', t: '50 mots', d: 'Maîtriser 50 mots de vocabulaire.' },
+    mots150: { i: '🧠', t: '150 mots', d: 'Maîtriser 150 mots de vocabulaire.' },
+    verbes20: { i: '🏃', t: '20 verbes', d: 'Maîtriser 20 verbes.' },
+    eclair: { i: '⚡', t: 'Éclair', d: 'Dix bonnes réponses en moins de 3 secondes chacune.' },
     days3: { i: '📅', t: 'Trois jours', d: 'Jouer trois jours de suite.' },
     days7: { i: '🗓️', t: 'Une semaine', d: 'Jouer sept jours de suite.' },
     half: { i: '🐪', t: 'Mi-parcours', d: 'Valider cinq étapes du parcours.' },
@@ -116,9 +120,9 @@
   }
   function stepUnlocked(k) { return k === 0 || (P().path[k - 1] && P().path[k - 1].stars > 0); }
   function totalStars(p) { return Object.values(p.path || {}).reduce((s, x) => s + (x.stars || 0), 0); }
-  // Prononciation cairote : le ق (9) se dit comme un coup de glotte (2)
-  const pron = eg => String(eg || '').replace(/9/g, '2');
-  const pronLine = eg => /9/.test(eg || '') ? `<div class="pron">se prononce : <b>${esc(pron(eg))}</b></div>` : '';
+  // Prononciation cairote : le ق (q) se dit comme un coup de glotte (2)
+  const pron = eg => String(eg || '').replace(/q/g, "'").replace(/Q/g, "'");
+  const pronLine = eg => /q/i.test(eg || '') ? `<div class="pron">se prononce : <b>${esc(pron(eg))}</b></div>` : '';
 
   // ================= Voix : fichiers audio générés, sinon voix du téléphone =================
   const VOICE_KEY = { 'ar-EG': 'eg', 'ar-DZ': 'dz', 'ar-MA': 'ma' };
@@ -258,16 +262,39 @@
       </section>
       <h3 class="sec">Classement</h3>
       <section class="card board" id="board"><p class="muted">Chargement des scores…</p></section>
-      <h3 class="sec">Ton parcours</h3>
-      <div class="path">${steps}</div>
-      <h3 class="sec">Entraînement libre</h3>
+
+      <h3 class="sec">1 · Les mots par cœur</h3>
+      <section class="card ex"><div class="ex-num">Vocabulaire chrono ⏱️</div><h2>Trouve le mot égyptien</h2>
+        <p>Un mot en ${L().name}, le français dessous : tu as quelques secondes pour trouver le mot du Caire. Mots tirés au hasard dans toutes les catégories.</p>
+        ${mastery(VOC(), 'mots')}
+        <label class="field">Catégorie <select id="vcat"><option value="">Toutes les catégories</option>${cats(VOC()).map(c => `<option>${esc(c)}</option>`).join('')}</select></label>
+        <button class="btn primary" id="govoc">Lancer 20 mots</button></section>
+
+      <h3 class="sec">2 · Les verbes</h3>
+      <section class="card ex"><div class="ex-num">Verbes chrono ⏱️</div><h2>Trouve le verbe égyptien</h2>
+        <p>Le verbe en ${L().name} (passé · présent), le français dessous : trouve sa forme cairote.</p>
+        ${mastery(VERB(), 'verbes')}
+        <button class="btn primary" id="goverb">Lancer 12 verbes</button></section>
+
+      <h3 class="sec">3 · La conjugaison</h3>
+      <section class="card ex"><div class="ex-num">Conjugaison chrono ⏱️</div><h2>La bonne forme, la bonne personne</h2>
+        <p>Un verbe, un temps, une personne (ana, inta, inti…) : choisis la forme du Caire.</p>
+        <label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>
+        <button class="btn primary" id="goconj">Lancer 12 formes</button>
+        <button class="btn ghost" id="tables">📋 Voir les tableaux de conjugaison</button></section>
+
+      <h3 class="sec">4 · Les chiffres et les prix</h3>
       <section class="card ex"><div class="ex-num">Les prix</div><h2>Chiffres et argent</h2>
         <p>Des prix tirés au hasard, à l'infini : tu les dis, ou tu les comprends à l'oreille, comme au souk.</p>
         <div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre un prix</button></div>
         <button class="btn ghost" id="money">💷 Comment marche l'argent en Égypte ?</button></section>
-      <section class="card ex"><div class="ex-num">Exercice 1</div><h2>Du ${L().name} à l'égyptien</h2>
+
+      <h3 class="sec">5 · Mise en situation</h3>
+      <p class="muted pad">Quand tu connais les mots et la conjugaison, passe aux phrases.</p>
+      <div class="path">${steps}</div>
+      <section class="card ex"><div class="ex-num">Phrases</div><h2>Du ${L().name} à l'égyptien</h2>
         <p>Une phrase en ${L().name}, tu choisis comment un Égyptien la dirait.</p><button class="btn primary" id="go1">10 questions</button></section>
-      <section class="card ex"><div class="ex-num">Exercice 2</div><h2>Construire une phrase</h2>
+      <section class="card ex"><div class="ex-num">Phrases</div><h2>Construire une phrase</h2>
         <p>Une phrase en français, tu la construis en égyptien avec les bons mots.</p>
         <label class="field">Niveau <select id="l2"><option value="0">Tous</option><option value="1">1 · simple</option><option value="2">2 · moyen</option><option value="3">3 · avancé</option></select></label>
         <button class="btn primary" id="go2">8 phrases</button></section>
@@ -276,13 +303,19 @@
       <section class="card small">
         <button class="btn ghost" id="voices">⬇️ Télécharger les voix pour le hors-ligne</button>
         <label class="switch"><input type="checkbox" id="arw" ${DB.arabic ? 'checked' : ''}> Afficher l'écriture arabe</label>
-        <button class="btn ghost" id="rules">📖 La règle d'écriture (3, 7, 5, 9, 2)</button>
+        <label class="switch"><input type="checkbox" id="chrono" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre dans les exercices rapides</label>
+        <button class="btn ghost" id="rules">📖 La règle d'écriture (3, 7, kh, q, ', ˇ)</button>
         <button class="btn ghost" id="switch">Changer de joueur</button>
       </section>`;
     if (resume) document.getElementById('resume').onclick = resumeSession;
     app.querySelectorAll('.step').forEach(b => b.onclick = () => startStep(+b.dataset.k));
     document.getElementById('go1').onclick = () => start(pick(L().ex1(), 10).map(q => ({ kind: 1, id: q.id })), null);
     document.getElementById('go2').onclick = () => { const l = +document.getElementById('l2').value; start(pick(L().ex2().filter(q => !l || q.level === l), 8).map(q => ({ kind: 2, id: q.id })), null); };
+    document.getElementById('govoc').onclick = () => { const c = document.getElementById('vcat').value; start(pick(VOC().filter(w => !c || w.cat === c), 20).map(w => ({ kind: 5, id: w.id })), null); };
+    document.getElementById('goverb').onclick = () => start(pick(VERB(), 12).map(v => ({ kind: 6, id: v.id })), null);
+    document.getElementById('goconj').onclick = () => start(genConj(12, document.getElementById('ctense').value), null);
+    document.getElementById('tables').onclick = conjTables;
+    document.getElementById('chrono').onchange = e => { DB.chrono = e.target.checked; save(); };
     document.getElementById('say').onclick = () => start(genPrices(10, 3), null);
     document.getElementById('hear').onclick = () => start(genPrices(10, 4), null);
     document.getElementById('money').onclick = moneyInfo;
@@ -313,7 +346,7 @@
     const ex = [5, 20, 50, 100, 200].map(n => { const s = NUM.say(n); return `<tr><td><b>${n} £E</b></td><td>${esc(s.lat)}${pronLine(s.lat)}</td><td>${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(s.ar)}</span>` : ''}<button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></td></tr>`; }).join('');
     infoPage(`<section class="card">
       <h2>L'argent en Égypte</h2>
-      <p>La monnaie est la <b>livre égyptienne</b> (EGP, notée <b>LE</b> ou <b>£E</b>). Au Caire, on dit <b>gnēh</b> (جنيه). Une livre vaut 100 piastres, en égyptien <b>9irch</b> (قرش), qui se prononce <b>2irch</b>. On ne les voit presque plus que dans « nuṣṣ gnēh », une demi-livre.</p>
+      <p>La monnaie est la <b>livre égyptienne</b> (EGP, notée <b>LE</b> ou <b>£E</b>). Au Caire, on dit <b>gnēh</b> (جنيه). Une livre vaut 100 piastres, en égyptien <b>qirch</b> (قرش), qui se prononce <b>'irch</b>. On ne les voit presque plus que dans « nuṣ̌ gnēh », une demi-livre.</p>
       <div class="label">Billets et pièces</div>
       <p>Billets de 5, 10, 20, 50, 100 et 200 livres (les billets de 10 et 20 récents sont en plastique). Pièces de 50 piastres et de 1 livre.</p>
       <div class="label">Le taux (à vérifier avant de partir)</div>
@@ -321,9 +354,9 @@
       <div class="label">Dollar, carte ou espèces ?</div>
       <p>Les dollars sont acceptés pour certaines excursions, croisières et hôtels. Au quotidien (taxi, souk, café, petits pourboires), on paie en livres. La carte passe dans les hôtels, les grands restaurants et les billetteries des monuments, mais pas au souk ni en taxi. Retire aux distributeurs des banques et choisis toujours d'être débité en livres.</p>
       <div class="label">Le pourboire</div>
-      <p>Le pourboire se dit <b>ba9chīch</b> (بقشيش), prononcé <b>ba2chīch</b>. On en donne partout : garde toujours des petits billets de 5, 10 et 20.</p>
+      <p>Le pourboire se dit <b>baqchīch</b> (بقشيش), prononcé <b>ba'chīch</b>. On en donne partout : garde toujours des petits billets de 5, 10 et 20.</p>
       <div class="label">Bonne nouvelle pour un Maghrébin</div>
-      <p>Pas de piège des centimes comme en Algérie : un prix annoncé est un prix en livres. « Miyya » veut vraiment dire 100 £E.</p></section>
+      <p>Pas de piège des centimes comme en Algérie : un prix annoncé est un prix en livres. « Miy̌a » veut vraiment dire 100 £E.</p></section>
       <section class="card"><h2>Comment on dit un prix</h2>
       <p>L'unité se dit avant la dizaine, comme chez toi. Le prix se termine par <b>gnēh</b>. Pour 2 livres, on dit <b>gnēhēn</b>.</p>
       <table class="mtable">${ex}</table>
@@ -333,17 +366,21 @@
     document.getElementById('m-hear').onclick = () => start(genPrices(10, 4), null);
   }
   function writingRules() {
+    const row = (l, ar, ex) => `<tr><td><b>${l}</b></td><td>${ar}</td><td>${ex}</td></tr>`;
     infoPage(`<section class="card"><h2>La règle d'écriture</h2>
-      <p>Masri écrit l'arabe en lettres latines avec les chiffres de l'arabizi, comme sur WhatsApp :</p>
-      <table class="mtable"><tr><td><b>3</b></td><td>ع</td><td>3ayiz, ma3a</td></tr><tr><td><b>7</b></td><td>ح</td><td>7ammām, sa77a</td></tr>
-      <tr><td><b>5</b></td><td>خ</td><td>5alāṣ, 5ubz</td></tr><tr><td><b>9</b></td><td>ق</td><td>9ahwa, ma la9itch</td></tr>
-      <tr><td><b>2</b></td><td>ء (hamza)</td><td>la2, so2āl</td></tr><tr><td><b>gh · ch</b></td><td>غ · ش</td><td>ghāli · chukran</td></tr>
-      <tr><td><b>g / j</b></td><td>ج</td><td>g au Caire, j au Maghreb</td></tr><tr><td><b>ṣ ḍ ṭ ẓ</b></td><td>ص ض ط ظ</td><td>lettres emphatiques</td></tr>
-      <tr><td><b>ā ī ū ē ō</b></td><td>voyelles longues</td><td>māchi, fēn</td></tr></table>
+      <p>Masri écrit l'arabe en lettres latines. On utilise un maximum de lettres, et deux chiffres seulement pour les sons qui n'existent pas en français :</p>
+      <table class="mtable">${[
+        row('3', 'ع', "3āyiz, ma3a"), row('7', 'ح (H fort)', "7am̌ām, sa7̌a"), row('h', 'ه (h léger)', 'hina, huw'),
+        row('kh', 'خ', "khalāṣ, khubz"), row('gh', 'غ (comme le R français)', 'ghāli'), row('q', 'ق', 'qahwa, ma laqitch'),
+        row('k', 'ك', "kitīr, kway'is"), row("'", 'ء (hamza)', "la', su'āl"), row('ch', 'ش', 'chukran'),
+        row('g / j', 'ج', 'g au Caire, j au Maghreb'), row('ṣ ḍ ṭ ẓ', 'ص ض ط ظ', 'lettres emphatiques'),
+        row('ˇ', 'chadda (lettre doublée)', "7am̌ām = حمّام, siťa = ستّة"), row('ā ī ū ē ō', 'voyelles longues', 'māchi, fēn')].join('')}</table>
       <div class="label">Le ق au Caire</div>
-      <p>On écrit toujours la vraie lettre, <b>9</b>, mais au Caire elle se prononce comme un coup de glotte, <b>2</b>. L'application l'affiche sous chaque mot : <b>9ahwa</b>, se prononce <b>2ahwa</b>.</p>
+      <p>On écrit toujours la vraie lettre, <b>q</b>, mais au Caire elle se prononce comme une hamza, un petit arrêt de la voix noté <b>'</b>. L'application l'affiche sous chaque mot : <b>qahwa</b>, se prononce <b>'ahwa</b>.</p>
+      <div class="label">La chadda</div>
+      <p>Le petit accent ˇ posé sur une lettre veut dire qu'on la double, qu'on appuie dessus : <b>7am̌ām</b> se dit « 7am-mām ». L'apostrophe, elle, note la hamza, un petit arrêt de la voix : <b>la'</b> (non).</p>
       <div class="label">Les pronoms</div>
-      <p>Comme en arabe classique, la conjugaison porte déjà la personne : <b>it2a55art</b> veut dire « je suis en retard » grâce au -t final. Le pronom <b>ana</b> ne sert qu'à insister. Il est obligatoire seulement dans les phrases sans verbe : <b>ana min faransa</b>.</p></section>`);
+      <p>Comme en arabe classique, la conjugaison porte déjà la personne : <b>it'akȟart</b> veut dire « je suis en retard » grâce au -t final. Le pronom <b>ana</b> ne sert qu'à insister. Il est obligatoire seulement dans les phrases sans verbe : <b>ana min faransa</b>.</p></section>`);
   }
 
   // ================= Prix générés =================
@@ -353,6 +390,8 @@
   function findItem(it) {
     if (it.kind === 1) return L().ex1().find(q => q.id === it.id);
     if (it.kind === 2) return L().ex2().find(q => q.id === it.id);
+    if (it.kind === 5) return VOC().find(w => w.id === it.id);
+    if (it.kind === 6 || it.kind === 7) return VERB().find(v => v.id === it.id);
     return { id: 'prix-' + it.num, num: it.num };
   }
   function startStep(k) {
@@ -378,8 +417,9 @@
   function render() {
     const it = S.items[S.i], q = findItem(it);
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
-    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else renderHear(it.num);
-    document.getElementById('quit').onclick = () => { persist(); home(); };
+    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num);
+    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else renderConj(q, it.tense, it.person);
+    document.getElementById('quit').onclick = () => { stopTimer(); persist(); home(); };
     bindSpeak(app); window.scrollTo(0, 0);
   }
   // XP crédité tout de suite (pas de perte si on quitte en route)
@@ -401,7 +441,7 @@
   function refreshTop() { const s = app.querySelector('.score'); if (s) s.innerHTML = `${S.combo >= 2 ? `<span class="combo">🔥x${S.combo}</span>` : ''}+${S.xp} XP`; }
   function nextBtn(container) {
     const b = document.getElementById('next');
-    b.onclick = () => { S.i++; persist(); S.i < S.items.length ? render() : finish(); };
+    b.onclick = () => { if (!S) return; stopTimer(); S.i++; persist(); S.i < S.items.length ? render() : finish(); };
     b.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
   const nextLabel = () => S.i + 1 < S.items.length ? 'Continuer' : 'Voir mon résultat';
@@ -505,7 +545,7 @@
   function priceOptions(n) {
     const good = NUM.say(n), opts = [{ lat: good.lat, ok: true, why: 'C\'est la forme du Caire.' }];
     const fo = NUM.frenchOrder(n);
-    if (fo) opts.push({ lat: fo.lat, why: 'La dizaine est placée avant l\'unité, à la française. En arabe, on dit l\'unité d\'abord : 5amsa w 3ichrīn = 25.' });
+    if (fo) opts.push({ lat: fo.lat, why: 'La dizaine est placée avant l\'unité, à la française. En arabe, on dit l\'unité d\'abord : khamsa w 3ichrīn = 25.' });
     const mh = NUM.maghrebHundreds(n, P().lang);
     if (mh) opts.push({ lat: mh.lat, why: `« ${mh.mag} » est la forme maghrébine. Au Caire, les centaines forment un seul mot : ${NUM.HUND[Math.floor((n % 1000) / 100)][0]}.` });
     if (/itnēn/.test(good.lat)) opts.push({ lat: good.lat.replace('itnēn', NUM.MAG[P().lang].two), why: `${NUM.MAG[P().lang].two} est le 2 maghrébin. Au Caire, on dit itnēn.` });
@@ -570,6 +610,148 @@
   }
   function priceRun(ok) { S.priceRun = ok ? (S.priceRun || 0) + 1 : 0; if (S.priceRun >= 10) addBadge(P(), 'money'); }
 
+
+  // ================= Mots, verbes, conjugaison (par cœur, avec chrono) =================
+  const VOC = () => window.VOCAB || [], VERB = () => window.VERBES || [];
+  const lk = () => (P() && P().lang) || 'dz';
+  const cats = list => Array.from(new Set(list.map(w => w.cat)));
+  const isMastered = id => { const r = P().progress[id]; return r && r.ok >= 2 && r.ok > r.ko; };
+  function mastery(list, unit) {
+    if (!list.length) return '';
+    const m = list.filter(x => isMastered(x.id)).length, pct = Math.round(m / list.length * 100);
+    return `<div class="meter"><span style="width:${pct}%"></span></div><div class="meta">${m} ${unit} maîtrisés sur ${list.length}</div>`;
+  }
+  const TENSES = { pres: 'présent', past: 'passé', fut: 'futur' };
+  const PERS = {
+    ana: { l: 'ana', fr: 'je' }, inta: { l: 'inta', fr: 'tu (homme)' }, inti: { l: 'inti', fr: 'tu (femme)' },
+    huwa: { l: 'huw\u030Ca', fr: 'il' }, hiya: { l: 'hiy\u030Ca', fr: 'elle' }, i7na: { l: 'i7na', fr: 'nous' },
+    intu: { l: 'intu', fr: 'vous' }, huma: { l: 'hum\u030Ca', fr: 'ils, elles' }
+  };
+  function genConj(n, tense) {
+    const core = VERB().filter(v => v.conj), out = [];
+    if (!core.length) return out;
+    for (let i = 0; i < n; i++) {
+      const v = core[Math.floor(Math.random() * core.length)];
+      const t = tense || ['pres', 'past', 'fut'][Math.floor(Math.random() * 3)];
+      const ps = Object.keys(PERS); out.push({ kind: 7, id: v.id, tense: t, person: ps[Math.floor(Math.random() * ps.length)] });
+    }
+    return out;
+  }
+  // Chronomètre
+  let timer = null;
+  function startTimer(sec, onEnd) {
+    stopTimer();
+    if (DB.chrono === false) return;
+    const bar = document.getElementById('tbar'); if (!bar) return;
+    const t0 = Date.now();
+    timer = setInterval(() => {
+      const left = Math.max(0, sec - (Date.now() - t0) / 1000);
+      bar.style.width = (left / sec * 100) + '%';
+      bar.className = left < sec * 0.3 ? 'low' : '';
+      if (left <= 0) { stopTimer(); onEnd(); }
+    }, 100);
+    S.t0 = t0; S.tsec = sec;
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+  function speedBonus() {
+    if (DB.chrono === false || !S.t0) return 0;
+    const used = (Date.now() - S.t0) / 1000, left = Math.max(0, S.tsec - used);
+    S.fast = used < 3 ? (S.fast || 0) + 1 : 0;
+    if (S.fast >= 10) addBadge(P(), 'eclair');
+    return Math.round(left / S.tsec * 5);
+  }
+  const wordBlock = (x, lang, big) => `<div class="${big ? 'src' : 'eg'}">${esc(x.l)}</div>${pronLine(lang === 'ar-EG' ? x.l : '')}${x.ar ? ar(x.ar, lang) : ''}`;
+  // QCM rapide générique
+  function quick(cfg) {
+    S.answered = false;
+    const opts = shuffle(cfg.options);
+    app.innerHTML = topbar() + `<section class="card q"><div class="tag">${esc(cfg.tag)}</div>
+      ${DB.chrono !== false ? '<div class="timer"><span id="tbar"></span></div>' : ''}
+      ${cfg.prompt}
+      <div class="label">${esc(cfg.ask)}</div>
+      <div class="opts">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}">${o.html}</div>`).join('')}</div>
+      <div id="fb"></div></section>`;
+    const done = (k) => {
+      if (S.answered) return; S.answered = true; stopTimer();
+      const o = k == null ? null : opts[k], ok = !!(o && o.ok);
+      let g = answer(cfg.id, ok, true);
+      if (ok) { const b = speedBonus(); g += b; S.xp += b; P().xp += b; save(); refreshTop(); } else { S.fast = 0; S.mistakes.push(cfg.mistake); }
+      app.querySelectorAll('.opt').forEach((el, i) => { el.classList.add('done'); if (opts[i].ok) el.classList.add('good'); else if (i === k) el.classList.add('bad'); });
+      if (cfg.say) cfg.say();
+      const fb = document.getElementById('fb');
+      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.feedback(ok, o)}</div>
+        <button class="btn primary" id="next">${nextLabel()}</button>`;
+      bindSpeak(fb); persist(); nextBtn();
+      if (ok && DB.chrono !== false) setTimeout(() => { const b = document.getElementById('next'); if (b && S && S.answered) b.click(); }, 1600);
+    };
+    app.querySelectorAll('.opt').forEach(b => b.onclick = e => { if (e.target.closest('.spk')) return; done(+b.dataset.k); });
+    startTimer(cfg.seconds, () => done(null));
+  }
+  function renderVocab(w) {
+    const lang = lk(), src = w[lang] || w.dz;
+    const same = VOC().filter(x => x.cat === w.cat && x.id !== w.id && x.eg.l !== w.eg.l);
+    const pool = same.length >= 3 ? same : VOC().filter(x => x.id !== w.id && x.eg.l !== w.eg.l);
+    const distract = shuffle(pool).filter((x, i, arr) => arr.findIndex(y => y.eg.l === x.eg.l) === i).slice(0, 3);
+    quick({
+      id: w.id, tag: 'Vocabulaire · ' + w.cat, seconds: 8, mistake: { kind: 5, id: w.id },
+      prompt: `<div class="label">En ${L().name}</div>${wordBlock(src, L().voice, true)}<div class="fr">« ${esc(w.fr)} »</div>`,
+      ask: 'Et au Caire ?',
+      options: [{ ok: true, html: wordBlock(w.eg, 'ar-EG') }].concat(distract.map(x => ({ ok: false, html: wordBlock(x.eg, 'ar-EG') }))),
+      say: () => speak(w.eg.ar, 'ar-EG', true),
+      feedback: (ok, o) => `${ok ? '' : `<div class="label">Le mot du Caire</div>`}<div class="eg strong">${esc(w.eg.l)}</div>${pronLine(w.eg.l)}${ar(w.eg.ar, 'ar-EG')}<p class="fr">« ${esc(w.fr)} »</p>${w.note ? `<p>${esc(w.note)}</p>` : ''}`
+    });
+  }
+  const verbLine = (x, lang) => `<div class="eg">${esc(x.past)} · ${esc(x.pres)}</div>${pronLine(lang === 'ar-EG' ? x.past + ' · ' + x.pres : '')}${DB.arabic && x.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl" lang="ar">${esc(x.pastAr)} · ${esc(x.presAr)}</div>${spk(x.pastAr, lang)}</div>` : ''}`;
+  function fos7aBlock(v) { const f = v.fos7a; return f ? `<div class="rule"><div class="label">En fos7a</div><p><b>${esc(f.past)} · ${esc(f.pres)}</b> ${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(f.pastAr)} · ${esc(f.presAr)}</span>` : ''}</p>${f.root ? `<p>Racine : <b dir="rtl">${esc(f.root)}</b></p>` : ''}</div>` : ''; }
+  function renderVerb(v) {
+    const lang = lk(), src = v[lang] || v.dz;
+    const distract = shuffle(VERB().filter(x => x.id !== v.id && x.eg.past !== v.eg.past)).slice(0, 3);
+    quick({
+      id: v.id, tag: 'Verbes · ' + (v.cat || ''), seconds: 10, mistake: { kind: 6, id: v.id },
+      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src">${esc(src.past)} · ${esc(src.pres)}</div>${DB.arabic && src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
+      ask: 'Le verbe au Caire ?',
+      options: [{ ok: true, html: verbLine(v.eg, 'ar-EG') }].concat(distract.map(x => ({ ok: false, html: verbLine(x.eg, 'ar-EG') }))),
+      say: () => speak(v.eg.pastAr, 'ar-EG', true),
+      feedback: () => `<div class="eg strong">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${pronLine(v.eg.past + ' · ' + v.eg.pres)}<p class="fr">« ${esc(v.fr)} » : il a … · il …</p>${v.note ? `<p>${esc(v.note)}</p>` : ''}${fos7aBlock(v)}`
+    });
+  }
+  function conjTable(v, t, hi) {
+    return `<table class="mtable conj">${Object.keys(PERS).map(p => { const f = v.conj[t][p]; return `<tr class="${p === hi ? 'hi' : ''}"><td><b>${esc(PERS[p].l)}</b><small> ${esc(PERS[p].fr)}</small></td><td>${esc(f.l)}${pronLine(f.l)}</td><td>${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(f.ar)}</span>` : ''}${spk(f.ar, 'ar-EG')}</td></tr>`; }).join('')}</table>`;
+  }
+  function renderConj(v, t, person) {
+    const f = v.conj[t][person];
+    const others = shuffle(Object.keys(PERS).filter(p => p !== person && v.conj[t][p].l !== f.l)).slice(0, 3).map(p => v.conj[t][p]);
+    quick({
+      id: `${v.id}-${t}-${person}`, tag: 'Conjugaison · ' + TENSES[t], seconds: 10, mistake: { kind: 7, id: v.id, tense: t, person },
+      prompt: `<div class="label">Le verbe</div><div class="src">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div><div class="fr">« ${esc(v.fr)} »</div>
+        <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
+      ask: 'Quelle forme ?',
+      options: [{ ok: true, html: `<div class="eg">${esc(f.l)}</div>${pronLine(f.l)}` }].concat(others.map(x => ({ ok: false, html: `<div class="eg">${esc(x.l)}</div>${pronLine(x.l)}` }))),
+      say: () => speak(f.ar, 'ar-EG', true),
+      feedback: () => `<div class="eg strong">${esc(PERS[person].l)} ${esc(f.l)}</div>${ar(f.ar, 'ar-EG')}<div class="label">Tout le ${esc(TENSES[t])}</div>${conjTable(v, t, person)}`
+    });
+  }
+  function conjTables() {
+    const core = VERB().filter(v => v.conj);
+    infoPage(`<section class="card"><h2>Les tableaux de conjugaison</h2><p class="muted">Présent avec bi-, passé, et futur avec 7a-. Touche un verbe pour l'ouvrir.</p></section>` +
+      core.map(v => `<details class="card verbcard"><summary><b>${esc(v.eg.past)} · ${esc(v.eg.pres)}</b> <span class="muted">${esc(v.fr)}</span></summary>
+        ${['pres', 'past', 'fut'].map(t => `<div class="label">${esc(TENSES[t])}</div>${conjTable(v, t)}`).join('')}${v.note ? `<p>${esc(v.note)}</p>` : ''}</details>`).join(''));
+  }
+  // Affiche la chadda (ˇ, U+030C) comme un vrai petit accent au-dessus de n'importe quelle lettre
+  function decorate(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /\u030C/.test(n.nodeValue) && !(n.parentNode && n.parentNode.classList && n.parentNode.classList.contains('sh')) ? 1 : 3 });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes) {
+      const frag = document.createDocumentFragment();
+      String(n.nodeValue).split(/(.\u030C)/u).forEach(part => {
+        if (/^.\u030C$/u.test(part)) { const s = document.createElement('span'); s.className = /[7bdfhkltḍṭA-Z]/.test(part[0]) ? 'sh tall' : 'sh'; s.textContent = part[0]; frag.appendChild(s); }
+        else if (part) frag.appendChild(document.createTextNode(part));
+      });
+      n.parentNode.replaceChild(frag, n);
+    }
+  }
+  new MutationObserver(() => decorate(app)).observe(app, { childList: true, subtree: true, characterData: false });
+
   // ================= Fin de série =================
   function finish() {
     const p = P(), n = S.items.length, ratio = S.score / n, got = [];
@@ -591,11 +773,14 @@
     const done = Object.values(p.path).filter(x => x.stars > 0).length;
     if (done >= 5) addBadge(p, 'half', got); if (done >= PATH.length) addBadge(p, 'path', got);
     if (p.xp >= 1000) addBadge(p, 'xp1000', got);
+    const mm = VOC().filter(w => isMastered(w.id)).length;
+    if (mm >= 50) addBadge(p, 'mots50', got); if (mm >= 150) addBadge(p, 'mots150', got);
+    if (VERB().filter(v => isMastered(v.id)).length >= 20) addBadge(p, 'verbes20', got);
     p.updated = Date.now(); DB.session = null; save(); push();
     const lvUp = levelOf(p.xp) > before;
     const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
     const mistakes = S.mistakes.slice(), step = S.step;
-    const label = m => { const q = findItem(m); if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
+    const label = m => { const q = findItem(m); if (m.kind === 5) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l + ' → ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     app.innerHTML = `<section class="card end">${starsMsg}<div class="big">${S.score} / ${n}</div><p class="lead">${msg}</p>
         <div class="xpwin">+${S.xp} XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
         ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » !</div>` : ''}

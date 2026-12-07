@@ -3,23 +3,23 @@
 (function (root) {
   'use strict';
   // [latin, arabe]
-  const U = [null, ['wa7ed', 'واحد'], ['itnēn', 'اتنين'], ['talāta', 'تلاتة'], ['arba3a', 'أربعة'], ['5amsa', 'خمسة'],
-    ['sitta', 'ستة'], ['sab3a', 'سبعة'], ['tamanya', 'تمانية'], ['tis3a', 'تسعة']];
+  const U = [null, ['wa7ed', 'واحد'], ['itnēn', 'اتنين'], ['talāta', 'تلاتة'], ['arba3a', 'أربعة'], ['khamsa', 'خمسة'],
+    ['siťa', 'ستة'], ['sab3a', 'سبعة'], ['tamanya', 'تمانية'], ['tis3a', 'تسعة']];
   const TEN = ['3achara', 'عشرة'];
-  const TEENS = { 11: ['7idāchar', 'حداشر'], 12: ['itnāchar', 'اتناشر'], 13: ['talattāchar', 'تلتاشر'], 14: ['arba3tāchar', 'أربعتاشر'],
-    15: ['5amastāchar', 'خمستاشر'], 16: ['sittāchar', 'ستاشر'], 17: ['saba3tāchar', 'سبعتاشر'], 18: ['tamantāchar', 'تمنتاشر'], 19: ['tisa3tāchar', 'تسعتاشر'] };
-  const TENS = [null, null, ['3ichrīn', 'عشرين'], ['talatīn', 'تلاتين'], ['arbi3īn', 'أربعين'], ['5amsīn', 'خمسين'],
-    ['sittīn', 'ستين'], ['sab3īn', 'سبعين'], ['tamanīn', 'تمانين'], ['tis3īn', 'تسعين']];
-  const HUND = [null, ['miyya', 'مية'], ['mitēn', 'ميتين'], ['tultumiyya', 'تلتمية'], ['rub3umiyya', 'ربعمية'], ['5umsumiyya', 'خمسمية'],
-    ['suttumiyya', 'ستمية'], ['sub3umiyya', 'سبعمية'], ['tumnumiyya', 'تمنمية'], ['tus3umiyya', 'تسعمية']];
-  const THOU = [null, ['alf', 'ألف'], ['alfēn', 'ألفين'], ['talat t-alāf', 'تلات تلاف'], ['arba3t alāf', 'أربعة آلاف'], ['5amast alāf', 'خمسة آلاف'],
-    ['sitt t-alāf', 'ستة آلاف'], ['saba3t alāf', 'سبعة آلاف'], ['tamant alāf', 'تمانية آلاف'], ['tisa3t alāf', 'تسعة آلاف'], ['3achart alāf', 'عشرة آلاف']];
+  const TEENS = { 11: ['7idāchar', 'حداشر'], 12: ['itnāchar', 'اتناشر'], 13: ['talaťāchar', 'تلتاشر'], 14: ['arba3tāchar', 'أربعتاشر'],
+    15: ['khamastāchar', 'خمستاشر'], 16: ['siťāchar', 'ستاشر'], 17: ['saba3tāchar', 'سبعتاشر'], 18: ['tamantāchar', 'تمنتاشر'], 19: ['tisa3tāchar', 'تسعتاشر'] };
+  const TENS = [null, null, ['3ichrīn', 'عشرين'], ['talatīn', 'تلاتين'], ['arbi3īn', 'أربعين'], ['khamsīn', 'خمسين'],
+    ['siťīn', 'ستين'], ['sab3īn', 'سبعين'], ['tamanīn', 'تمانين'], ['tis3īn', 'تسعين']];
+  const HUND = [null, ['miy̌a', 'مية'], ['mitēn', 'ميتين'], ['tultumiy̌a', 'تلتمية'], ['rub3umiy̌a', 'ربعمية'], ['khumsumiy̌a', 'خمسمية'],
+    ['suťumiy̌a', 'ستمية'], ['sub3umiy̌a', 'سبعمية'], ['tumnumiy̌a', 'تمنمية'], ['tus3umiy̌a', 'تسعمية']];
+  const THOU = [null, ['alf', 'ألف'], ['alfēn', 'ألفين'], ['talat t-alāf', 'تلات تلاف'], ['arba3t alāf', 'أربعة آلاف'], ['khamast alāf', 'خمسة آلاف'],
+    ['siť t-alāf', 'ستة آلاف'], ['saba3t alāf', 'سبعة آلاف'], ['tamant alāf', 'تمانية آلاف'], ['tisa3t alāf', 'تسعة آلاف'], ['3achart alāf', 'عشرة آلاف']];
   const GNEH = ['gnēh', 'جنيه'], GNEHEN = ['gnēhēn', 'جنيهين'];
 
   // Maghreb (pour les comparaisons dans les explications)
   const MAG = {
-    dz: { two: 'zouj', u: [null, 'wa7ed', 'zouj', 'tlāta', 'rab3a', '5amsa', 'setta', 'sab3a', 'tmanya', 'tes3a'], h: [null, 'mya', 'mitīn', 'tlet mya', 'rba3 mya', '5ems mya', 'sett mya', 'sba3 mya', 'tmen mya', 'tse3 mya'], money: 'dinar' },
-    ma: { two: 'jouj', u: [null, 'wa7ed', 'jouj', 'tlāta', 'rb3a', '5msa', 'setta', 'sb3a', 'tmenya', 'ts3ud'], h: [null, 'mya', 'mitīn', 'tlt mya', 'rb3 mya', '5ems mya', 'sett mya', 'sb3 mya', 'tmn mya', 'ts3 mya'], money: 'dirham' }
+    dz: { two: 'zouj', u: [null, 'wa7ed', 'zouj', 'tlāta', 'rab3a', 'khamsa', 'seťa', 'sab3a', 'tmanya', 'tes3a'], h: [null, 'mya', 'mitīn', 'tlet mya', 'rba3 mya', 'khems mya', 'seť mya', 'sba3 mya', 'tmen mya', 'tse3 mya'], money: 'dinar' },
+    ma: { two: 'jouj', u: [null, 'wa7ed', 'jouj', 'tlāta', 'rb3a', 'khmsa', 'seťa', 'sb3a', 'tmenya', 'ts3ud'], h: [null, 'mya', 'mitīn', 'tlt mya', 'rb3 mya', 'khems mya', 'seť mya', 'sb3 mya', 'tmn mya', 'ts3 mya'], money: 'dirham' }
   };
   MAG.ma.u[9] = 'ts3ud';
 
@@ -92,12 +92,12 @@
     const s = say(n), m = MAG[lang] || MAG.dz, b = s.blocks;
     const parts = b.map(x => `${x.l} (${x.v || '×1000'})`).join(' + ');
     const tips = [];
-    if (b.some(x => x.role === 'unité') && b.some(x => x.role === 'dizaine')) tips.push('L\'unité se dit avant la dizaine, comme au Maghreb et en fos7a : 25 = 5amsa w 3ichrīn (« cinq et vingt »).');
+    if (b.some(x => x.role === 'unité') && b.some(x => x.role === 'dizaine')) tips.push('L\'unité se dit avant la dizaine, comme au Maghreb et en fos7a : 25 = khamsa w 3ichrīn (« cinq et vingt »).');
     if (b.some(x => x.v === 2)) tips.push(`Le 2 se dit itnēn en égyptien (comme le fos7a ithnān), jamais ${m.two}.`);
-    if (b.some(x => x.role === 'onze à dix-neuf')) tips.push('De 11 à 19, les nombres finissent en -āchar au Caire (7idāchar, 5amastāchar), là où le Maghreb dit -ach (7dāch, 5mesṭāch).');
+    if (b.some(x => x.role === 'onze à dix-neuf')) tips.push('De 11 à 19, les nombres finissent en -āchar au Caire (7idāchar, khamastāchar), là où le Maghreb dit -ach (7dāch, khmesṭāch).');
     const h = Math.floor((n % 1000) / 100);
     if (h >= 3) tips.push(`Les centaines de 300 à 900 forment un seul mot qui change de voyelles : ${HUND[h][0]} (et pas ${m.h[h]}).`);
-    if (h === 2) tips.push('200 se dit mitēn, le duel de miyya.');
+    if (h === 2) tips.push("200 se dit mitēn, le duel de miy̌a.");
     if (n >= 1000) tips.push('1 000 = alf, 2 000 = alfēn (duel), de 3 000 à 10 000 on dit alāf (talat t-alāf), et à partir de 11 000 on revient à alf (7idāchar alf).');
     if (n === 2) tips.push('Pour 2 livres, on emploie le duel : gnēhēn.');
     if (n > 2) tips.push('Le prix se termine par gnēh (جنيه, la livre). On entend aussi gnēhāt après 3 à 10.');

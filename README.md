@@ -2,14 +2,17 @@
 
 Petite application web (PWA) pour s'entraîner à l'arabe égyptien du Caire quand on parle déjà le darija algérien ou marocain. Elle fonctionne hors ligne une fois installée, sur Android comme sur iPhone.
 
-## Les deux exercices
+## La méthode : les mots, puis la conjugaison, puis les phrases
 
-Un sélecteur en haut de l'accueil permet de choisir sa langue de départ : **algérien** ou **marocain**. Les explications comparent alors toujours avec cette langue.
+Un sélecteur permet de choisir sa langue de départ : **algérien** ou **marocain**. Les explications comparent toujours avec cette langue.
 
-1. **De l'algérien (ou du marocain) à l'égyptien** : une phrase s'affiche dans sa langue, il faut choisir comment un Égyptien la dirait.
-2. **Construire une phrase en égyptien** : une phrase en français s'affiche, il faut la construire avec les bons mots, dans le bon ordre, en évitant les mots pièges.
+1. **Les mots par cœur** : 285 mots de 17 catégories, tirés au hasard (ou une seule catégorie). Option chrono : 8 secondes pour répondre, bonus d'XP si on répond vite.
+2. **Les verbes** : un verbe en algérien ou en marocain, avec le français dessous ; il faut retrouver le verbe égyptien (70 verbes).
+3. **La conjugaison** : passé, présent ou futur des 30 verbes les plus utiles, à toutes les personnes, avec des tableaux de conjugaison à consulter.
+4. **Les chiffres et les prix** (voir plus bas).
+5. **Mise en situation** (annexe) : le parcours de phrases, quand le vocabulaire est acquis. Traduire une phrase algérienne ou marocaine en égyptien, ou construire une phrase à partir du français.
 
-Après chaque réponse, juste ou fausse, l'application explique pourquoi et rappelle la règle de grammaire. Les questions ratées reviennent plus souvent dans les séries suivantes.
+Après chaque réponse, juste ou fausse, l'application explique pourquoi. Les questions ratées reviennent plus souvent.
 
 ## Les prix
 
@@ -17,7 +20,7 @@ Un module à part génère des prix au hasard, à l'infini : on doit dire un pri
 
 ## La règle d'écriture
 
-3 = ع, 7 = ح, 5 = خ, 9 = ق, 2 = ء (hamza). Le ق s'écrit toujours 9, et l'application affiche dessous la prononciation cairote (9ahwa se prononce 2ahwa).
+3 = ع, 7 = ح (H fort), h = ه (h léger), kh = خ, gh = غ, q = ق, k = ك, **' = hamza** ء (coup de glotte), et un **accent ˇ sur la lettre doublée** pour la chadda (7am̌ām = حمّام). Le ق s'écrit toujours q, et l'application affiche dessous la prononciation cairote (qahwa se prononce 'ahwa). La phonétique est toujours affichée sous l'arabe.
 
 ## Les voix
 
@@ -42,6 +45,9 @@ Il faut ouvrir l'application une première fois avec du réseau. Ensuite, elle m
 | `app.js` | La logique des exercices |
 | `data-ex1.js`, `data-ex1-ma.js` | Le contenu de l'exercice 1 (algérien, marocain) |
 | `data-ex2.js`, `data-ex2-ma.js` | Le contenu de l'exercice 2 (algérien, marocain) |
+| `data-vocab.js` | Le vocabulaire (285 mots) |
+| `data-verbes.js` | Les verbes (70) et les conjugaisons (30) |
+| `numbers.js` | Le générateur de prix |
 | `style.css` | Le style (clair et sombre) |
 | `manifest.webmanifest`, `sw.js`, icônes | Ce qui rend l'application installable et utilisable hors ligne |
 
