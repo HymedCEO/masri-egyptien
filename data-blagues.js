@@ -124,7 +124,6 @@ window.BLAGUES = {
   ],
   'ko.conj': [
     `Ma3lech ! Ton verbe a pris la mauvaise sortie. Ça m'arrive aussi sur le périphérique.`,
-    `Pas tout à fait ! Tu as conjugué pour « nous » alors que c'était « toi ». C'est généreux, mais c'est faux.`,
     `Raté ! Ton verbe est garé en double file. Moi, je le comprends, mais le policier un peu moins.`,
     `Ma3lech ! En masri, le futur commence par « ha- ». Comme dans « haaa, j'ai compris ».`,
     `Oups ! Le verbe s'est trompé de personne. Comme moi quand je salue le mauvais cousin.`,
