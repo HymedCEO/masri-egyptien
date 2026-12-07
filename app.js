@@ -7,9 +7,11 @@
   // ================= Stockage local =================
   const KEY = 'masri-v2';
   function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* stockage indisponible */ } }
+  let quotaWarned = false;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { if (!quotaWarned) { quotaWarned = true; setTimeout(() => { try { toast('Mémoire du téléphone pleine : ta progression risque de ne plus être enregistrée.'); } catch (x) {} }, 0); } } }
   const DB = load(KEY, { active: null, profiles: {}, arabic: true });
   const P = () => DB.profiles[DB.active];
+  const DEV = DB.dev || (DB.dev = Math.random().toString(36).slice(2, 10));   // identifiant de ce téléphone (XP comptée par appareil)
 
   const PRESETS = [
     { id: 'hymed', name: 'Hymed', lang: 'dz', g: 'm' },
@@ -33,23 +35,43 @@
       // en FUSIONNANT élément par élément : rien de ce qui est sur ce téléphone n'est écrasé
       let changed = false;
       for (const [id, rp] of Object.entries(remote.players)) {
-        if (!rp || !rp.full) continue;
+        if (!rp || !validProfile(id, rp.full)) continue;   // le serveur est public : on ignore tout ce qui n'a pas la forme d'un profil
         const lp = DB.profiles[id], m = mergeProfile(lp, rp.full);
-        if (JSON.stringify(m) !== JSON.stringify(lp)) { DB.profiles[id] = m; changed = true; }
+        if (JSON.stringify(m) !== JSON.stringify(lp)) { if (lp) { for (const k in lp) delete lp[k]; Object.assign(lp, m); } else DB.profiles[id] = m; changed = true; }
         if (id === DB.active && lp && JSON.stringify(m) !== JSON.stringify(rp.full)) DB.dirty = true;   // ce téléphone a du neuf à envoyer
       }
       if (changed) save();
       return remote;
     } catch (e) { return null; }
   }
+  function validProfile(id, f) {
+    return f && typeof f === 'object' && f.id === id && /^[a-z0-9]{1,24}$/.test(id) && (f.lang === 'dz' || f.lang === 'ma') && Number.isFinite(+f.xp)
+      && typeof f.name === 'string' && f.name.length < 40 && Array.isArray(f.badges || []);
+  }
+  const dnOf = s => { const [y, mo, d] = String(s || '0-1-1').split('-').map(Number); return Math.round(Date.UTC(y || 0, (mo || 1) - 1, d || 1) / 864e5); };
+  // XP et séries comptées par téléphone : deux téléphones qui jouent hors ligne additionnent, au lieu de garder le max
+  function sumBy(a, b, k) {
+    const xa = a[k + 'By'] || { _base: +a[k] || 0 }, xb = b[k + 'By'] || { _base: +b[k] || 0 }, m = {};
+    for (const key of new Set([...Object.keys(xa), ...Object.keys(xb)])) m[key] = Math.max(+xa[key] || 0, +xb[key] || 0);
+    return m;
+  }
+  function addBy(p, k, g) { p[k + 'By'] = p[k + 'By'] || { _base: +p[k] || 0 }; p[k + 'By'][DEV] = (p[k + 'By'][DEV] || 0) + g; p[k] = Object.values(p[k + 'By']).reduce((x, y) => x + y, 0); }
   // Fusion de deux versions d'un même joueur : on garde le meilleur de chaque élément
   function mergeProfile(a, b) {
     if (!a) return Object.assign(newProfile(b.id, b.name, b.lang, b.g), b);
     if (!b) return a;
     const m = Object.assign({}, b, a);
-    for (const k of ['xp', 'sessions', 'bestCombo', 'saga']) m[k] = Math.max(a[k] || 0, b[k] || 0);
+    for (const k of ['bestCombo', 'saga']) m[k] = Math.max(+a[k] || 0, +b[k] || 0);
+    for (const k of ['xp', 'sessions']) { m[k + 'By'] = sumBy(a, b, k); m[k] = Object.values(m[k + 'By']).reduce((x, y) => x + y, 0); }
     const newer = (a.updated || 0) >= (b.updated || 0) ? a : b;
-    m.days = newer.days; m.lastDay = newer.lastDay; m.name = newer.name; m.lang = newer.lang; m.g = newer.g;
+    m.name = newer.name; m.lang = newer.lang; m.g = newer.g;
+    m.onb = newer.onb || a.onb || b.onb; m.view = newer.view || a.view || b.view;
+    // série de jours : le dernier jour joué le plus récent, prolongé si l'autre téléphone a joué entre-temps
+    const w = dnOf(a.lastDay) >= dnOf(b.lastDay) ? a : b, o = w === a ? b : a;
+    m.days = w.days; m.lastDay = w.lastDay;
+    if (o.lastDay && w.lastDay && dnOf(w.lastDay) - dnOf(o.lastDay) <= (w.days || 0)) m.days = Math.max(w.days || 0, (o.days || 0) + dnOf(w.lastDay) - dnOf(o.lastDay));
+    const da = a.daily || {}, db = b.daily || {};
+    m.daily = da.day === db.day ? { day: da.day, n: Math.max(da.n || 0, db.n || 0) } : ((da.day || 0) > (db.day || 0) ? da : db);
     m.badges = Array.from(new Set([].concat(a.badges || [], b.badges || [])));
     m.path = Object.assign({}, b.path, a.path);
     for (const k of Object.keys(b.path || {})) { const x = (a.path || {})[k], y = b.path[k]; if (x && y) m.path[k] = { stars: Math.max(x.stars || 0, y.stars || 0), best: Math.max(x.best || 0, y.best || 0) }; }
@@ -65,7 +87,8 @@
     return m;
   }
   function summary(p) { return { name: p.name, lang: p.lang, g: p.g, xp: p.xp, level: levelOf(p.xp) + 1, title: title(p), stars: totalStars(p), badges: p.badges.length, days: streakOf(p), updated: Date.now() }; }
-  function push() {
+  let pushRetry = null;
+  function push(delay) {
     clearTimeout(syncTimer);
     syncTimer = setTimeout(async () => {
       if (!P()) return;
@@ -76,9 +99,12 @@
         const mine = Object.assign({}, p); mine.updated = Date.now();
         cur.players[p.id] = Object.assign(summary(p), { full: mine });
         const r = await fetch(REMOTE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cur) });
-        if (r.ok) { remote = cur; DB.dirty = false; save(); } else { DB.dirty = true; save(); }
+        if (r.ok) { remote = cur; DB.dirty = false; save();
+          // l'autre joueur a pu envoyer en même temps : on relit, et on renvoie si notre version a été écrasée
+          clearTimeout(pushRetry); pushRetry = setTimeout(() => pull().then(() => { if (DB.dirty) push(3000 + Math.random() * 7000); }), 8000);
+        } else { DB.dirty = true; save(); clearTimeout(pushRetry); pushRetry = setTimeout(() => push(0), 3000 + Math.random() * 7000); }
       } catch (e) { DB.dirty = true; save(); }
-    }, 1500);
+    }, delay == null ? 1500 : delay);
   }
   window.addEventListener('online', () => { if (DB.dirty) push(); });
   setInterval(() => { if (DB.dirty && navigator.onLine !== false) push(); }, 120000);
@@ -200,7 +226,7 @@
     'ko.phrase': [
       () => `Pas tout à fait : là, tu as parlé ${L().name} déguisé${G('', 'e')} en Égyptien${G('', 'ne')}.`,
       () => 'Raté, mais avec panache. Le serveur t\'apporte quand même quelque chose. On ne sait pas quoi.',
-      () => 'Une phrase, c\'est comme un koshari : il faut tous les ingrédients dans le bon ordre.'
+      () => 'Une phrase, c\'est comme un kochari : il faut tous les ingrédients dans le bon ordre.'
     ],
     combo: {
       3: () => 'Trois d\'affilée ! Comme les pyramides de Gizeh : ça commence à avoir de l\'allure.',
@@ -266,10 +292,9 @@
     ],
     both: [
       () => 'Marocains, Algériens : au Caire, tout le monde vous comprendra grâce aux films. L\'inverse, c\'est une autre histoire.',
-      () => 'Le Caire réconcilie tout le monde : ici, le meilleur couscous, c\'est le koshari. Ne le répétez à personne.'
+      () => 'Le Caire réconcilie tout le monde : ici, le meilleur couscous, c\'est le kochari. Ne le répétez à personne.'
     ]
   });
-  const LOL_SEEN = [];
   // Les blagues du fichier data-blagues.js s'ajoutent aux nôtres ; {rival}, {moi}, {e}, {pays}, {paysRival} sont remplacés
   const PAYS = l => l === 'ma' ? 'le Maroc' : 'l\'Algérie';
   function fillJ(t) {
@@ -289,7 +314,7 @@
     seen.push(o.k); if (seen.length > 200) seen.splice(0, seen.length - 200);
     return fillJ(typeof o.x === 'function' ? o.x() : o.x);
   }
-  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj', 6: 'conj', 9: 'conj' })[k] || 'mot';
+  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj' })[k] || 'mot';
   // La petite phrase de la correction : palier de combo, mot découvert, puis selon l'exercice
   function jokeFor(content) {
     if (!S) return '';
@@ -297,7 +322,7 @@
     let t;
     if (/Pas de souci/.test(content)) t = lol(pool('skip'));
     else if (ok && S.lastFirst && LOL.combo[S.combo]) t = LOL.combo[S.combo]();
-    else if ((t = topical(it, ok)) && Math.random() < 0.75) { /* blague liée au mot, à la phrase ou au chiffre */ }
+    else if (Math.random() < 0.75 && (t = topical(it, ok))) { /* blague liée au mot, à la phrase ou au chiffre */ }
     else if (ok && S.lastNew && Math.random() < 0.6) t = lol(pool('new'));
     else if ((t = '') || (ok && S.lastSpeed && S.lastSpeed.sb === 5 && Math.random() < 0.3)) { const q = lol(LOL.fast); t = `⚡ Réponse éclair : ${q}. Les Cairotes n'ont même pas eu le temps de klaxonner.`; }
     else if (Math.random() < 0.3) t = lol(pool(((P() && P().lang) || 'dz') + (ok ? '.ok' : '.ko')).concat(Math.random() < 0.15 ? LOL.both : []));
@@ -311,12 +336,12 @@
     const own = (W[id] || PH[id] || {})[side];
     if (own && own.length) return lol(own);
     if (it.num == null || !C) return '';
-    const n = +it.num, eurK = it.kind === 11, list = [].concat(C.exact && C.exact[String(n)] || [], C.exact && C.exact[String(n)] ? C.exact[String(n)] : []);
+    const n = +it.num, eurK = it.kind === 11, list = [].concat(C.exact && C.exact[String(n)] || []);
     list.push(...(eurK ? C.euros || [] : n < 20 ? C.petit || [] : n < 200 ? C.moyen || [] : n < 1000 ? C.gros || [] : C.enorme || []));
     if (n % 100 === 0 && n) list.push(...(C.rond || []));
     if (it.kind === 10) list.push(...(C.euros || []));
     list.push(...(C.negociation || []), ...(C[side] || []));
-    const lv = eurK ? n * 58.6 : n, eu = eurK ? n : n / 58.6;
+    const lv = eurK ? n * RATE : n, eu = eurK ? n : n / RATE;
     return lol(list).replace(/\{n\}/g, n.toLocaleString('fr-FR')).replace(/\{eur\}/g, eu.toLocaleString('fr-FR', { maximumFractionDigits: eu < 10 ? 2 : 0 }) + ' €').replace(/\{lv\}/g, Math.round(lv).toLocaleString('fr-FR') + ' £E');
   }
   function addBadge(p, id, got) { if (!p.badges.includes(id)) { p.badges.push(id); got && got.push(id); } }
@@ -325,7 +350,7 @@
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  const today = () => dayKey(new Date()), yesterday = () => dayKey(new Date(Date.now() - 864e5));
+  const today = () => dayKey(new Date()), yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
   function streakOf(p) { return p.lastDay === today() || p.lastDay === yesterday() ? p.days : 0; }
   function weight(id) { const r = P().progress[id]; if (!r) return 3; return Math.max(0.3, Math.min(6, 1 + r.ko * 2 - r.ok * 0.7)); }
   function pick(items, n) {
@@ -422,7 +447,7 @@
   // ================= Qui es-tu ? =================
   function welcome() {
     S = null;
-    const card = (id, name, lang, p) => `<button class="who" data-id="${id}"><span class="who-flag">${LANGS[lang].flag}</span><span class="who-name">${esc(name)}</span><span class="who-sub">${p ? `Niveau ${levelOf(p.xp) + 1} · ${p.xp} XP` : 'Parle ' + LANGS[lang].name}</span></button>`;
+    const card = (id, name, lang, p) => `<button class="who" data-id="${esc(id)}"><span class="who-flag">${(LANGS[lang] || LANGS.dz).flag}</span><span class="who-name">${esc(name)}</span><span class="who-sub">${p ? `Niveau ${levelOf(p.xp) + 1} · ${p.xp} XP` : 'Parle ' + LANGS[lang].name}</span></button>`;
     const presets = PRESETS.map(pr => card(pr.id, pr.name, pr.lang, DB.profiles[pr.id])).join('');
     const others = Object.values(DB.profiles).filter(p => !PRESETS.some(pr => pr.id === p.id)).map(p => card(p.id, p.name, p.lang, p)).join('');
     app.className = 'shell';
@@ -662,7 +687,7 @@
   };
   // Ce qu'on te propose de faire maintenant : la méthode (mots → verbes → conjugaison → phrases), en alternant
   function nextUp(p) {
-    if (hasResume(p)) return { i: '▶', t: 'Reprendre ta série', s: `${DB.session.i} / ${DB.session.items.length} questions faites`, go: resumeSession };
+    if (hasResume(p)) return { i: '▶', t: 'Reprendre ta série', s: `${DB.session.i + (DB.session.doneIdx === DB.session.i ? 1 : 0)} / ${DB.session.items.length} questions faites`, go: resumeSession };
     const due = dueCards().length, seen = Object.keys(p.srs || {}).length;
     if (due || seen < 12) return { i: '↻', t: due ? 'Révisions du jour' : 'Commencer les révisions', s: due ? `${due} à revoir aujourd'hui (mots et verbes)` : 'Tes premiers mots, puis le calendrier se met en place', go: () => { mark('rev'); start(reviewItems(), null); } };
     const mv = masteredOf(VOC()), mb = masteredOf(VERB()), last = p.last || {};
@@ -706,7 +731,7 @@
   function closeSheet() { const o = document.getElementById('sheet'); if (o) o.remove(); }
   const SE = 'Verbes en se…';
   const vgroup = () => `<label class="field">Verbes <select id="vgrp"><option value="">Tous les verbes</option><option value="${SE}">Les verbes en « se… » (se perdre, se tromper…)</option></select></label>`;
-  const amode = () => DB.write === false ? 'qcm' : (window.SpeechRecognition || window.webkitSpeechRecognition) && DB.voice !== false && (DB.voice === true || !/iPad|iPhone|iPod/.test(navigator.userAgent)) && !DB.voiceOff ? 'voice' : 'write';
+  const amode = () => DB.write === false ? 'qcm' : (window.SpeechRecognition || window.webkitSpeechRecognition) && DB.voice !== false && (DB.voice === true || !IOS) && !DB.voiceOff ? 'voice' : 'write';
   const modeSeg = () => `<span class="tseg amode">${[['voice', '🎙️ Oral'], ['write', '✍️ Écrit'], ['qcm', '☑️ QCM']].map(([k, t]) => `<button data-am="${k}" class="${amode() === k ? 'on' : ''}">${t}</button>`).join('')}</span>`;
   const writeSwitch = () => `<div class="switch wsw">Réponse ${modeSeg()}</div>`;
   function bindMode(o) {
@@ -832,11 +857,11 @@
       document.getElementById('switch').onclick = () => { DB.active = null; DB.tab = 'dash'; save(); welcome(); };
     }
   }
-  const boardList = r => Object.entries((r && r.players) || {}).map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => b.xp - a.xp);
+  const boardList = r => Object.entries((r && r.players) || {}).filter(([id, x]) => x && typeof x === 'object' && typeof x.name === 'string').map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => (+b.xp || 0) - (+a.xp || 0));
   async function drawBoardLine() {
     const r = remote || await pull(); const el = document.getElementById('blt'); if (!el) return;
     const list = boardList(r);
-    el.innerHTML = !r ? 'Classement hors connexion' : !list.length ? 'Personne n\'a encore joué' : list.slice(0, 3).map((x, i) => `<span class="${x.id === DB.active ? 'me' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)} <b>${x.xp}</b></span>`).join('');
+    el.innerHTML = !r ? 'Classement hors connexion' : !list.length ? 'Personne n\'a encore joué' : list.slice(0, 3).map((x, i) => `<span class="${x.id === DB.active ? 'me' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)} <b>${+x.xp || 0}</b></span>`).join('');
   }
   async function drawBoard() {
     const el = document.getElementById('board'); if (!el) return;
@@ -846,8 +871,8 @@
     const list = boardList(r);
     if (!list.length) { el2.innerHTML = '<p class="muted">Personne n\'a encore joué. À toi de commencer !</p>'; return; }
     el2.innerHTML = list.slice(0, 4).map((x, i) => `<div class="rank ${x.id === DB.active ? 'me' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || i + 1}</span>
-      <span class="who2"><b>${esc(x.name)} ${LANGS[x.lang] ? LANGS[x.lang].flag : ''}</b><small>Niv. ${x.level} · ${esc(x.title || '')}</small></span>
-      <span class="pts"><b>${x.xp} XP</b><small>⭐ ${x.stars} · 🔥 ${x.days}</small></span></div>`).join('');
+      <span class="who2"><b>${esc(x.name)} ${LANGS[x.lang] ? LANGS[x.lang].flag : ''}</b><small>Niv. ${+x.level || 1} · ${esc(x.title || '')}</small></span>
+      <span class="pts"><b>${+x.xp || 0} XP</b><small>⭐ ${+x.stars || 0} · 🔥 ${+x.days || 0}</small></span></div>`).join('');
   }
 
   // ================= Écrans d'information =================
@@ -938,7 +963,7 @@
   function convRun(cfg) {
     S.answered = false;
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">Convertir · ${esc(cfg.tag)}</div>${cfg.prompt}
-      <input class="numin" id="num" type="text" inputmode="decimal" placeholder="${esc(cfg.ph)}" autocomplete="off">
+      <input class="numin" id="num" type="text" inputmode="decimal" placeholder="${esc(cfg.ph)}" autocomplete="off">${voiceOn() ? '<p class="muted numhint">⌨️ Ici, on répond en chiffres : c\'est un calcul, pas de micro.</p>' : ''}
       <p class="muted whint">À peu près suffit (12 % près). Astuce : 1 € ≈ 60 £E.</p>
       <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn primary" id="check">Vérifier</button></div></section></div><div id="fb"></div>`;
     if (cfg.autoplay) setTimeout(cfg.autoplay, 300);
@@ -1076,11 +1101,11 @@
       p.speed[key] = sp;
       S.fastRun = ok && dt < 5 ? (S.fastRun || 0) + 1 : 0; if (S.fastRun >= 10) addBadge(p, 'eclair');
     }
-    S.xp += g; p.xp += g; if (firstTry) S.doneIdx = S.i;
+    S.xp += g; addBy(p, 'xp', g); if (firstTry) S.doneIdx = S.i;
     const t = today(); if (p.lastDay !== t) { p.days = p.lastDay === yesterday() ? p.days + 1 : 1; p.lastDay = t; }
     if (S.best >= 5) addBadge(p, 'combo5'); if (S.best >= 10) addBadge(p, 'combo10');
     p.bestCombo = Math.max(p.bestCombo || 0, S.best); p.updated = Date.now();
-    persist(); push(); refreshTop();
+    DB.dirty = true; persist(); push(20000); refreshTop();
     return g;
   }
   const gainHtml = g => g ? `<span class="gain">+${g} XP${S.combo >= 3 ? ` · combo x${S.combo} 🔥` : ''}</span>` : '';
@@ -1090,7 +1115,7 @@
     b.onclick = () => { if (!S) return; stopTimer(); S.i++; persist(); S.i < S.items.length ? render() : finish(); };
   }
   // La correction s'ouvre dans un panneau du bas : contenu qui défile à l'intérieur, boutons toujours visibles
-  // La correction : bandeau verdict, la bonne réponse en grand, la bulle de 3amm Sayed ;
+  // La correction : bandeau verdict, la bonne réponse en grand, la bulle de 3am̌ Sayed ;
   // l'explication (💡 Pourquoi ?) et l'anecdote (📜 Le savais-tu ?) s'ouvrent en plein écran, sans défilement de la page
   function feedback(content, actions) {
     const fb = document.getElementById('fb');
@@ -1125,11 +1150,11 @@
     fb.innerHTML = `<div class="fbs fbmain">
         <div class="band ${ok ? 'ok' : 'ko'}"><span class="bv">${verdict}</span>${spd}</div>
         ${main ? `<div class="ans">${main}</div>` : ''}${said ? `<div class="said">${said}</div>` : ''}
-        ${joke ? `<div class="bubble ${ok ? 'ok' : 'ko'}">${joke}<div class="sayed">🚕 3amm Sayed, chauffeur de taxi</div></div>` : ''}
+        ${joke ? `<div class="bubble ${ok ? 'ok' : 'ko'}">${joke}<div class="sayed">🚕 3am̌ Sayed, chauffeur de taxi</div></div>` : ''}
         ${saved}
       </div>
       <div class="fbpane" id="pwhy" hidden><div class="ph"><button class="pback">← Retour</button><b>💡 Pourquoi ?</b></div><div class="fbs pbody">${why}</div></div>
-      <div class="fbpane" id="plore" hidden><div class="ph"><button class="pback">← Retour</button><b>📜 Le savais-tu ?</b></div><div class="fbs pbody"><div class="lore">${esc(lore)}</div><div class="sayed">🚕 Raconté par 3amm Sayed</div></div></div>
+      <div class="fbpane" id="plore" hidden><div class="ph"><button class="pback">← Retour</button><b>📜 Le savais-tu ?</b></div><div class="fbs pbody"><div class="lore">${esc(lore)}</div><div class="sayed">🚕 Raconté par 3am̌ Sayed</div></div></div>
       <div class="fba"><div class="fbx">${why ? `<button class="btn ghost ${ok ? '' : 'pulse'}" id="bwhy">💡 Pourquoi ?</button>` : ''}<button class="btn ghost" id="blore">📜 Le savais-tu ?</button></div>${actions}</div>`;
     const open = id => { fb.classList.add('full'); fb.querySelector('.fbmain').hidden = true; fb.querySelectorAll('.fbpane').forEach(x => x.hidden = x.id !== id); fb.querySelector('.fbx').hidden = true; };
     const close = () => { fb.classList.remove('full'); fb.querySelector('.fbmain').hidden = false; fb.querySelectorAll('.fbpane').forEach(x => x.hidden = true); fb.querySelector('.fbx').hidden = false; };
@@ -1283,7 +1308,7 @@
         <div class="label">Le vendeur annonce son prix. Combien ça fait ?</div>
         <div class="hearbox"><button class="spk big" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button>
           <div><div class="src">${esc(s.lat)}</div>${DB.arabic ? `<div class="ar" dir="rtl">${esc(s.ar)}</div>` : ''}</div></div>
-        <input class="numin" id="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Tape le prix en chiffres" autocomplete="off">
+        <input class="numin" id="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Tape le prix en chiffres" autocomplete="off">${voiceOn() ? '<p class="muted numhint">⌨️ Ici, tu écoutes et tu tapes le prix entendu en chiffres.</p>' : ''}
         <button class="btn primary" id="check">Vérifier</button></section></div><div id="fb"></div>`;
     setTimeout(() => speakTokens(s.tokens, true), 300);
     const inp = document.getElementById('num');
@@ -1324,6 +1349,8 @@
   function srsUpdate(id, mode, ok) {
     const p = P(); p.srs = p.srs || {};
     const c = Object.assign({ box: 0, due: dayN() }, srsGet(id));
+    // pas encore à revoir : une bonne réponse ne fait pas monter (sinon on « maîtrise » un mot en un soir)
+    if (ok && c.box > 0 && c.due > dayN()) { c.n = (c.n || 0) + 1; p.srs[id] = c; save(); if (S) { S.saved = S.saved || {}; S.saved[id] = c.box; } return; }
     if (ok) {
       if (mode === 'write') c.box = Math.min(c.box + 1, 5);
       else if (c.box < 2) c.box = c.box + 1;
@@ -1533,7 +1560,7 @@
   // Conception : Fable. Moteur gratuit du navigateur (Google sur Android, Siri sur iPhone), réseau nécessaire.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const voiceOn = () => !!SR && DB.voice !== false && (DB.voice === true || !IOS) && !DB.voiceOff && navigator.onLine !== false && !(S && S.noVoice);
+  const voiceOn = () => !!SR && DB.voice !== false && (DB.voice === true || !IOS) && !DB.voiceOff && !(S && S.noVoice);
   function listen({ onInterim, onFinal, onFail, onStart }) {
     if (!SR) return onFail('unsupported');
     if (navigator.onLine === false) return onFail('offline');
@@ -1695,10 +1722,11 @@
   // Android : la reconnaissance « continue » écrase la phrase en cours après une pause ; on y enregistre donc
   // une phrase à la fois et on relance aussitôt, en gardant tout ce qui a déjà été entendu.
   const ANDROID = /Android/i.test(navigator.userAgent);
+  // Journal des erreurs du micro (pour comprendre ce qui se passe sur le vrai téléphone ; visible dans « Copier mes stats »)
+  function logVoiceErr(err) { try { DB.vErr = (DB.vErr || []).slice(-29); DB.vErr.push({ e: err, d: Date.now() }); save(); } catch (e) {} }
   function record({ onUpdate, onFail, onStart }) {
     if (!SR) { onFail('unsupported'); return null; }
-    if (navigator.onLine === false) { onFail('offline'); return null; }
-    const finals = [], t = {}; let segs = [], r = null, stopped = false, idleSince = Date.now(), gen = 0;
+    const finals = [], t = {}; let segs = [], r = null, stopped = false, idleSince = Date.now(), gen = 0, fails = 0, lastErr = '';
     const segText = () => segs.filter(x => x && x.length).map(x => x[0]);
     const text = () => finals.map(f => f[0]).concat(segText()).join(' ').replace(/\s+/g, ' ').trim();
     const commit = () => { segs.forEach(x => { if (x && x.length && x[0]) finals.push(x); }); segs = []; };
@@ -1721,21 +1749,25 @@
           if (prev && prev[0] && !res.isFinal && !a[0].startsWith(prev[0].split(' ')[0]) && a[0].length < prev[0].length) { finals.push(prev); }
           segs[i] = a;
         }
-        t.last = Date.now(); idleSince = Date.now(); onUpdate(text());
+        t.last = Date.now(); idleSince = Date.now(); fails = 0; onUpdate(text());
       };
+      // Erreurs : seul un vrai refus du micro arrête tout ; réseau, micro occupé, service indisponible = on réessaie
       r.onerror = e => {
-        const err = e.error || 'error';
-        if (/not-allowed|service-not-allowed|audio-capture/.test(err)) { stopped = true; onFail(err); }
-        else if (err === 'network') { stopped = true; onFail('network'); }
+        if (my !== gen || stopped) return;
+        const err = e.error || 'error'; logVoiceErr(err);
+        if (err === 'not-allowed' || err === 'language-not-supported') { stopped = true; onFail(err); return; }
+        if (/network|audio-capture|service-not-allowed|bad-grammar/.test(err)) { lastErr = err; fails++; }
       };
       r.onend = () => {
         if (my !== gen) return;
         commit(); onUpdate(text());
-        // relance tant qu'on n'a pas envoyé (pause de réflexion comprise), jusqu'à 90 s de silence
-        if (!stopped && Date.now() - idleSince < 90000) setTimeout(startOne, ANDROID ? 60 : 150);
-        else if (!stopped) { stopped = true; onUpdate(text(), 'idle'); }
+        if (stopped) return;
+        if (fails >= 4) { stopped = true; onFail(lastErr || 'network'); return; }   // 4 échecs d'affilée sans rien entendre
+        // relance tant qu'on n'a pas envoyé (pause de réflexion comprise), jusqu'à 90 s de silence ; plus lente après une erreur
+        if (Date.now() - idleSince < 90000) setTimeout(startOne, fails ? 500 * fails : (ANDROID ? 300 : 150));
+        else { stopped = true; onUpdate(text(), 'idle'); }
       };
-      try { r.start(); } catch (e) { if (!stopped) setTimeout(startOne, 300); }
+      try { r.start(); } catch (e) { if (!stopped) { fails++; setTimeout(startOne, 400 + 300 * fails); } }
     };
     startOne();
     return REC = {
@@ -1771,7 +1803,7 @@
     S.answered = false; S.vTry = 0; S.micRetry = false;
     const V = cfg.voice;
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">🎙️ ${esc(cfg.tag.replace(/^Écrire/, 'Dire'))}</div>${cfg.prompt}
-      <div class="label">${esc(cfg.ask.replace(/^Écris/, 'Dis'))}</div>
+      <div class="label">${esc(V.ask || cfg.ask.replace(/^Écris/, 'Dis'))}</div>
       <div class="micw"><button class="mic" id="mic" aria-label="Enregistrer">🎙️</button></div>
       <div class="heard" id="heard">${IOS ? 'Touche le micro, parle, puis envoie.' : 'Parle, prends ton temps, puis envoie.'}</div>
       <div class="actions vact"><button class="btn ghost" id="redo" title="Effacer et recommencer">↻</button><button class="btn primary" id="send" disabled>Envoyer ✓</button></div>
@@ -1801,12 +1833,11 @@
       bindSpeak(fb); persist(); nextBtn();
     };
     const fail = err => {
+      if (S.answered || document.getElementById('mic') !== mic) return;   // erreur arrivée après coup : on ne touche à rien
       mic.classList.remove('on'); rec = null;
-      if (err === 'audio-capture' && !S.micRetry) { S.micRetry = true; stopRec(); setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 600); return; }
-      if (/not-allowed|service-not-allowed|unsupported/.test(err)) { DB.voiceOff = err; save(); toast('Micro refusé : on passe au clavier. Tu peux le réactiver dans Réglages (Réponse → 🎙️ Oral).'); }
-      else if (err === 'audio-capture') toast('Le micro est occupé par une autre app : on passe au clavier pour cette série.');
-      else toast('Pas de réseau pour la reconnaissance vocale : on passe au clavier.');
-      S.noVoice = true; write(Object.assign({}, cfg, { voice: null }));
+      if (err === 'not-allowed' || err === 'unsupported') { DB.voiceOff = err; save(); S.noVoice = true; toast('Micro refusé par le navigateur : clavier. Réactive-le dans Réglages (Réponse → 🎙️ Oral).'); }
+      else toast(err === 'network' ? 'La reconnaissance vocale ne répond pas : clavier pour cette question.' : 'Micro indisponible un instant : clavier pour cette question.');
+      write(Object.assign({}, cfg, { voice: null, micBack: cfg.voice }));
     };
     const start = () => {
       if (S.answered || rec) return;
@@ -1834,13 +1865,13 @@
       S.vTry++;
       if (S.vTry >= 2) return done(r, alts, t);
       heard.innerHTML = `J'ai entendu ${heardHtml(alts[0])}. Réessaie (dernier essai).`; send.disabled = true; said = '';
-      if (!IOS) setTimeout(start, 900);
+      if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 900);
     };
     mic.onclick = () => { if (rec && mic.classList.contains('on')) return submit(); if (rec) { const keep = said; rec.cancel(); rec = null; start(); carry = said = keep; if (keep) { heard.innerHTML = heardHtml(keep); send.disabled = false; } return; } start(); };
     send.onclick = submit;
     document.getElementById('redo').onclick = () => { said = ''; carry = ''; if (rec) rec.cancel(); rec = null; start(); };
     document.getElementById('wskip').onclick = () => done({ r: false }, [], null, true);
-    document.getElementById('kbd').onclick = () => { if (rec) rec.cancel(); rec = null; write(Object.assign({}, cfg, { voice: null })); };
+    document.getElementById('kbd').onclick = () => { if (rec) rec.cancel(); rec = null; write(Object.assign({}, cfg, { voice: null, micBack: cfg.voice })); };
     if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 350);
   }
   // Journal local de ce que le moteur a entendu (pour régler les seuils avec de vraies voix)
@@ -1873,6 +1904,7 @@
       `Réponses : ${ok} justes, ${ko} fausses (${ok + ko ? Math.round(ok / (ok + ko) * 100) : 0} %).`,
       `Vitesse : ${fast} réflexes < 5 s, temps moyen ${avg} s.`,
       `Oral : ${voiceOk}/${voiceN} réponses reconnues justes.`,
+      `Micro (erreurs récentes) : ${(DB.vErr || []).slice(-10).map(x => x.e).join(', ') || 'aucune'}${DB.voiceOff ? ` · coupé (${DB.voiceOff})` : ''}.`,
       `Les plus ratés : ${worst.join(' ; ') || 'aucun'}.`].join('\n');
   }
   function copyStats() {
@@ -1887,9 +1919,10 @@
       <div class="label">${esc(cfg.ask)}</div>
       ${cfg.fields.map((f, i) => `<label class="wfield">${f.label ? `<span>${esc(f.label)}</span>` : ''}<input class="numin win" id="w${i}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${i + 1 < cfg.fields.length ? 'next' : 'done'}" placeholder="${esc(f.ph || 'Écris en lettres latines')}"></label>`).join('')}
       <p class="muted whint">${DB.legend ? esc(LEGEND) + '. ' : ''}L'orthographe est souple : accents, chadda et voyelles longues facultatifs.</p>
-      <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn primary" id="check">Vérifier</button></div>
+      <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button>${cfg.micBack && SR && !DB.voiceOff ? '<button class="btn ghost" id="tomic" aria-label="Revenir au micro">🎙️</button>' : ''}<button class="btn primary" id="check">Vérifier</button></div>
       </section></div><div id="fb"></div>`;
     bindQuit();
+    const tm = document.getElementById('tomic'); if (tm) tm.onclick = () => { S.noVoice = false; voice(Object.assign({}, cfg, { voice: cfg.micBack, micBack: null })); };
     const ins = cfg.fields.map((f, i) => document.getElementById('w' + i));
     const go = skip => {
       if (S.answered) return;
@@ -1966,6 +1999,7 @@
     const toks = tk(typed), goodToks = new Set(goods.flatMap(tk));
     return traps.flatMap(tk).filter(t => !goodToks.has(t)).some(t => toks.includes(t));
   }
+  const PRON_AR = { ana: 'انا', inta: 'انت', inti: 'انتي', huwa: 'هو', hiya: 'هي', i7na: 'احنا', intu: 'انتو', huma: 'هما' };
   function renderConjW(v, t, person) {
     const f = v.conj[t][person];
     write({
@@ -1975,7 +2009,10 @@
       ask: 'Écris la forme du Caire',
       fields: [{ answer: f.l, judge: conjJudge(v, t, person), ph: t === 'pres' ? 'ex. bitiktib' : t === 'fut' ? 'ex. 7aktib' : 'ex. katabt' }],
       // à l'oral seulement si aucune autre personne ne s'écrit pareil en arabe (sinon : clavier)
-      voice: Object.keys(PERS).some(p => p !== person && arSkel(v.conj[t][p].ar) === arSkel(f.ar) && skel(v.conj[t][p].l) !== skel(f.l)) ? null
+      // si une autre personne s'écrit pareil en arabe (ana/inta/hiya katabt…), on fait dire le pronom avec le verbe
+      voice: Object.keys(PERS).some(p => p !== person && arSkel(v.conj[t][p].ar) === arSkel(f.ar) && skel(v.conj[t][p].l) !== skel(f.l))
+        ? { targets: [PRON_AR[person] + ' ' + f.ar], strict: true, ask: `Dis « ${PERS[person].l} » puis le verbe`,
+            others: Object.keys(PERS).filter(p => p !== person && skel(v.conj[t][p].l) !== skel(f.l)).map(p => PRON_AR[p] + ' ' + v.conj[t][p].ar) }
         : { targets: [f.ar], strict: true, others: Object.keys(PERS).filter(p => p !== person && skel(v.conj[t][p].l) !== skel(f.l)).map(p => v.conj[t][p].ar) },
       say: () => speak(f.ar, 'ar-EG', true),
       feedback: () => `<div class="eg strong">${esc(PERS[person].l)} ${esc(f.l)}</div>${ar(f.ar, 'ar-EG')}<div class="label">Tout le ${esc(TENSES[t])}</div>${conjTable(v, t, person)}`
@@ -2176,7 +2213,7 @@
         : `<div class="bigstars"><span>★</span><span>★</span><span>★</span></div><p>Il faut ${Math.round(PASS * 100)} % de bonnes réponses pour valider l'étape. Tu y es presque, recommence !</p>`;
     }
     const perfect = ratio === 1 ? 15 : 0;
-    p.xp += bonus + perfect; S.xp += bonus + perfect; p.sessions++;
+    addBy(p, 'xp', bonus + perfect); S.xp += bonus + perfect; addBy(p, 'sessions', 1);
     addBadge(p, 'first', got); if (ratio === 1) addBadge(p, 'perfect', got);
     if (p.days >= 3) addBadge(p, 'days3', got); if (p.days >= 7) addBadge(p, 'days7', got);
     const done = Object.values(p.path).filter(x => x.stars > 0).length;
@@ -2186,7 +2223,7 @@
     if (mm >= 50) addBadge(p, 'mots50', got); if (mm >= 150) addBadge(p, 'mots150', got);
     if (VERB().filter(v => isMastered(v.id)).length >= 20) addBadge(p, 'verbes20', got);
     if (!p.daily || p.daily.day !== dayN()) p.daily = { day: dayN(), n: 0 }; p.daily.n++;
-    p.updated = Date.now(); DB.session = null; save(); push();
+    p.updated = Date.now(); DB.session = null; DB.dirty = true; save(); push(0);
     const lvUp = levelOf(p.xp) > before;
     const msg = lol(pool('end', ratio === 1 ? 'perfect' : ratio >= 0.7 ? 'good' : ratio >= 0.4 ? 'mid' : 'low'));
     // La guerre du couscous : un épisode par série terminée
@@ -2205,8 +2242,8 @@
     app.innerHTML = `${confetti}<div class="body"><section class="card end">${starsMsg}
         <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
           <div class="endnum"><b data-count="${S.score}">0</b><small>/ ${n}</small><span>${pct} %</span></div></div>
-        <p class="lead">${msg}</p>${duelLine(p)}
-        ${saga ? `<details class="saga"><summary>📺 La guerre du couscous · épisode ${(ep % SAGA.length) + 1}</summary><p>${esc(saga.replace(/^Épisode \d+ · /, ''))}</p><small>🚕 Raconté par 3amm Sayed · la suite à la prochaine série</small></details>` : ''}
+        <p class="lead">${esc(msg)}</p>${duelLine(p)}
+        ${saga ? `<details class="saga"><summary>📺 La guerre du couscous · épisode ${(ep % SAGA.length) + 1}</summary><p>${esc(saga.replace(/^Épisode \d+ · /, ''))}</p><small>🚕 Raconté par 3am̌ Sayed · la suite à la prochaine série</small></details>` : ''}
         <div class="xpwin">+<span data-count="${S.xp}">0</span> XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
         <div class="estats">${stats.map(([i, v, t]) => `<div><span>${i}</span><b>${v}</b><small>${t}</small></div>`).join('')}</div>
         ${savedHtml}
@@ -2271,7 +2308,7 @@
     });
   })();
 
-  // ================= Accueil de 3amm Sayed : une blague à l'ouverture et au retour dans l'app =================
+  // ================= Accueil de 3am̌ Sayed : une blague à l'ouverture et au retour dans l'app =================
   const HELLO = {
     matin: [() => `Ṣabā7 il-khér ya {moi} ! Le taxi est chaud, le thé aussi. On révise avant les embouteillages ?`, () => 'Ṣabā7 il-full ! Au Caire, à cette heure-ci, même les chats ne sont pas encore réveillés. Toi, si. Respect.', () => 'Bonjour ! Un fūl, un thé, une série : le petit-déjeuner des champions du Caire.'],
     soir: [() => `Masā' il-khér ya {moi} ! La journée est finie, le Caire klaxonne encore. Une petite série pour la route ?`, () => 'Bonsoir ! À cette heure-ci, au Caire, tout le monde est au café. Toi, tu es dans mon taxi. Bon choix.'],
@@ -2303,13 +2340,13 @@
     const rp = r ? Object.values(DB.profiles).find(x => x.name === r.name) : null, rfem = rp ? rp.g === 'f' : p.g !== 'f';
     const t = lol(list).replace(/\{j\}/g, days).replace(/\{ep\}/g, (p.saga || 0) + 1).replace(/\{x\}/g, rfem ? 'e' : '').replace(/\{pr\}/g, rfem ? 'elle' : 'il');
     const el = document.createElement('div'); el.id = 'hello'; el.className = 'sayhi';
-    el.innerHTML = `<div class="bubble ok">${esc(t)}<div class="sayed">🚕 3amm Sayed · touche pour fermer</div></div>`;
+    el.innerHTML = `<div class="bubble ok">${esc(t)}<div class="sayed">🚕 3am̌ Sayed · touche pour fermer</div></div>`;
     el.onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
     save(); app.appendChild(el); clearTimeout(helloT); helloT = setTimeout(() => el.onclick && el.onclick(), 9000);
   }
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); stopRec(); const m = document.getElementById('mic'); if (m) { m.classList.remove('on'); const h = document.getElementById('heard'); if (h && !h.querySelector('b')) h.textContent = 'Micro en pause : touche 🎙️ pour reprendre.'; } }
     else if (hiddenAt && Date.now() - hiddenAt > 5 * 60000) setTimeout(() => greet('retour'), 400);
   });
 

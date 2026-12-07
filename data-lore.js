@@ -63,7 +63,7 @@ window.LORE = {
  "v01": "rā7 sert aussi à faire le futur ! Le préfixe 7a- (7arū7, « j'irai ») vient de rāyi7, « allant ». Comme « je vais » en français.",
  "v02": "Au Caire, le ج se dit g : gih, là où le Maghreb dit ja. Ce g dur est la marque la plus reconnaissable de l'accent cairote.",
  "v35": "chāf, « voir », est commun au Caire et au Maghreb : un mot que tu avais déjà gratuitement.",
- "v39": "Là où le Maroc dit bgha et l'Algérie 7abb, le Caire dit 3āyiz. Tu l'entendras cent fois par jour.",
+ "v39": "Là où le Maroc dit bgha et l'Algérie 7ab̌, le Caire dit 3āyiz. Tu l'entendras cent fois par jour.",
  "v47": "3amal est le « faire » à tout faire du Caire, là où le Maghreb dit dār : 3amalt éh ? « qu'est-ce que tu as fait ? »",
  "v64": "Le verbe vedette des chansons d'Oum Kalthoum, « l'Astre de l'Orient ». Ses concerts du jeudi soir, retransmis à la radio, faisaient se taire tout le monde arabe.",
  "v66": "Les Égyptiens ont la réputation d'être les plus blagueurs du monde arabe. On dit d'eux : dam̌uhum khafīf, « ils ont le sang léger ».",
@@ -85,7 +85,7 @@ window.LORE_GEN = {
  "phrase": [
   "L'égyptien est le dialecte le plus compris du monde arabe grâce au cinéma : pendant des décennies, Le Caire a été le Hollywood du Moyen-Orient.",
   "Au Caire, on dit rarement non de front : « in chā' Allāh » peut vouloir dire oui, peut-être… ou non, très poliment.",
-  "Pour interpeller quelqu'un, les Cairotes ajoutent un titre : ya bācha (pacha), ya ustāz (maître), ya 3amm (oncle) pour un aîné. Le titre ottoman bācha est resté pour flatter."
+  "Pour interpeller quelqu'un, les Cairotes ajoutent un titre : ya bācha (pacha), ya ustāz (maître), ya 3am̌ (oncle) pour un aîné. Le titre ottoman bācha est resté pour flatter."
  ],
  "mot": [
   "L'égyptien a gardé quelques mots coptes, la dernière forme de la langue des pharaons : timsā7 (le crocodile) ou ṭūb (la brique), par exemple.",

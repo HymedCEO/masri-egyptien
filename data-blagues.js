@@ -1,4 +1,4 @@
-// Blagues de 3amm Sayed (générées, relues)
+// Blagues de 3am̌ Sayed (générées, relues)
 window.BLAGUES = {
   ok: [
     `Bravo ! Je klaxonne trois fois pour toi, et deux fois pour rien, par habitude.`,
@@ -7,7 +7,7 @@ window.BLAGUES = {
     `Bonne réponse ! Je te fais le tarif habitant. C'est le même prix, mais je le dis plus gentiment.`,
     `Yalla, c'est juste ! Même l'embouteillage de la place Ramsès a avancé d'un mètre pour fêter ça.`,
     `Bravo ! Tu parles mieux masri que mon neveu, et lui, il est né à Choubra.`,
-    `Juste ! Je te donnerais bien un bakchich, mais normalement, c'est toi qui paies.`,
+    `Juste ! Je te donnerais bien un baqchīch, mais normalement, c'est toi qui paies.`,
     `Parfait ! Les chats de Khan el-Khalili t'ont reconnu{e}. Ils t'ont fait un clin d'œil, c'est rare.`,
     `Exact ! Ce soir, je raconte ça à tout le café. Demain, tout le Caire le saura.`,
     `Tamām ya bācha ! Si tu continues, je te laisse conduire. Non, j'exagère : personne ne conduit mon taxi.`,
@@ -37,7 +37,7 @@ window.BLAGUES = {
     `Raté ! Je ne dirai rien à {rival}. Enfin, peut-être à mon cousin. Et au café.`,
     `Ma3lech ! Les pyramides non plus n'ont pas été construites du premier coup.`,
     `Non, mais ce n'est pas grave : mon GPS se trompe tous les jours, et je le garde quand même.`,
-    `Faux ! Mais j'ai vu pire : un touriste qui a commandé un koshari sans pâtes, sans riz et sans lentilles.`,
+    `Faux ! Mais j'ai vu pire : un touriste qui a commandé un kochari sans pâtes, sans riz et sans lentilles.`,
     `Ma3lech, khalāṣ, on oublie ! Ici, on oublie bien les clignotants, alors une petite erreur…`,
     `Raté ! Prends une gorgée de thé à la menthe, mais ne me demande pas à quel pays il appartient.`,
     `Pas grave ! Même les chats du Caire ratent parfois leur saut. Ils retombent sur leurs pattes, toi aussi.`,
@@ -47,7 +47,7 @@ window.BLAGUES = {
     `Non ! Mais tu as droit à l'erreur, comme mon taxi a droit à une cinquième vitesse qui ne marche pas.`,
     `Raté ! Mon cousin dit que c'est la faute de l'exercice. Mon cousin dit ça pour tout.`,
     `Ma3lech ! Les felouques avancent même quand le vent souffle dans l'autre sens.`,
-    `Pas grave, ya 3amm ! Au Caire, on apprend avec les oreilles, pas avec les points.`,
+    `Pas grave, ya 3am̌ ! Au Caire, on apprend avec les oreilles, pas avec les points.`,
     `Faux ! Ton accent était parfait, ta réponse un peu moins.`,
     `Presque ! Si c'était un marchandage, tu serais déjà à la moitié du prix.`,
     `Raté ! Le klaxon que tu entends, ce n'est pas pour toi. Enfin, un petit peu.`,
@@ -88,7 +88,7 @@ window.BLAGUES = {
     `Juste ! À ce niveau-là, c'est le vendeur qui va te demander une réduction.`,
     `Bon prix ! Mon cousin du souk a fermé boutique pour la journée, par respect.`,
     `Calcul parfait ! On sent que {pays} t'a appris à marchander avant de marcher.`,
-    `Juste ! Tu viens d'économiser de quoi payer trois koshari et un dessert. Ou un demi-bakchich.`,
+    `Juste ! Tu viens d'économiser de quoi payer trois kochari et un dessert. Ou un demi-baqchīch.`,
     `Exact ! Le chiffre est bon. Maintenant, dis-le avec un air déçu : c'est comme ça qu'on marchande.`,
     `Bien vu ! Tu n'as pas payé le prix touriste. Tu as payé le prix « touriste malin ».`,
     `Juste ! Si tu continues, Khan el-Khalili va afficher ta photo à l'entrée, avec écrit « attention ».`,
@@ -120,7 +120,7 @@ window.BLAGUES = {
     `Exact ! Ce verbe est conjugué, rangé, repassé. Tu peux l'emmener au mariage de mon cousin.`,
     `Juste ! {rival} conjugue encore au passé, et toi, tu es déjà au futur.`,
     `Bravo ! La conjugaison, c'est comme le klaxon : il faut savoir quand appuyer. Toi, tu sais.`,
-    `Bien vu ! Même la terminaison t'a dit « choukran ».`
+    `Bien vu ! Même la terminaison t'a dit « chukran ».`
   ],
   'ko.conj': [
     `Ma3lech ! Ton verbe a pris la mauvaise sortie. Ça m'arrive aussi sur le périphérique.`,
@@ -138,7 +138,7 @@ window.BLAGUES = {
   ],
   'ok.phrase': [
     `Phrase entière, et juste ! Tu peux maintenant râler contre les embouteillages comme un vrai cairote.`,
-    `Bravo ! Avec cette phrase, tu commandes un koshari et tu obtiens le supplément d'oignons frits.`,
+    `Bravo ! Avec cette phrase, tu commandes un kochari et tu obtiens le supplément d'oignons frits.`,
     `Exact ! Si tu dis ça au souk, le vendeur va te demander si tu as de la famille ici.`,
     `Tamām ! Cette phrase, je la colle à l'arrière de mon taxi, à côté de « Ne me suis pas, je suis perdu ».`,
     `Juste ! Ta phrase est mieux construite que l'immeuble de mon oncle, qui attend son dernier étage depuis 1998.`,
@@ -167,7 +167,7 @@ window.BLAGUES = {
   'ok.mot': [
     `Bon mot ! Tu enrichis ton vocabulaire, et le vendeur de dictionnaires s'inquiète pour son avenir.`,
     `Juste ! Ce mot, tu vas l'entendre cent fois par jour. Et moi, je vais le dire deux cents fois.`,
-    `Exact ! Un mot de plus dans ta poche, et celui-là ne coûte aucun bakchich.`,
+    `Exact ! Un mot de plus dans ta poche, et celui-là ne coûte aucun baqchīch.`,
     `Bravo ! Maintenant que tu connais ce mot, tu peux le crier par la fenêtre du taxi. C'est la tradition.`,
     `Tamām ! Ce mot, c'est comme le fūl : simple, efficace, et on en a besoin tous les matins.`,
     `Juste ! Mon perroquet a mis six mois à apprendre ce mot. Toi, une seconde. Il est vexé.`,
@@ -246,7 +246,7 @@ window.BLAGUES = {
     `Exact ! Les Algériens répondent souvent avant la fin de la question. Cette fois, c'était juste.`,
     `Tamām ! Ta réponse est plus solide que les falaises du Hoggar.`,
     `Bravo ! L'Algérie marque, le Maroc demande le ralenti. Je n'ai pas de ralenti, j'ai un klaxon.`,
-    `Juste ! Tu as répondu comme un vrai Oranais : vite, fort, et avec un « wesh » intérieur.`,
+    `Juste ! Tu as répondu comme un vrai Oranais : vite, fort, et avec un « wech » intérieur.`,
     `Exact ! {rival} se prépare un thé pour se consoler. Trois verres, il lui faut bien ça.`,
     `Bravo ! Le makroud de la victoire est pour toi. {rival} aura les miettes.`,
     `Juste ! Tu as la mémoire d'un fennec : il n'oublie jamais où il a caché son goûter.`,
@@ -267,7 +267,7 @@ window.BLAGUES = {
     `Faux ! Mais tu t'es trompé avec une telle assurance que j'ai failli te croire. Très algérien.`,
     `Ma3lech ! Le couscous de ta mère reste imbattable. Ta réponse, un peu moins.`,
     `Raté ! Les Lions de l'Atlas marquent en contre-attaque. Les Fennecs vont revenir, comme d'habitude.`,
-    `Ma3lech ! « Wesh » ne se traduit pas en masri. Enfin si : ça se traduit par « recommence ».`,
+    `Ma3lech ! « Wech » ne se traduit pas en masri. Enfin si : ça se traduit par « recommence ».`,
     `Oups ! Je ne dirai rien à {rival}. Mais elle a l'oreille fine, elle a déjà entendu.`,
     `Ma3lech ! Ta réponse est partie d'Alger pour Oran et elle est arrivée à Tlemcen.`,
     `Faux ! Le Maroc prend un point. Je l'écris en tout petit pour ne pas te faire de peine.`,
@@ -292,12 +292,12 @@ window.BLAGUES = {
       `Sans faute ! Je l'annonce au café. Dans une heure, tout le Caire le sait. Dans deux, c'est exagéré.`
     ],
     good: [
-      `Belle série ! Tu as presque l'accent. Il te manque juste trois klaxons et un « ya 3amm ».`,
+      `Belle série ! Tu as presque l'accent. Il te manque juste trois klaxons et un « ya 3am̌ ».`,
       `Très bien ! Encore un effort et tu passes de touriste à habitué{e} du café d'en bas.`,
       `Bon score ! {rival} fait ses calculs pour voir si c'est mieux que le sien. Laisse calculer.`,
       `Joli ! Ce n'est pas parfait, mais au Caire, rien n'est parfait et tout marche quand même.`,
       `Bravo ! Tu as gagné une course de taxi imaginaire. Le pourboire, lui, peut être réel.`,
-      `Belle série ! Tu as le niveau pour commander un koshari. Pour le finir, c'est un autre niveau.`,
+      `Belle série ! Tu as le niveau pour commander un kochari. Pour le finir, c'est un autre niveau.`,
       `Très bon ! Les quelques erreurs, on les met sur le compte des embouteillages.`,
       `Bien joué ! Mon cousin dit que tu es prêt{e} pour le souk. Mon cousin est vendeur, il est ravi.`
     ],
@@ -335,9 +335,9 @@ window.BLAGUES = {
     `Ma3lech pour {rival}, yalla pour toi !`
   ],
   saga: [
-    `Épisode 1 · La course qui change tout — {moi} et {rival} montent dans mon taxi et se disputent avant même la ceinture : à qui appartient le couscous ? Je coupe la radio. Moi, 3amm Sayed, je déclare la guerre du couscous ouverte, et je me nomme arbitre.`,
-    `Épisode 2 · Le règlement — Article 1 : l'arbitre a toujours raison. Article 2 : si l'arbitre a tort, voir l'article 1. Article 3 : le perdant paie les koshari. {moi} signe, {rival} signe, et mon cousin signe aussi, personne ne sait pourquoi.`,
-    `Épisode 3 · Le cousin Mahrous — Mon cousin Mahrous débarque : pour lui, le vrai couscous, c'est le koshari, parce qu'il y a des pâtes, du riz ET des lentilles. Pour la première fois, {moi} et {rival} sont d'accord : il a tort.`,
+    `Épisode 1 · La course qui change tout — {moi} et {rival} montent dans mon taxi et se disputent avant même la ceinture : à qui appartient le couscous ? Je coupe la radio. Moi, 3am̌ Sayed, je déclare la guerre du couscous ouverte, et je me nomme arbitre.`,
+    `Épisode 2 · Le règlement — Article 1 : l'arbitre a toujours raison. Article 2 : si l'arbitre a tort, voir l'article 1. Article 3 : le perdant paie les kochari. {moi} signe, {rival} signe, et mon cousin signe aussi, personne ne sait pourquoi.`,
+    `Épisode 3 · Le cousin Mahrous — Mon cousin Mahrous débarque : pour lui, le vrai couscous, c'est le kochari, parce qu'il y a des pâtes, du riz ET des lentilles. Pour la première fois, {moi} et {rival} sont d'accord : il a tort.`,
     `Épisode 4 · La première épreuve — Épreuve de vitesse : rouler la semoule à la main. {moi} va vite, {rival} va bien. Je déclare l'égalité, puis je mange les deux assiettes pour « vérifier ».`,
     `Épisode 5 · Le jury félin — Pour rester impartial, je convoque le jury des chats de Khan el-Khalili. Sept chats, sept avis. Le président du jury s'endort sur l'assiette de {rival}, et {moi} crie au complot.`,
     `Épisode 6 · L'appel — {rival} fait appel : un chat qui dort, c'est un chat satisfait. Le jury se réunit sous une voiture garée. Le verdict est reporté à bukra in chā' Allāh. Au Caire, c'est une date très souple.`,
@@ -345,7 +345,7 @@ window.BLAGUES = {
     `Épisode 8 · Le match de rue — On règle ça au foot, dans une ruelle de Choubra, avec deux cageots pour buts. {pays} contre {paysRival}, arbitre : moi. Le ballon atterrit sur un balcon, et la dame du 3e refuse de le rendre sans un plat de couscous.`,
     `Épisode 9 · La dame du 3e — Pour récupérer le ballon, {moi} et {rival} lui cuisinent chacun un couscous. Elle goûte, elle sourit, et elle garde le ballon ET les deux plats. Au Caire, ce sont toujours les voisines qui gagnent.`,
     `Épisode 10 · Au souk — Nouvelle épreuve : acheter des épices au meilleur prix à Khan el-Khalili. {rival} ouvre à 200 livres, {moi} ouvre à 50 avec un air déçu. Le vendeur s'assoit, commande un thé et appelle sa mère pour avoir du soutien.`,
-    `Épisode 11 · Le verdict du marchand — Le marchand déclare : « Je n'ai jamais perdu autant d'argent avec autant de plaisir. » Il offre le cumin à {moi} et le safran à {rival}. Mahrous dit que les deux iraient mieux dans un koshari. Personne ne l'écoute.`,
+    `Épisode 11 · Le verdict du marchand — Le marchand déclare : « Je n'ai jamais perdu autant d'argent avec autant de plaisir. » Il offre le cumin à {moi} et le safran à {rival}. Mahrous dit que les deux iraient mieux dans un kochari. Personne ne l'écoute.`,
     `Épisode 12 · La trêve sur le Nil — Les deux camps signent une trêve sur une felouque, autour d'un thé. Trois verres pour {rival}, trois pour {moi}, un pour l'arbitre. Le capitaine demande qui paie le tour. La trêve s'arrête là.`,
     `Épisode 13 · La trahison — Scandale : on me surprend en train de manger en cachette un couscous de {paysRival}. {moi} exige ma démission. Je réponds qu'un arbitre doit tout goûter. Ça s'appelle l'impartialité gastronomique.`,
     `Épisode 14 · La contre-attaque — Pour se venger, {moi} m'apporte une assiette de couscous de {pays}. Je la mange aussi. Me voilà partial des deux côtés. Mahrous dit que c'est la définition même d'un bon arbitre.`,
@@ -354,7 +354,7 @@ window.BLAGUES = {
     `Épisode 17 · Le témoin surprise — Mahrous appelle son voisin, qui a « vu un couscous en 1987 ». Interrogé par {rival}, il avoue que c'était du riz. Interrogé par {moi}, il avoue qu'il avait faim. Témoin rejeté, mais nourri.`,
     `Épisode 18 · La pause cinéma — À la radio commence un vieux film égyptien. Tout le tribunal pleure à la scène de la gare, et {moi} et {rival} se passent le même mouchoir. {rival} précise que ça ne compte pas comme une réconciliation.`,
     `Épisode 19 · La délibération — Je délibère trois heures dans un embouteillage. Conclusion : le couscous appartient à celui qui fait la vaisselle. {moi} et {rival} quittent la salle en même temps. Délibération annulée.`,
-    `Épisode 20 · Le complot du koshari — Mahrous profite du chaos pour ouvrir un stand : « Koshari, le couscous des pharaons ». Il en vend 300 assiettes. {moi} et {rival} s'allient contre lui, il leur offre une assiette chacun, et l'alliance tient quatre minutes.`,
+    `Épisode 20 · Le complot du kochari — Mahrous profite du chaos pour ouvrir un stand : « Kochari, le couscous des pharaons ». Il en vend 300 assiettes. {moi} et {rival} s'allient contre lui, il leur offre une assiette chacun, et l'alliance tient quatre minutes.`,
     `Épisode 21 · L'expert neutre — On fait venir un expert neutre, un touriste venu d'un pays très froid. Il goûte les deux couscous et dit « très bon ». Juste « très bon ». {pays} et {paysRival} l'expulsent ensemble pour manque de passion.`,
     `Épisode 22 · La pyramide de semoule — Épreuve suprême au pied de la Grande Pyramide : bâtir la plus haute pyramide de semoule. Celle de {moi} tient trois secondes, celle de {rival} quatre. Un chameau éternue. Il ne reste rien. Vainqueur : le chameau.`,
     `Épisode 23 · Le chameau — Le chameau réclame le titre. Je refuse : il n'a pas de passeport. Mahrous jure qu'il en a un, puisque c'est un cousin à lui. Le chameau est placé en garde à vue dans mon coffre. Il ne rentre pas.`,
@@ -364,6 +364,6 @@ window.BLAGUES = {
     `Épisode 27 · L'épreuve finale — Dernière épreuve : dire « couscous » en masri sans accent. {moi} dit « kuskusi », {rival} dit « kuskusi » plus fort. Les passants applaudissent, un vendeur passe. Résultat : ex æquo, et deux glaces à la mangue.`,
     `Épisode 28 · La révélation — Mahrous lâche une bombe : au Caire, on mange un couscous sucré, le kuskusi, avec du beurre et du sucre glace. {moi} et {rival} me fixent : « Tu le savais ? » Je klaxonne pour changer de sujet. Sans taxi. Avec la bouche.`,
     `Épisode 29 · Le verdict officiel — Je monte sur le capot et j'annonce : « Le couscous appartient à {pays}… » Le klaxon d'un micro-bus couvre la fin. {rival} jure avoir entendu « {paysRival} ». Je refuse de répéter : un arbitre ne se répète jamais.`,
-    `Épisode 30 · Bukra in chā' Allāh — Le tournoi finit sans vainqueur, avec deux couscous, un koshari et un chameau vexé. {moi} et {rival} repartent main dans la main. Dans le rétro, Mahrous ouvre un nouveau dossier : « Qui a inventé le thé ? » Saison 2, bukra in chā' Allāh.`
+    `Épisode 30 · Bukra in chā' Allāh — Le tournoi finit sans vainqueur, avec deux couscous, un kochari et un chameau vexé. {moi} et {rival} repartent main dans la main. Dans le rétro, Mahrous ouvre un nouveau dossier : « Qui a inventé le thé ? » Saison 2, bukra in chā' Allāh.`
   ]
 };

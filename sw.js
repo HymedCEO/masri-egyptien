@@ -1,12 +1,15 @@
 // Service worker : met l'application en cache pour qu'elle marche hors ligne.
 // Changer VERSION à chaque mise à jour pour forcer le rafraîchissement.
-const VERSION = 'masri-v42';
+const VERSION = 'masri-v43';
 const AUDIO = 'masri-audio', IMG = 'masri-img';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'numbers.js', 'data-ex1.js', 'data-ex2.js', 'data-ex1-ma.js', 'data-ex2-ma.js', 'data-vocab.js', 'data-verbes.js', 'data-lore.js', 'data-blagues.js', 'data-blagues-phrases.js',
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'numbers.js', 'data-ex1.js', 'data-ex2.js', 'data-ex1-ma.js', 'data-ex2-ma.js', 'data-vocab.js', 'data-verbes.js', 'data-lore.js', 'data-blagues.js', 'data-blagues-phrases.js', 'data-blagues-mots.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' : on prend la version du serveur, pas une vieille copie du navigateur
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+    .then(() => caches.open(IMG)).then(c => c.addAll(['img/caire.jpg', 'img/pyramides.jpg', 'img/louxor.jpg', 'img/felouque.jpg']).catch(() => {}))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AUDIO && k !== IMG).map(k => caches.delete(k))))
@@ -25,11 +28,15 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(IMG).then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
     return;
   }
-  // Le reste : réseau d'abord (toujours la dernière version), cache si pas de réseau
-  e.respondWith(
-    (url.origin === location.origin ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request)).then(r => {
-      if (r.ok && url.origin === location.origin) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
-      return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
-  );
+  // Hors de l'app (serveur de scores…) : directement au réseau, jamais de page à la place
+  if (url.origin !== location.origin) return;
+  // Le reste : réseau d'abord (toujours la dernière version), cache si pas de réseau ou s'il traîne plus de 3,5 s
+  const net = fetch(e.request.url, { cache: 'no-cache' }).then(r => {
+    if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+    return r;
+  });
+  const fromCache = () => caches.match(e.request).then(r => r || caches.match(e.request, { ignoreSearch: true }))
+    .then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : Promise.reject(new Error('absent'))));
+  const slow = new Promise(res => setTimeout(res, 3500)).then(() => fromCache().catch(() => net));
+  e.respondWith(Promise.race([net, slow]).catch(() => fromCache()).catch(() => net));
 });
