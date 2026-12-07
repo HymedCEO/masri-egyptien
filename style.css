@@ -645,3 +645,14 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .notme{animation-delay:2.4s}
 .rosette circle,.rosette polygon{animation-duration:2.6s}
 #obcredit{top:max(4px,env(safe-area-inset-top));bottom:auto;right:10px}
+/* Annonce du niveau à la fin de l'onboarding */
+.lvlann{text-align:center;background:linear-gradient(135deg,rgba(31,78,95,.95),rgba(23,59,71,.95));color:#F6EBD6;border:1px solid rgba(226,182,86,.6);border-radius:16px;padding:10px 12px;margin:6px 0 4px;animation:lvlIn 1.2s .3s cubic-bezier(.2,1.2,.3,1) both}
+.lvl-k{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#E8CF97}
+.lvl-n2{font-family:'Marcellus',Georgia,serif;font-size:26px;color:#F3D58A;display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0}
+.lvl-n2 span{font-size:24px;animation:pop .8s 1s cubic-bezier(.2,1.6,.4,1) both}
+.lvlann p{font-size:13px;margin:2px 0 0;color:#F6EBD6;opacity:.9}
+@keyframes lvlIn{from{opacity:0;transform:scale(.9) translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.scores.sm{margin:4px 0}.scores.sm div{padding:4px}.scores.sm b{font-size:15px}
+.lvlsc{text-align:center;font-size:13px;color:var(--muted);margin:2px 0 2px}
+.lvlsc b{color:var(--nile)}
+.onb .field{margin:4px 0}

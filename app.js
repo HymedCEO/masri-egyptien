@@ -273,6 +273,12 @@
     ['souk', '💰', 'Payer, négocier au souk'], ['oral', '👂', 'Comprendre ce qu\'on me dit'],
     ['parler', '💬', 'Parler, faire des phrases'], ['lire', '🔤', 'Lire l\'écriture arabe'], ['conj', '🧩', 'Maîtriser la conjugaison']
   ];
+  const LVL = {
+    deb: ['🌱', 'Débutant', 'On part de la phonétique : l\'arabe est affiché en petit, les racines en lettres latines. Tu vas apprendre à lire en douceur.'],
+    int: ['🌿', 'Intermédiaire', 'Tu lis déjà un peu : phonétique et arabe côte à côte, les racines dans les deux écritures.'],
+    lec: ['🌳', 'Lecteur', 'Tu lis l\'arabe : les questions arrivent en arabe seul, la phonétique n\'apparaît qu\'avec la correction.']
+  };
+  const lvlHtml = k => `<div class="lvl-k">Ton niveau de lecture</div><div class="lvl-n2"><span>${LVL[k][0]}</span>${LVL[k][1]}</div><p>${LVL[k][2]}</p>`;
   const DISP = { deb: 'Débutant : la phonétique en grand, l\'arabe en petit', int: 'Intermédiaire : phonétique et arabe', lec: 'Lecteur : la question en arabe seul, la phonétique avec la correction' };
   let OB = null;
   const dots = k => `<div class="dots">${[0, 1, 2, 3].map(i => `<span class="${i === k ? 'on' : i < k ? 'done' : ''}"></span>`).join('')}</div>`;
@@ -394,7 +400,8 @@
       const days = OB.dep ? Math.ceil((new Date(OB.dep + 'T12:00') - new Date()) / 864e5) : null;
       const plan = ['📅 Révisions du jour'].concat(OB.goals.includes('souk') ? ['💱 Prix et conversions (repères 1)'] : [], OB.goals.includes('oral') ? ['👂 Comprendre un prix à l\'oral'] : [], OB.goals.includes('conj') ? ['🧩 Une série de conjugaison'] : [], OB.goals.includes('parler') ? ['💬 Les phrases dès 30 mots connus'] : []).slice(0, per + 1);
       app.innerHTML = `<div class="body rise">${dots(3)}<section class="card"><h2>Ton programme</h2>
-        <div class="scores"><div><b>${OB.sc.phon}/${nA}</b><span>phonétique</span></div><div><b>${OB.skipAr ? '—' : OB.sc.ar + '/' + nB}</b><span>arabe</span></div>${days != null && days >= 0 ? `<div><b>J-${days}</b><span>départ</span></div>` : ''}</div>
+        <div class="lvlann" id="lvlann">${lvlHtml(disp)}</div>
+        <div class="lvlsc">📖 phonétique <b>${OB.sc.phon}/${nA}</b> · 🔤 arabe <b>${OB.skipAr ? '—' : OB.sc.ar + '/' + nB}</b>${days != null && days >= 0 ? ` · ✈️ <b>J-${days}</b>` : ''}</div>
         <label class="field">Affichage <select id="disp">${Object.entries(DISP).map(([k, t]) => `<option value="${k}" ${k === disp ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label class="switch"><input type="checkbox" id="o-w" checked> ✍️ Écrire mes réponses</label>
         <label class="switch"><input type="checkbox" id="o-l" ${legend ? 'checked' : ''}> 🔤 Légende 3, 7, kh… sous les questions</label>
@@ -403,6 +410,7 @@
         ${legend ? '<p class="muted">La phonétique t\'a posé problème : lis « La règle d\'écriture » (Réglages), deux minutes suffisent.</p>' : ''}</section></div>
         <div class="obar"><button class="btn ghost" id="b">←</button><button class="btn primary" id="n">C'est parti !</button></div>`;
       document.getElementById('b').onclick = () => go(1);
+      document.getElementById('disp').onchange = e => { document.getElementById('lvlann').innerHTML = lvlHtml(e.target.value); };
       document.getElementById('n').onclick = () => {
         DB.display = document.getElementById('disp').value; DB.write = document.getElementById('o-w').checked;
         DB.legend = document.getElementById('o-l').checked; DB.chrono = document.getElementById('o-c').checked; DB.arabic = true;
