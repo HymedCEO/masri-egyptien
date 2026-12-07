@@ -1,6 +1,6 @@
 const fs=require('fs');const R=require('path').join(__dirname,'..')+'/';const src=fs.readFileSync(R+'app.js','utf8');
 global.window={}; fs.readdirSync(R).filter(f=>/^data-.*\.js$/.test(f)).forEach(f=>require(R+f));
-const VOC=()=>window.VOCAB, VERB=()=>window.VERBES, esc=s=>String(s), judge=()=>false;
+const VOC=()=>window.VOCAB, VERB=()=>window.VERBES, esc=s=>String(s), judge=()=>false, DB={display:'int'};
 const grab=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw a;return src.slice(i,j)};
 eval(grab('  const AR2L = {','  const toLat')+grab('  const AR_DIAC','  const WHY = {')+';global.J=voiceJudge;global.H=diffHtml;global.arNorm=arNorm;global.arSkel=arSkel');
 // --- toutes les cibles orales, comme dans l'app

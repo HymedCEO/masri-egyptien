@@ -109,27 +109,137 @@
   const PASS = 0.7;
   const LEVELS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500];
   const TITLES = {
-    m: ['Touriste fraîchement débarqué', 'Touriste curieux', 'Voyageur', 'Habitué du souk', 'As du marchandage', 'Ami des Cairotes', 'Presque Cairote', 'Cairote d\'adoption', 'Ibn el-balad'],
-    f: ['Touriste fraîchement débarquée', 'Touriste curieuse', 'Voyageuse', 'Habituée du souk', 'As du marchandage', 'Amie des Cairotes', 'Presque Cairote', 'Cairote d\'adoption', 'Bint el-balad']
+    m: ['Touriste fraîchement débarqué', 'Touriste qui dit chukran', 'Survivant du premier taxi', 'Habitué du souk', 'As du marchandage', 'Invité aux mariages', 'Klaxonne sans raison', 'Cairote d\'adoption', 'Ibn el-balad'],
+    f: ['Touriste fraîchement débarquée', 'Touriste qui dit chukran', 'Survivante du premier taxi', 'Habituée du souk', 'As du marchandage', 'Invitée aux mariages', 'Klaxonne sans raison', 'Cairote d\'adoption', 'Bint el-balad']
   };
   function levelOf(xp) { let l = 0; while (l + 1 < LEVELS.length && xp >= LEVELS[l + 1]) l++; return l; }
   function title(p) { return TITLES[p.g === 'f' ? 'f' : 'm'][levelOf(p.xp)]; }
   const BADGES = {
-    first: { i: '🌱', t: 'Premier pas', d: 'Terminer une première série.' },
-    perfect: { i: '💯', t: 'Sans faute', d: 'Finir une série sans aucune erreur.' },
-    combo5: { i: '🔥', t: 'Combo x5', d: 'Cinq bonnes réponses d\'affilée.' },
-    combo10: { i: '☄️', t: 'Combo x10', d: 'Dix bonnes réponses d\'affilée.' },
-    money: { i: '💷', t: 'Roi du souk', d: 'Réussir dix prix d\'affilée.' },
-    mots50: { i: '📚', t: '50 mots', d: 'Maîtriser 50 mots de vocabulaire.' },
-    mots150: { i: '🧠', t: '150 mots', d: 'Maîtriser 150 mots de vocabulaire.' },
-    verbes20: { i: '🏃', t: '20 verbes', d: 'Maîtriser 20 verbes.' },
-    eclair: { i: '⚡', t: 'Éclair', d: 'Dix bonnes réponses d\'affilée en moins de 5 secondes chacune.' },
-    days3: { i: '📅', t: 'Trois jours', d: 'Jouer trois jours de suite.' },
-    days7: { i: '🗓️', t: 'Une semaine', d: 'Jouer sept jours de suite.' },
-    half: { i: '🐪', t: 'Mi-parcours', d: 'Valider cinq étapes du parcours.' },
-    path: { i: '🏆', t: 'Parcours terminé', d: 'Valider les dix étapes.' },
-    xp1000: { i: '💎', t: '1 000 XP', d: 'Gagner 1 000 points d\'expérience.' }
+    first: { i: '🌱', t: 'Premier pas', d: 'Une série terminée. Toutes les grandes conquêtes ont commencé par un « salām ».' },
+    perfect: { i: '💯', t: 'Sans faute', d: 'Zéro faute sur une série. Même le scribe accroupi du Louvre est impressionné.' },
+    combo5: { i: '🔥', t: 'Combo x5', d: 'Cinq bonnes réponses d\'affilée. Ça chauffe comme un mois d\'août à Assouan.' },
+    combo10: { i: '☄️', t: 'Combo x10', d: 'Dix d\'affilée. Météorite repérée au-dessus du Caire.' },
+    money: { i: '💷', t: 'Roi du souk', d: 'Dix prix justes d\'affilée. Les vendeurs du souk ont ta photo, et pas pour te faire une ristourne.' },
+    mots50: { i: '📚', t: '50 mots', d: '50 mots maîtrisés : de quoi survivre à un repas de famille.' },
+    mots150: { i: '🧠', t: '150 mots', d: '150 mots : tu peux maintenant te plaindre de la circulation avec nuance.' },
+    verbes20: { i: '🏃', t: '20 verbes', d: '20 verbes maîtrisés : tu ne te contentes plus de montrer du doigt.' },
+    eclair: { i: '⚡', t: 'Éclair', d: 'Dix réponses en moins de 5 secondes d\'affilée. Plus rapide qu\'une rumeur dans un café du Caire.' },
+    days3: { i: '📅', t: 'Trois jours', d: 'Trois jours de suite. L\'habitude s\'installe, comme le sable dans les chaussures.' },
+    days7: { i: '🗓️', t: 'Une semaine', d: 'Sept jours de suite. Même le Nil n\'est pas aussi régulier. Enfin, si, mais c\'est le Nil.' },
+    half: { i: '🐪', t: 'Mi-parcours', d: 'Cinq étapes validées : la moitié du chemin, comme un chameau à mi-désert.' },
+    path: { i: '🏆', t: 'Parcours terminé', d: 'Les dix étapes ! Il ne te reste plus qu\'à prendre l\'avion.' },
+    xp1000: { i: '💎', t: '1 000 XP', d: '1 000 XP. Ça vaut combien en livres égyptiennes ? Beaucoup. Ne marchande pas.' }
   };
+  // ================= Humour : une petite phrase à chaque réponse, jamais deux fois la même d'affilée =================
+  const G = (m, f) => (P() && P().g === 'f') ? f : m;
+  const BLED = () => (P() && P().lang) === 'ma' ? 'ta tante de Casa' : 'ton cousin du bled';
+  const LOL = {
+    ok: [
+      () => 'Juste ! Le Sphinx hoche la tête. Enfin, il le ferait s\'il avait encore son nez.',
+      () => 'Tamām ! Ton accent vient de prendre un aller simple pour Le Caire.',
+      () => 'Tous ces films égyptiens regardés chez ta grand-mère n\'ont pas servi à rien.',
+      () => 'Bien vu ! Prochaine étape : le dire en klaxonnant.',
+      () => 'À ce rythme, même les chats du Caire vont te comprendre.',
+      () => 'Ta valise pèse toujours pareil, mais ta tête, non.',
+      () => `${G('Champion', 'Championne')} ! Ton professeur imaginaire est très fier de toi.`,
+      () => 'Encore un comme ça et on te rend ta monnaie sans que tu la demandes.'
+    ],
+    ko: [
+      () => 'Ma3lech ! Même le Sphinx a perdu son nez, et il est toujours debout.',
+      () => 'Pas grave : cette erreur reviendra te voir, comme un vendeur de cartes postales.',
+      () => 'Raté, mais tu as souri. Et ça, c\'est déjà très égyptien.',
+      () => 'Aïe. Respire, bois un karkadé, on recommence.',
+      () => `Ton cerveau parle encore ${L().name}. Il est en train de faire ses valises.`,
+      () => 'Faux, mais personne n\'a rien vu. Sauf les pyramides, et elles en ont vu d\'autres.',
+      () => 'Ma3lech ! Au Caire on dit « bukra, in chā\' Allāh ». Demain, tu l\'auras.'
+    ],
+    skip: [
+      () => 'Pas de honte : Champollion aussi a commencé par l\'alphabet.',
+      () => 'Joker utilisé. Le prochain, tu le prends à la gorge. Comme un ع.',
+      () => 'Tu as bien fait de demander : au Caire, celui qui demande ne se perd pas. Enfin, moins.'
+    ],
+    new: [
+      () => 'Nouveau mot débloqué ! Il rejoint ta collection, entre « chukran » et « la\' ».',
+      () => 'Tu ne le connaissais pas il y a dix secondes. Champollion a mis plus longtemps.',
+      () => 'Première rencontre, premier succès. Avec les Cairotes, ce sera pareil.',
+      () => 'Nouveau mot, zéro hésitation. Le dictionnaire commence à transpirer.'
+    ],
+    'ok.prix': [
+      () => 'Bravo, tu sais compter ! Le vendeur de souvenirs est officiellement déçu.',
+      () => 'Le compte est bon. Le prix « spécial touriste » vient de perdre un client.',
+      () => 'Juste ! Ton prof de maths de cinquième verse une petite larme.',
+      () => 'Calcul parfait. Tu viens d\'économiser un chameau. Au moins une bosse.',
+      () => 'Exact ! Le chauffeur de taxi range discrètement son « prix d\'ami ».',
+      () => 'Même ta calculatrice est jalouse.'
+    ],
+    'ko.prix': [
+      () => 'Aïe. À ce prix-là, le marchand t\'invite à prendre le thé… et ta carte bleue avec.',
+      () => 'Raté : tu viens d\'acheter un papyrus au prix d\'un tapis.',
+      () => 'Ma3lech. Les chiffres, c\'est comme la circulation au Caire : ça finit par passer.',
+      () => 'Le vendeur te remercie pour ce généreux pourboire involontaire.'
+    ],
+    'ok.conj': [
+      () => 'Conjugaison parfaite. Ton prof de fos7a serait fier, et un peu perdu.',
+      () => 'Tu conjugues comme on double au Caire : sans clignotant, mais avec assurance.',
+      () => 'Le verbe est dompté. Il n\'a même pas eu le temps de se cacher dans une pyramide.',
+      () => 'Les pharaons gravaient ça dans la pierre. Toi, tu le fais de tête.',
+      () => 'Encore quelques verbes et tu pourras râler en égyptien. Le vrai niveau C1.'
+    ],
+    'ko.conj': [
+      () => 'Presque ! Tu as conjugué pour quelqu\'un d\'autre. Très généreux, mais non.',
+      () => 'Ma3lech. Les momies ont mis trois mille ans à se décider, toi tu as le droit à deux essais.',
+      () => 'Ce verbe a gagné cette manche. La revanche arrive très vite.'
+    ],
+    'ok.phrase': [
+      () => `Phrase validée ! Un Cairote vient de te demander « ${G('inta maṣri', 'inti maṣriy̌a')} ? ».`,
+      () => 'Là, tu ne demandes plus ton chemin : tu le donnes.',
+      () => 'Parfait. Un guide touristique vient de perdre un client.',
+      () => `Phrase impeccable. ${BLED()[0].toUpperCase() + BLED().slice(1)} ne va pas te reconnaître.`,
+      () => 'L\'accent du Caire et l\'assurance d\'un vendeur de Khan el-Khalili.'
+    ],
+    'ko.phrase': [
+      () => `Pas tout à fait : là, tu as parlé ${L().name} déguisé${G('', 'e')} en Égyptien${G('', 'ne')}.`,
+      () => 'Raté, mais avec panache. Le serveur t\'apporte quand même quelque chose. On ne sait pas quoi.',
+      () => 'Une phrase, c\'est comme un koshari : il faut tous les ingrédients dans le bon ordre.'
+    ],
+    combo: {
+      3: () => 'Trois d\'affilée ! Comme les pyramides de Gizeh : ça commence à avoir de l\'allure.',
+      5: () => 'Combo x5 ! Tu enchaînes comme un taxi cairote enchaîne les coups de klaxon.',
+      10: () => 'Combo x10 ! À ce stade, on va te demander ta carte d\'identité égyptienne.',
+      15: () => 'Combo x15 ! Le Nil coule, et toi tu déroules.',
+      20: () => `Combo x20 ! Appelle ta mère : dis-lui que tu es devenu${G('', 'e')} Cairote.`
+    },
+    fast: ['plus rapide qu\'un tuk-tuk en descente', 'réflexe de Cairote', 'tu n\'as même pas réfléchi, bravo', 'la mouche du souk n\'a pas eu le temps de se poser'],
+    quick: ['un peu plus vite et tu doubles un minibus', 'rapide comme une rumeur au café', 'pas loin du par cœur'],
+    slow: ['juste, mais à la vitesse d\'une felouque sans vent', 'juste, mais un Cairote aurait déjà fini ta phrase', 'juste ; prends ton temps, le Nil aussi'],
+    end: {
+      perfect: [() => 'Sans faute ! Les pyramides ont tenu 4 500 ans, ta série aussi, en plus rapide.', () => `Parfait. On pourrait te lâcher seul${G('', 'e')} à Khan el-Khalili sans surveillance.`, () => '100 % ! Même Champollion demande à voir tes notes.'],
+      good: [() => 'Très bien ! Encore deux ou trois réflexes et tu marchandes pour le sport.', () => 'Belle série. Le chauffeur de taxi commence à baisser ses prix.', () => `Bien joué ! Ton ${L().name} fait ses valises, ton égyptien défait les siennes.`],
+      mid: [() => 'Ça vient ! Tes erreurs reviendront, comme le vendeur de papyrus : poliment, mais sûrement.', () => 'Pas mal ! Tu ne te perdrais qu\'une fois sur deux. Au Caire, c\'est un excellent score.'],
+      low: [() => `Normal au début : tes réflexes ${L().adj} s'accrochent comme un chat à un balcon. On va les décrocher.`, () => 'Ma3lech ! Les pyramides non plus n\'ont pas été construites en une série.']
+    },
+    lvl: ['Les Cairotes ont été prévenus.', 'Pense à mettre ton CV à jour.', 'Ta mère a été informée par pigeon voyageur.', 'Le Sphinx t\'a vu passer.']
+  };
+  const LOL_SEEN = [];
+  function lol(list) {
+    if (!list || !list.length) return '';
+    let pool = list.filter(x => !LOL_SEEN.includes(x)); if (!pool.length) pool = list;
+    const x = pool[Math.floor(Math.random() * pool.length)];
+    LOL_SEEN.push(x); if (LOL_SEEN.length > 40) LOL_SEEN.shift();
+    return typeof x === 'function' ? x() : x;
+  }
+  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj', 6: 'conj', 9: 'conj' })[k] || 'mot';
+  // La petite phrase de la correction : palier de combo, mot découvert, puis selon l'exercice
+  function jokeFor(content) {
+    if (!S) return '';
+    const it = S.items[S.i] || {}, ctx = ctxOf(it.kind), ok = !!S.lastOk;
+    let t;
+    if (/Pas de souci/.test(content)) t = lol(LOL.skip);
+    else if (ok && S.lastFirst && LOL.combo[S.combo]) t = LOL.combo[S.combo]();
+    else if (ok && S.lastNew && Math.random() < 0.6) t = lol(LOL.new);
+    else t = lol((LOL[(ok ? 'ok.' : 'ko.') + ctx] || []).concat(ok ? LOL.ok : LOL.ko));
+    return t ? `<div class="joke">${esc(t)}</div>` : '';
+  }
   function addBadge(p, id, got) { if (!p.badges.includes(id)) { p.badges.push(id); got && got.push(id); } }
 
   // ================= Outils =================
@@ -860,6 +970,7 @@
   // XP crédité tout de suite (pas de perte si on quitte en route)
   function answer(id, ok, firstTry) {
     const p = P();
+    S.lastOk = ok; S.lastFirst = firstTry; S.lastNew = firstTry && ok && !p.progress[id];
     if (firstTry) { const r = p.progress[id] || { ok: 0, ko: 0 }; if (ok) r.ok++; else r.ko++; p.progress[id] = r; }
     let g = 0;
     if (ok && firstTry) { S.score++; S.combo++; S.best = Math.max(S.best, S.combo); g = 10 + Math.min(10, 2 * (S.combo - 1)); }
@@ -892,8 +1003,9 @@
   // La correction s'ouvre dans un panneau du bas : contenu qui défile à l'intérieur, boutons toujours visibles
   function feedback(content, actions) {
     const fb = document.getElementById('fb');
-    const v = S && S.lastSpeed, chip = !v ? '' : v.ok ? (v.sb === 5 ? `<div class="spd fast">⚡ Éclair · ${fmtS(v.dt)} · +5 XP · par cœur !</div>` : v.sb === 2 ? `<div class="spd quick">🔥 Rapide · ${fmtS(v.dt)} · +2 XP</div>` : `<div class="spd slow">⏱ ${fmtS(v.dt)} · juste, mais encore réfléchi</div>`) : `<div class="spd slow">⏱ ${fmtS(v.dt)}</div>`;
+    const v = S && S.lastSpeed, chip = !v ? '' : v.ok ? (v.sb === 5 ? `<div class="spd fast">⚡ Éclair · ${fmtS(v.dt)} · +5 XP · ${lol(LOL.fast)}</div>` : v.sb === 2 ? `<div class="spd quick">🔥 Rapide · ${fmtS(v.dt)} · +2 XP · ${lol(LOL.quick)}</div>` : `<div class="spd slow">⏱ ${fmtS(v.dt)} · ${lol(LOL.slow)}</div>`) : `<div class="spd slow">⏱ ${fmtS(v.dt)}</div>`;
     const sw = document.getElementById('sw'); if (sw && v) { sw.textContent = fmtS(v.dt); sw.className = 'sw ' + (v.dt < 5 ? 'fast' : v.dt < 10 ? 'quick' : 'slow'); }
+    const jk = jokeFor(content); if (jk) content = content.replace(/(<div class="verdict">[\s\S]*?<\/div>)/, '$1' + jk);
     fb.innerHTML = `<div class="fbs">${chip}${content}</div><div class="fba">${actions}</div>`;
     fb.classList.add('open'); app.classList.add('answered'); return fb;
   }
@@ -1402,16 +1514,23 @@
   const arDiff = (target, heard) => arAlign(arNorm(target).replace(/ /g, ''), arNorm(heard).replace(/ /g, '')).ops;
   const VOW = { 'ا': 'ā', 'و': 'ū', 'ي': 'ī' };
   const latOf = c => VOW[c] || AR2L[c] || c;
-  function diffHtml(target, heard) {
+  function diffHtml(target, heard, latin) {
     const ops = arDiff(target, heard);
     if (!ops.some(o => o.t !== '=')) return '';
     const top = ops.map(o => o.t === '=' ? esc(o.a) : o.t === 's' ? `<mark class="dsub">${esc(o.a)}</mark>` : o.t === 'd' ? `<mark class="dmiss">${esc(o.a)}</mark>` : '').join('');
+    const lp = c => VOW[c] || (typeof AR2P !== 'undefined' && AR2P[c]) || AR2L[c] || c;
+    const topL = ops.map(o => o.t === '=' ? esc(lp(o.a)) : o.t === 's' ? `<mark class="dsub">${esc(lp(o.a))}</mark>` : o.t === 'd' ? `<mark class="dmiss">${esc(lp(o.a))}</mark>` : '').join('');
+    const botL = ops.map(o => o.t === '=' ? esc(o.b ? lp(o.b) : '') : o.t === 's' ? `<mark class="dsub">${esc(lp(o.b))}</mark>` : o.t === 'i' ? `<mark class="dextra">${esc(lp(o.b))}</mark>` : '').join('');
     const bot = ops.map(o => o.t === '=' ? esc(o.b) : o.t === 's' ? `<mark class="dsub">${esc(o.b)}</mark>` : o.t === 'i' ? `<mark class="dextra">${esc(o.b)}</mark>` : '').join('');
-    const why = [];
+    const why = [], hardN = ops.filter(o => o.c === 1).length, lenA = ops.filter(o => o.t !== 'i').length;
+    let ai = -1;
     for (const o of ops) {
+      if (o.t !== 'i') ai++;
       if (o.t === '=') continue;
+      if (hardN > Math.max(2, lenA / 2)) { why.push('Ce n\'est pas le même mot : écoute 🔊 et répète-le.'); break; }
       let w;
-      if (o.t === 's' && WEAK.includes(o.a) && WEAK.includes(o.b)) w = `Voyelle longue : il fallait « ${latOf(o.a)} », j'ai entendu « ${latOf(o.b)} ».`;
+      if (o.a === 'ا' && ai === 0) w = 'Le début du mot ne s\'est pas entendu : attaque bien la première syllabe.';
+      else if (o.t === 's' && WEAK.includes(o.a) && WEAK.includes(o.b)) w = `Voyelle longue : il fallait « ${latOf(o.a)} », j'ai entendu « ${latOf(o.b)} ».`;
       else if (o.a === 'ع' || (o.t === 'i' && o.b === 'ع')) w = o.a === 'ع' ? `Le ع ne s'entend pas : serre le fond de la gorge.` : `Un ع en trop : ce mot n'en a pas.`;
       else if (o.a === 'ق' && o.t === 'd') w = `Le ق est avalé : au Caire, marque-le d'un petit coup de glotte.`;
       else if (o.a === 'ق') w = `Le ق : au Caire, c'est un coup de glotte bref, pas un « k »${o.b && o.b !== 'ك' ? ` (j'ai entendu ${o.b})` : ''}.`;
@@ -1428,47 +1547,89 @@
       if (!why.includes(w)) why.push(w);
       if (why.length >= 3) break;
     }
-    return `<div class="dif"><div><small>Attendu</small><b dir="rtl">${top}</b></div><div><small>Entendu</small><b dir="rtl">${bot}</b></div></div><ul class="difw">${why.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const box = (lab, ar, la) => `<div><small>${lab}</small>${DB.arabic !== false ? `<b dir="rtl">${ar}</b>` : ''}${DB.arabic === false || DB.display !== 'lec' ? `<span class="dlat">${la}</span>` : ''}</div>`;
+    return `<div class="dif">${box('Attendu', top, latin ? esc(latin) : topL)}${box('Entendu', bot, botL)}</div><ul class="difw">${why.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   }
   const WHY = { personne: 'c\'est la forme d\'une autre personne', piège: 'c\'est le mot piège maghrébin', maghreb: 'c\'est le mot de chez toi, pas celui du Caire', 'autre mot': 'c\'est un autre mot', nombre: 'ce n\'est pas le bon nombre' };
   const bindQuit = () => { const q = document.getElementById('quit'); if (q) q.onclick = () => { stopTimer(); persist(); home(); }; };
   // Enregistrement continu : le moteur peut s'arrêter pendant une pause, on le relance aussitôt et on garde ce qui a déjà été dit.
   // C'est l'utilisateur qui envoie (bouton « Envoyer »), jamais le silence.
+  // Enregistrement : démarre seul, s'arrête seulement quand on envoie.
+  // Android : la reconnaissance « continue » écrase la phrase en cours après une pause ; on y enregistre donc
+  // une phrase à la fois et on relance aussitôt, en gardant tout ce qui a déjà été entendu.
+  const ANDROID = /Android/i.test(navigator.userAgent);
   function record({ onUpdate, onFail, onStart }) {
     if (!SR) { onFail('unsupported'); return null; }
     if (navigator.onLine === false) { onFail('offline'); return null; }
-    const finals = [], t = {}; let live = [], r = null, stopped = false, fails = 0;
-    const text = () => [finals.map(f => f[0]).join(' '), (live[0] || '')].join(' ').trim();
-    const alts = () => { const base = finals.map(f => f[0]).join(' '); const last = live.length ? live : (finals.length ? finals[finals.length - 1] : []);
-      const prefix = live.length ? base : finals.slice(0, -1).map(f => f[0]).join(' ');
-      const out = (last.length ? last : ['']).map(a => (prefix + ' ' + a).trim()).filter(Boolean); return out.length ? out : (base ? [base] : []); };
+    const finals = [], t = {}; let segs = [], r = null, stopped = false, idleSince = Date.now(), gen = 0;
+    const segText = () => segs.filter(x => x && x.length).map(x => x[0]);
+    const text = () => finals.map(f => f[0]).concat(segText()).join(' ').replace(/\s+/g, ' ').trim();
+    const commit = () => { segs.forEach(x => { if (x && x.length && x[0]) finals.push(x); }); segs = []; };
+    const alts = () => { commit(); if (!finals.length) return [];
+      const prefix = finals.slice(0, -1).map(f => f[0]).join(' ');
+      return finals[finals.length - 1].map(a => (prefix + ' ' + a).trim()).filter(Boolean); };
     const startOne = () => {
+      if (stopped) return;
+      const my = ++gen;
       try { r = new SR(); } catch (e) { onFail('unsupported'); return; }
-      r.lang = 'ar-EG'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+      r.lang = 'ar-EG'; r.continuous = !ANDROID; r.interimResults = true; r.maxAlternatives = 5;
       r.onaudiostart = () => { if (!t.start) { t.start = Date.now(); onStart && onStart(); } };
       r.onresult = e => {
-        live = [];
+        if (my !== gen) return;
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const res = e.results[i], a = [...res].map(x => x.transcript.trim()).filter(Boolean);
-          if (res.isFinal) { if (a.length) finals.push(a); } else live = a;
+          if (!a.length) continue;
+          const prev = segs[i];
+          // même case réutilisée pour une nouvelle phrase (texte qui ne prolonge pas l'ancien) : on garde l'ancien
+          if (prev && prev[0] && !res.isFinal && !a[0].startsWith(prev[0].split(' ')[0]) && a[0].length < prev[0].length) { finals.push(prev); }
+          segs[i] = a;
         }
-        t.last = Date.now(); fails = 0; onUpdate(text());
+        t.last = Date.now(); idleSince = Date.now(); onUpdate(text());
       };
       r.onerror = e => {
         const err = e.error || 'error';
         if (/not-allowed|service-not-allowed|audio-capture/.test(err)) { stopped = true; onFail(err); }
         else if (err === 'network') { stopped = true; onFail('network'); }
       };
-      r.onend = () => { if (live.length) { finals.push(live); live = []; } if (!stopped && fails++ < 8) setTimeout(() => { if (!stopped) startOne(); }, 150); };
+      r.onend = () => {
+        if (my !== gen) return;
+        commit(); onUpdate(text());
+        // relance tant qu'on n'a pas envoyé (pause de réflexion comprise), jusqu'à 90 s de silence
+        if (!stopped && Date.now() - idleSince < 90000) setTimeout(startOne, ANDROID ? 60 : 150);
+        else if (!stopped) { stopped = true; onUpdate(text(), 'idle'); }
+      };
       try { r.start(); } catch (e) { if (!stopped) setTimeout(startOne, 300); }
     };
     startOne();
     return {
-      send: () => { stopped = true; try { r && r.abort(); } catch (e) {} if (live.length) { finals.push(live); live = []; } return { alts: alts(), t }; },
-      reset: () => { finals.length = 0; live = []; onUpdate(''); },
-      cancel: () => { stopped = true; try { r && r.abort(); } catch (e) {} }
+      send: () => { stopped = true; gen++; try { r && r.abort(); } catch (e) {} return { alts: alts(), t }; },
+      reset: () => { finals.length = 0; segs = []; onUpdate(''); },
+      cancel: () => { stopped = true; gen++; try { r && r.abort(); } catch (e) {} },
+      text
     };
   }
+  // Lecture approximative en lettres latines de ce que le téléphone a écrit (pour qui ne lit pas l'arabe)
+  const AR2P = Object.assign({}, AR2L_BASE(), { 'ج': 'g', 'ة': 'a', 'ث': 't', 'ذ': 'd', 'ظ': 'z', 'ق': "'" });
+  function AR2L_BASE() { return { 'ء': "'", 'أ': "'", 'إ': 'i', 'آ': "'ā", 'ؤ': "'", 'ئ': "'", 'ب': 'b', 'ت': 't', 'ح': '7', 'خ': 'kh', 'د': 'd', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'ch', 'ص': 'ṣ', 'ض': 'ḍ', 'ط': 'ṭ', 'ع': '3', 'غ': 'gh', 'ف': 'f', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ى': 'a' }; }
+  function arToLat(s) {
+    return String(s || '').replace(/[ً-ٰٟـ]/g, '').split(/\s+/).filter(Boolean).map(w => {
+      if (/^\d/.test(w)) return w;
+      w = w.replace(/^ال/, 'il-');
+      let out = '';
+      [...w].forEach((c, i, A) => {
+        const prev = A[i - 1], next = A[i + 1], start = i === 0 || prev === '-';
+        if (c === 'ا') out += start ? 'a' : 'ā';
+        else if (c === 'و') out += start || next === 'ا' || next === 'ي' || !next ? (start ? 'w' : !next ? 'ū' : 'w') : 'ū';
+        else if (c === 'ي') out += start || next === 'ا' || next === 'و' ? 'y' : 'ī';
+        else out += AR2P[c] != null ? AR2P[c] : c;
+      });
+      return out;
+    }).join(' ');
+  }
+  // Ce que j'ai entendu, selon « Ce que je vois » : arabe, phonétique approximative, ou les deux
+  const showAr = () => DB.arabic !== false;
+  const showLat = () => DB.arabic === false || DB.display !== 'lec';
+  const heardHtml = txt => /[a-z]/i.test(txt) ? `<b>${esc(txt)}</b>` : `${showAr() ? `<b dir="rtl">${esc(txt)}</b>` : ''}${showLat() ? `<span class="hlat">≈ ${esc(arToLat(txt))}</span>` : ''}`;
   function voice(cfg) {
     S.answered = false; S.vTry = 0;
     const V = cfg.voice;
@@ -1481,7 +1642,7 @@
       </section></div><div id="fb"></div>`;
     bindQuit(); bindSpeak(app);
     const mic = document.getElementById('mic'), heard = document.getElementById('heard'), send = document.getElementById('send');
-    let rec = null, said = '';
+    let rec = null, said = '', carry = '';
     const done = (res, alts, t, skip) => {
       if (S.answered) return; S.answered = true; if (rec) rec.cancel();
       mic.classList.remove('on'); mic.classList.add(res.r ? 'good' : 'bad'); send.disabled = true;
@@ -1497,8 +1658,8 @@
       if (cfg.say) cfg.say();
       const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.r === 'exact' ? 'Juste !' : 'Presque juste ✓') : skip ? 'Pas de souci, voici la réponse.' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
           ${cfg.srs ? srsLine(cfg.srs) : ''}
-          ${heardTxt ? `<div class="wres">J'ai entendu <b dir="rtl">${esc(heardTxt)}</b> ${ok ? '<span class="wok">✓</span>' : `<span class="wko">✗</span>${res.why ? ` <small>(${WHY[res.why]})</small>` : ''}`}</div>` : ''}
-          ${heardTxt && res.r !== 'exact' && V.price == null && !/[a-z]/i.test(heardTxt) ? diffHtml(V.targets[0], heardTxt) : ''}
+          ${heardTxt ? `<div class="wres">J'ai entendu ${heardHtml(heardTxt)} ${ok ? '<span class="wok">✓</span>' : `<span class="wko">✗</span>${res.why ? ` <small>(${WHY[res.why]})</small>` : ''}`}</div>` : ''}
+          ${heardTxt && res.r !== 'exact' && V.price == null && !/[a-z]/i.test(heardTxt) ? diffHtml(V.targets[0], heardTxt, V.latin || (cfg.fields && cfg.fields[0] && cfg.fields[0].answer)) : ''}
           ${cfg.feedback(ok, [heardTxt], skip)}</div>${cfg.after ? cfg.after(ok, [heardTxt], skip) : ''}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     };
@@ -1513,24 +1674,32 @@
       stopAll(); said = ''; mic.classList.add('on'); heard.textContent = 'J\'écoute… envoie quand tu as fini.'; send.disabled = true;
       rec = record({
         onStart: () => { if (!S.vStarted) { S.qStart = Date.now(); S.vStarted = true; } },
-        onUpdate: txt => { said = txt; heard.innerHTML = txt ? `<b dir="rtl">${esc(txt)}</b>` : 'J\'écoute… envoie quand tu as fini.'; send.disabled = !txt; },
+        onUpdate: (txt, st) => {
+          if (txt || !said) said = [carry, txt].join(' ').trim();
+          heard.innerHTML = (said ? heardHtml(said) : '') + (st === 'idle' ? '<small class="idle">Micro en pause : touche 🎙️ pour reprendre, ou envoie.</small>' : said ? '' : 'J\'écoute… envoie quand tu as fini.');
+          if (st === 'idle') mic.classList.remove('on');
+          send.disabled = !said;
+        },
         onFail: fail
       });
     };
     const submit = () => {
       if (!rec || S.answered) return;
-      const { alts, t } = rec.send(); rec = null; mic.classList.remove('on');
+      let { alts, t } = rec.send(); rec = null; mic.classList.remove('on');
+      if (carry) alts = alts.length ? alts.map(a => (carry + ' ' + a).trim()) : [carry];
+      if (!alts.length && said) alts = [said];
+      carry = '';
       if (!alts.length) { heard.textContent = 'Je n\'ai rien entendu. Touche le micro.'; send.disabled = true; return; }
       const r = voiceJudge(alts, V);
       if (r.r || r.why) return done(r, alts, t);
       S.vTry++;
       if (S.vTry >= 2) return done(r, alts, t);
-      heard.innerHTML = `J'ai entendu <b dir="rtl">${esc(alts[0])}</b>. Réessaie (dernier essai).`; send.disabled = true;
+      heard.innerHTML = `J'ai entendu ${heardHtml(alts[0])}. Réessaie (dernier essai).`; send.disabled = true; said = '';
       if (!IOS) setTimeout(start, 900);
     };
-    mic.onclick = () => rec ? submit() : start();
+    mic.onclick = () => { if (rec && mic.classList.contains('on')) return submit(); if (rec) { const keep = said; rec.cancel(); rec = null; start(); carry = said = keep; if (keep) { heard.innerHTML = heardHtml(keep); send.disabled = false; } return; } start(); };
     send.onclick = submit;
-    document.getElementById('redo').onclick = () => { if (rec) rec.reset(); else start(); };
+    document.getElementById('redo').onclick = () => { said = ''; carry = ''; if (rec) rec.cancel(); rec = null; start(); };
     document.getElementById('wskip').onclick = () => done({ r: false }, [], null, true);
     document.getElementById('kbd').onclick = () => { if (rec) rec.cancel(); rec = null; write(Object.assign({}, cfg, { voice: null })); };
     if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 350);
@@ -1621,7 +1790,7 @@
     const lang = lk(), src = v[lang] || v.dz;
     write({
       id: v.id + ':w', srs: v.id, tag: 'Écrire · verbes', mistake: { kind: 9, id: v.id },
-      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src lat">${esc(src.past)} · ${esc(src.pres)}</div>${src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
+      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src lat">${esc(src.past)} · ${esc(src.pres)}</div>${DB.arabic && src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
       ask: 'Le verbe au Caire',
       fields: [{ label: 'Passé (il a…)', answer: v.eg.past, ph: 'ex. katab' }, { label: 'Présent (il…)', answer: v.eg.pres, ph: 'ex. yiktib' }],
       voice: { targets: [v.eg.pastAr + ' ' + v.eg.presAr], src: (src.pastAr || '') + ' ' + (src.presAr || '') },
@@ -1872,7 +2041,7 @@
     if (!p.daily || p.daily.day !== dayN()) p.daily = { day: dayN(), n: 0 }; p.daily.n++;
     p.updated = Date.now(); DB.session = null; save(); push();
     const lvUp = levelOf(p.xp) > before;
-    const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
+    const msg = lol(LOL.end[ratio === 1 ? 'perfect' : ratio >= 0.7 ? 'good' : ratio >= 0.4 ? 'mid' : 'low']);
     const mistakes = S.mistakes.slice(), step = S.step, all = (S.origin || S.items).slice();
     const sv = Object.values(S.saved || {}), svOk = sv.filter(b => b >= 1).length;
     const T = S.times || [], okT = T.filter(t => t.ok), avg = T.length ? T.reduce((a, t) => a + t.dt, 0) / T.length : 0;
@@ -1890,7 +2059,7 @@
         <div class="xpwin">+<span data-count="${S.xp}">0</span> XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
         <div class="estats">${stats.map(([i, v, t]) => `<div><span>${i}</span><b>${v}</b><small>${t}</small></div>`).join('')}</div>
         ${savedHtml}
-        ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » !</div>` : ''}
+        ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » ! ${esc(lol(LOL.lvl))}</div>` : ''}
         ${got.length ? `<div class="newb">${got.map(id => `<span>${BADGES[id].i} ${esc(BADGES[id].t)}</span>`).join('')}</div>` : ''}
         ${mistakes.length ? `<details class="revd"><summary>À revoir (${mistakes.length})</summary><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul></details>` : ''}
         <div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Tout refaire</button></div>
@@ -1957,6 +2126,8 @@
     if (onHome) (P() ? home() : welcome());
     if (DB.dirty) push();
   });
+  // Une fois : qui a répondu « je ne lis pas l'arabe » au test passe en phonétique seule (sauf objectif « lire »)
+  try { const p = P(); if (p && !p.view && p.onb && p.onb.read && p.onb.read.ar == null && !(p.onb.goals || []).includes('lire')) { setView('lat'); toast('🔤 Affichage passé en phonétique seule. Tu peux changer dans Réglages → Ce que je vois.'); } } catch (e) {}
   P() ? home() : welcome();
   if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

@@ -712,3 +712,11 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .card.list.links .li{border:1px solid var(--line);border-radius:12px;padding:6px 8px;min-height:40px;font-size:13px;line-height:1.2;justify-content:flex-start}
 .card.list.links .li span{display:none}
 .card.view .switch{font-size:14px}
+/* Humour */
+.joke{font-size:14px;font-style:italic;color:var(--muted);margin:2px 0 6px;line-height:1.3}
+.fb.ok .joke::before{content:'😄 ';font-style:normal}
+.fb.ko .joke::before{content:'🙃 ';font-style:normal}
+.hlat{display:block;font-size:15px;color:var(--muted);font-style:italic;direction:ltr}
+.heard .hlat{margin-top:2px}
+.heard .idle{display:block;font-size:13px;color:var(--terra);margin-top:4px}
+.dif .dlat{display:block;font-size:15px;letter-spacing:.02em;margin-top:2px;color:var(--ink)}
