@@ -1,6 +1,9 @@
 name: Lire les scores (diagnostic)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['photos/stats-demande.txt']
 jobs:
   stats:
     runs-on: ubuntu-latest
