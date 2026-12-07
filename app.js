@@ -281,12 +281,12 @@
     const ok = w => w[lang] && w[lang].l && w[lang].ar && !/[()]/.test(w.fr) && w.fr.length <= 22 && w[lang].l.length <= 12;
     const pool = shuffle(VOC().filter(ok)), used = new Set(), A = [];
     for (const re of [/3/, /7/, /kh/, /ch/, /q/, /'/, /̌/, /gh/]) {
-      if (A.length >= 6) break;
+      if (A.length >= 4) break;
       const w = pool.find(x => !used.has(x.id) && re.test(x[lang].l)); if (w) { used.add(w.id); A.push(w); }
     }
     const B = pool.filter(x => !used.has(x.id) && x[lang].ar.replace(/\s/g, '').length >= 3).sort((a, b) => a[lang].ar.length - b[lang].ar.length);
-    const pickB = [0.05, 0.25, 0.5, 0.75, 0.95].map(f => B[Math.floor(f * (B.length - 1))]).filter((x, i, a) => x && a.indexOf(x) === i);
-    const mk = (w, mode) => ({ id: w.id, mode, show: mode === 'phon' ? w[lang].l : w[lang].ar, good: w.fr, opts: shuffle([w.fr].concat(shuffle(VOC().filter(x => x.fr !== w.fr && x.cat !== w.cat && !/[()]/.test(x.fr) && x.fr.length <= 22)).slice(0, 3).map(x => x.fr))) });
+    const pickB = [0.1, 0.5, 0.9].map(f => B[Math.floor(f * (B.length - 1))]).filter((x, i, a) => x && a.indexOf(x) === i);
+    const mk = (w, mode) => ({ id: w.id, mode, lat: w[lang].l, ar: w[lang].ar, show: mode === 'phon' ? w[lang].l : w[lang].ar, good: w.fr, opts: shuffle([w.fr].concat(shuffle(VOC().filter(x => x.fr !== w.fr && x.cat !== w.cat && !/[()]/.test(x.fr) && x.fr.length <= 22)).slice(0, 3).map(x => x.fr))) });
     return A.map(w => mk(w, 'phon')).concat(pickB.map(w => mk(w, 'ar')));
   }
   // ---- Décor de l'accueil : photos du Caire, de Gizeh, de Louxor et d'Assouan en fondu lent (effet Ken Burns), poussière d'or
@@ -360,21 +360,31 @@
     } else if (step === 2) {
       const T = OB.test, q = T[OB.i];
       if (!q) return go(3);
-      const nA = T.filter(x => x.mode === 'phon').length, isAr = q.mode === 'ar';
-      app.innerHTML = `<div class="body${OB.i ? '' : ' rise'}">${dots(2)}<section class="card q"><div class="tag">Test de lecture · ${isAr ? 'B · l\'écriture arabe' : 'A · la phonétique'} · ${OB.i + 1}/${T.length}</div>
+      const isAr = q.mode === 'ar';
+      app.innerHTML = `<div class="body${OB.i ? '' : ' rise'}">${dots(2)}<section class="card q"><div class="tag">Test de lecture · ${isAr ? 'B · l\'arabe' : 'A · la phonétique'} · ${OB.i + 1}/${T.length}</div>
         <p class="muted">${isAr ? `Un mot ${L().name} écrit en arabe. Que veut-il dire ?` : `Un mot ${L().name} écrit avec la phonétique de Masri. Que veut-il dire ?`}</p>
         <div class="${isAr ? 'ar tst' : 'src tst'}" ${isAr ? 'dir="rtl" lang="ar"' : ''}>${esc(q.show)}</div>
         <div class="opts g2">${q.opts.map((o, k) => `<div class="opt" role="button" data-k="${k}"><span class="eg">${esc(o)}</span></div>`).join('')}</div>
-        ${isAr ? '<button class="btn ghost idk" id="noar">Je ne lis pas l\'arabe</button>' : `<p class="muted whint">${esc(LEGEND)}</p>`}</section></div>`;
-      app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-        if (b.classList.contains('done')) return;
-        const o = q.opts[+b.dataset.k], ok = o === q.good;
-        app.querySelectorAll('.opt').forEach((el, k) => { el.classList.add('done'); if (q.opts[k] === q.good) el.classList.add('good'); else if (el === b) el.classList.add('bad'); });
+        <div id="tx"></div></section></div>
+        <div class="obar" id="tbar2"><button class="btn ghost" id="idk">Je ne sais pas</button>${isAr ? '<button class="btn ghost" id="noar">Je ne lis pas l\'arabe</button>' : ''}</div>`;
+      // L'explication après chaque mot : comment se lit-il, signe par signe
+      const SIGNS = [[/3/, '3 = ع'], [/7/, '7 = ح (H fort)'], [/kh/, 'kh = خ'], [/gh/, 'gh = غ'], [/ch/, 'ch = ش'], [/q/, 'q = ق'], [/'/, "' = ء (coup de glotte)"], [/̌/, 'ˇ = lettre doublée'], [/[āīū]/, 'ā ī ū = voyelles longues'], [/é/, 'é comme dans « été »']];
+      const explain = ok => {
+        const signs = SIGNS.filter(([re]) => re.test(q.lat)).map(([, t]) => t);
+        return `<div class="tst-exp ${ok ? 'ok' : 'ko'}"><b>${ok ? 'Juste !' : 'La réponse :'}</b> ${isAr ? `<span class="ar-s" dir="rtl">${esc(q.ar)}</span> se lit <b>${esc(q.lat)}</b>` : `<b>${esc(q.lat)}</b> = <span class="ar-s" dir="rtl">${esc(q.ar)}</span>`} → « ${esc(q.good)} ».${signs.length ? `<br><small>${esc(signs.join(' · '))}</small>` : ''}</div>`;
+      };
+      const done = (k) => {
+        if (OB.answered === OB.i) return; OB.answered = OB.i;
+        const ok = k != null && q.opts[k] === q.good;
+        app.querySelectorAll('.opt').forEach((el, j) => { el.classList.add('done'); if (q.opts[j] === q.good) el.classList.add('good'); else if (j === k) el.classList.add('bad'); });
         if (ok) OB.sc[q.mode]++;
-        setTimeout(() => { OB.i++; go(2); }, 700);
-      });
+        document.getElementById('tx').innerHTML = explain(ok);
+        document.getElementById('tbar2').innerHTML = `<button class="btn primary" id="nx">${OB.i + 1 < T.length ? 'Suivant →' : 'Voir mon programme →'}</button>`;
+        document.getElementById('nx').onclick = () => { OB.i++; go(2); };
+      };
+      app.querySelectorAll('.opt').forEach(b => b.onclick = () => done(+b.dataset.k));
+      document.getElementById('idk').onclick = () => done(null);
       const na = document.getElementById('noar'); if (na) na.onclick = () => { OB.skipAr = true; OB.i = T.length; go(3); };
-      void nA;
     } else {
       const T = OB.test || [], nA = T.filter(x => x.mode === 'phon').length || 1, nB = T.filter(x => x.mode === 'ar').length || 1;
       const phon = OB.sc.phon / nA, arr = OB.skipAr ? 0 : OB.sc.ar / nB;
@@ -1457,7 +1467,7 @@
     const mode = DB.display || 'int';
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
       if (!/[\u0621-\u064A]/.test(n.nodeValue)) return 3;
-      const el = n.parentNode; if (!el || !el.closest || el.closest('.ar, .ar-s, .calli, .tst, .rt, [dir=rtl], input, textarea, select, svg')) return 3;
+      const el = n.parentNode; if (!el || !el.closest || el.closest('.ar, .ar-s, .calli, .tst, .tst-exp, .rt, [dir=rtl], input, textarea, select, svg')) return 3;
       ROOT_RE.lastIndex = 0; return ROOT_RE.test(n.nodeValue) ? 1 : 3;
     } });
     const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);

@@ -627,3 +627,20 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .newb span{background:var(--card);border:1px solid rgba(212,162,58,.7);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;animation:pop .6s 2s cubic-bezier(.2,1.6,.4,1) both}
 .end .actions .btn{min-height:44px;padding:10px 12px;font-size:15px}
 .end .bigstars{font-size:34px}
+/* Onboarding plein écran et test plus court */
+.onb .body > .card{flex:1 0 auto;display:flex;flex-direction:column}
+.onb .body > .card > .obar{margin-top:auto}
+.onb .body{padding-bottom:6px}
+.tst-exp{border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px;animation:riseIn .6s both}
+.tst-exp.ok{background:var(--okbg)} .tst-exp.ko{background:var(--kobg)}
+.tst-exp .ar-s{display:inline;font-size:18px;color:var(--nile2)}
+.tst-exp small{color:var(--muted);font-weight:600}
+.onb .src.tst{margin:6px 0 10px}.onb .ar.tst{margin:2px 0 8px}
+/* Ouverture plus courte */
+.wow-calli{animation-delay:.4s,2.6s}
+.wow-title{animation-delay:1s}
+.wow-sub{animation-delay:1.5s}
+.wow-hello{animation-delay:1.9s}
+.wow-go{animation-delay:2.4s !important}
+.notme{animation-delay:2.4s}
+.rosette circle,.rosette polygon{animation-duration:2.6s}
