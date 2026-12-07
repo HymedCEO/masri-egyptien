@@ -278,13 +278,16 @@
       .replace(/\{paysRival\}/g, PAYS(me.lang === 'ma' ? 'dz' : 'ma')).replace(/\{pays\}/g, PAYS(me.lang));
   }
   function pool(key, sub) { const B = window.BLAGUES || {}; const a = sub ? (LOL[key] || {})[sub] : LOL[key], b = sub ? (B[key] || {})[sub] : B[key]; return [].concat(a || [], b || []); }
+  // Une blague au hasard parmi celles pas encore vues (mémoire des 200 dernières, gardée d'une ouverture à l'autre)
   function lol(list) {
     if (!list || !list.length) return '';
-    const fresh = list.filter(x => !LOL_SEEN.includes(x));
+    const seen = DB.jseen = DB.jseen || [];
+    const key = x => String(typeof x === 'function' ? x() : x).slice(0, 60);
+    const items = list.map(x => ({ x, k: key(x) })), fresh = items.filter(o => !seen.includes(o.k));
     // tout a déjà servi : on reprend la plus ancienne
-    const x = fresh.length ? fresh[Math.floor(Math.random() * fresh.length)] : list.slice().sort((a, b) => LOL_SEEN.lastIndexOf(a) - LOL_SEEN.lastIndexOf(b))[0];
-    LOL_SEEN.push(x); if (LOL_SEEN.length > 120) LOL_SEEN.shift();
-    return fillJ(typeof x === 'function' ? x() : x);
+    const o = fresh.length ? fresh[Math.floor(Math.random() * fresh.length)] : items.sort((a, b) => seen.indexOf(a.k) - seen.indexOf(b.k))[0];
+    seen.push(o.k); if (seen.length > 200) seen.splice(0, seen.length - 200);
+    return fillJ(typeof o.x === 'function' ? o.x() : o.x);
   }
   const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj', 6: 'conj', 9: 'conj' })[k] || 'mot';
   // La petite phrase de la correction : palier de combo, mot découvert, puis selon l'exercice
@@ -2243,6 +2246,48 @@
     });
   })();
 
+  // ================= Accueil de 3amm Sayed : une blague à l'ouverture et au retour dans l'app =================
+  const HELLO = {
+    matin: [() => `Ṣabā7 il-khér ya {moi} ! Le taxi est chaud, le thé aussi. On révise avant les embouteillages ?`, () => 'Ṣabā7 il-full ! Au Caire, à cette heure-ci, même les chats ne sont pas encore réveillés. Toi, si. Respect.', () => 'Bonjour ! Un fūl, un thé, une série : le petit-déjeuner des champions du Caire.'],
+    soir: [() => `Masā' il-khér ya {moi} ! La journée est finie, le Caire klaxonne encore. Une petite série pour la route ?`, () => 'Bonsoir ! À cette heure-ci, au Caire, tout le monde est au café. Toi, tu es dans mon taxi. Bon choix.'],
+    nuit: [() => 'Tu révises la nuit ? Au Caire, c\'est normal : la ville ne dort jamais, et moi non plus.', () => `Il est tard, ya {moi}… Une série, et au lit. C'est l'arbitre qui l'ordonne.`],
+    retour: [() => 'Ah, te revoilà ! J\'ai gardé ta place. Enfin, j\'ai pris trois clients entre-temps, mais je l\'ai gardée.', () => `Ahlan ya {moi} ! {rival} est passé{x} tout à l'heure. Je ne dis rien, mais {pr} avait l'air motivé{x}.`, () => 'Tu reviens ! Le compteur tourne, les mots t\'attendent, et le klaxon aussi.', () => 'Re-bonjour ! Pendant ton absence, j\'ai fait le tour du Caire deux fois. Toi, tu fais une série ?', () => 'Yalla, on reprend ! Le Nil n\'a pas arrêté de couler pendant que tu étais parti{e}, la révision non plus.'],
+    absent: [() => 'Tu m\'as manqué ! Plusieurs jours sans toi : j\'ai dû parler à mon GPS. Il ne répond jamais.', () => `Te revoilà ! Tes mots ont attendu sur le trottoir, comme moi devant l'aéroport.`, () => 'Où étais-tu ? Mon cousin Mahrous te cherchait partout. Il cherche tout le monde, mais quand même.'],
+    serie: [() => 'Jour après jour, tu reviens : au Caire, on appelle ça un habitué. Bientôt, je te fais le tarif fidélité.', () => 'Encore toi ! Ta série de jours tient mieux que mes freins. Continue.'],
+    depart: [() => 'Plus que {j} jours avant Le Caire ! Je lave le taxi. Enfin, je le ferai bukra, in chā\' Allāh.', () => 'J-{j} ! À l\'aéroport, je t\'attendrai avec une pancarte. Je ne sais pas encore écrire ton prénom, mais je m\'entraîne.', () => 'Dans {j} jours, tu me parles en vrai. Prépare tes meilleurs mots, je prépare mes meilleurs klaxons.'],
+    saga: [() => 'L\'épisode {ep} de la guerre du couscous t\'attend à la fin de ta prochaine série. Je ne dis rien. Si : il y a du suspense.', () => 'Psst… La guerre du couscous continue. Termine une série et je te raconte la suite.'],
+    duel: [() => `{rival} te devance au classement. Le couscous de {pays} est en danger, ya {moi} !`, () => `Tu mènes sur {rival}. Ne t'endors pas : un Maghrébin vexé, ça révise la nuit.`]
+  };
+  let helloT = 0;
+  function greet(kind) {
+    const p = P(); if (!p || !p.onb || S || document.getElementById('hello')) return;
+    if (!app.querySelector('.tabbar')) return;
+    const h = new Date().getHours(), list = [];
+    const days = p.onb.dep ? Math.ceil((new Date(p.onb.dep + 'T12:00') - new Date()) / 864e5) : null;
+    const gap = p.lastDay && p.lastDay !== today() && p.lastDay !== yesterday();
+    const r = rival();
+    list.push(...(h < 11 ? HELLO.matin : h < 18 ? [] : h < 23 ? HELLO.soir : HELLO.nuit));
+    if (h >= 0 && h < 5) list.push(...HELLO.nuit);
+    list.push(...(kind === 'retour' ? HELLO.retour : []));
+    if (gap) list.push(...HELLO.absent, ...HELLO.absent);
+    if (streakOf(p) >= 2) list.push(...HELLO.serie);
+    if (days != null && days > 0 && days < 120) list.push(...HELLO.depart);
+    if ((window.BLAGUES || {}).saga) list.push(...HELLO.saga);
+    if (r) list.push(HELLO.duel[r.xp > p.xp ? 0 : 1]);
+    if (list.length < 3) list.push(...HELLO.retour);
+    const rp = r ? Object.values(DB.profiles).find(x => x.name === r.name) : null, rfem = rp ? rp.g === 'f' : p.g !== 'f';
+    const t = lol(list).replace(/\{j\}/g, days).replace(/\{ep\}/g, (p.saga || 0) + 1).replace(/\{x\}/g, rfem ? 'e' : '').replace(/\{pr\}/g, rfem ? 'elle' : 'il');
+    const el = document.createElement('div'); el.id = 'hello'; el.className = 'hello';
+    el.innerHTML = `<div class="bubble ok">${esc(t)}<div class="sayed">🚕 3amm Sayed · touche pour fermer</div></div>`;
+    el.onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+    save(); app.appendChild(el); clearTimeout(helloT); helloT = setTimeout(() => el.onclick && el.onclick(), 9000);
+  }
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 5 * 60000) setTimeout(() => greet('retour'), 400);
+  });
+
   // ================= Démarrage =================
   pull().then(() => {
     const onHome = !S && !document.getElementById('sheet') && (app.querySelector('.tabbar') || app.querySelector('.whos')) && !document.getElementById('np-name');
@@ -2253,5 +2298,6 @@
   try { const p = P(); if (p && !p.view && p.onb && p.onb.read && p.onb.read.ar == null && !(p.onb.goals || []).includes('lire')) { setView('lat'); toast('🔤 Affichage passé en phonétique seule. Tu peux changer dans Réglages → Ce que je vois.'); } } catch (e) {}
   if (DB.voiceOff === 'audio-capture') { DB.voiceOff = null; save(); }   // ancien bug : micro resté pris en quittant une série
   P() ? home() : welcome();
+  setTimeout(() => greet('ouverture'), 900);
   if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
