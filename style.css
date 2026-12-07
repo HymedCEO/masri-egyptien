@@ -685,3 +685,14 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .vact{margin:2px 0 4px}
 .vact #redo{flex:0 0 56px;font-size:20px}
 .vact #send:disabled{opacity:.45}
+/* Ce qui a cloché à l'oral */
+.dif{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.dif div{background:var(--card);border-radius:10px;padding:6px 8px;text-align:center}
+.dif small{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dif b{font-family:'Amiri','Noto Naskh Arabic',serif;font-size:24px;font-weight:400;color:var(--ink)}
+.dif mark{border-radius:4px;padding:0 1px}
+.dif mark.dsub{background:#F7D9A8;color:#7A4A05}
+.dif mark.dmiss{background:#F6C9BB;color:#8A2410;text-decoration:underline wavy}
+.dif mark.dextra{background:#E4DBF5;color:#4B2E83;text-decoration:line-through}
+.difw{margin:2px 0 6px 18px;font-size:14px}
+.difw li{margin:2px 0}

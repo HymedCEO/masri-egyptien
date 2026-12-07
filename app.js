@@ -1362,6 +1362,48 @@
     const dOther = Math.min(Infinity, ...alts.slice(0, 2).flatMap(a => others.map(o => arLev(arSkel(a), o))));
     return dOther >= best.d + 1 ? { r: 'close' } : { r: false, why: 'personne' };
   }
+  // ---- Ce qui a cloché à l'oral : alignement lettre par lettre entre l'attendu et l'entendu
+  function arDiff(target, heard) {
+    const A = arNorm(target).replace(/ /g, ''), B = arNorm(heard).replace(/ /g, '');
+    const m = A.length, n = B.length, del = c => WEAK.includes(c) ? 0.5 : 1;
+    const sub = (x, y) => x === y ? 0 : (WEAK.includes(x) && WEAK.includes(y)) || nearPair(x, y) ? 0.5 : 1;
+    const D = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 1; i <= m; i++) D[i][0] = D[i - 1][0] + del(A[i - 1]);
+    for (let j = 1; j <= n; j++) D[0][j] = D[0][j - 1] + del(B[j - 1]);
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) D[i][j] = Math.min(D[i - 1][j] + del(A[i - 1]), D[i][j - 1] + del(B[j - 1]), D[i - 1][j - 1] + sub(A[i - 1], B[j - 1]));
+    const ops = []; let i = m, j = n;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + sub(A[i - 1], B[j - 1])) { ops.unshift({ t: A[i - 1] === B[j - 1] ? '=' : 's', a: A[i - 1], b: B[j - 1] }); i--; j--; }
+      else if (i > 0 && D[i][j] === D[i - 1][j] + del(A[i - 1])) { ops.unshift({ t: 'd', a: A[i - 1] }); i--; }
+      else { ops.unshift({ t: 'i', b: B[j - 1] }); j--; }
+    }
+    return ops;
+  }
+  const VOW = { 'ا': 'ā', 'و': 'ū', 'ي': 'ī' };
+  const latOf = c => VOW[c] || AR2L[c] || c;
+  function diffHtml(target, heard) {
+    const ops = arDiff(target, heard);
+    if (!ops.some(o => o.t !== '=')) return '';
+    const top = ops.map(o => o.t === '=' ? esc(o.a) : o.t === 's' ? `<mark class="dsub">${esc(o.a)}</mark>` : o.t === 'd' ? `<mark class="dmiss">${esc(o.a)}</mark>` : '').join('');
+    const bot = ops.map(o => o.t === '=' ? esc(o.b) : o.t === 's' ? `<mark class="dsub">${esc(o.b)}</mark>` : o.t === 'i' ? `<mark class="dextra">${esc(o.b)}</mark>` : '').join('');
+    const why = [];
+    for (const o of ops) {
+      if (o.t === '=') continue;
+      let w;
+      if (o.t === 's' && WEAK.includes(o.a) && WEAK.includes(o.b)) w = `Voyelle longue : il fallait « ${latOf(o.a)} », j'ai entendu « ${latOf(o.b)} ».`;
+      else if (o.a === 'ق' && (o.t === 'd' || 'اك'.includes(o.b))) w = `Le ق : au Caire, c'est un coup de glotte bref, ni un « k » ni rien du tout.`;
+      else if (o.a === 'ع') w = `Le ع ne s'entend pas : serre le fond de la gorge.`;
+      else if (o.a === 'ح' && o.b === 'ه') w = `Le ح doit être plus fort et plus soufflé que le ه.`;
+      else if (o.a === 'ج') w = `Au Caire, le ج se dit « g » dur : ${o.t === 's' ? `j'ai entendu ${o.b}` : 'il ne s\'est pas entendu'}.`;
+      else if (o.t === 's' && nearPair(o.a, o.b)) w = `${o.a} attendu, ${o.b} entendu : ${'صضطظ'.includes(o.a) ? 'c\'est une lettre emphatique, la langue plus en arrière' : 'lettres proches, articule plus nettement'}.`;
+      else if (o.t === 's') w = `${o.a} attendu, j'ai entendu ${o.b}.`;
+      else if (o.t === 'd') w = WEAK.includes(o.a) ? `La voyelle longue « ${latOf(o.a)} » ne s'est pas entendue : allonge-la.` : `Il manque le son ${o.a}.`;
+      else w = WEAK.includes(o.b) ? `Une voyelle longue « ${latOf(o.b)} » en trop : garde la voyelle brève.` : `Un son ${o.b} en trop.`;
+      if (!why.includes(w)) why.push(w);
+      if (why.length >= 3) break;
+    }
+    return `<div class="dif"><div><small>Attendu</small><b dir="rtl">${top}</b></div><div><small>Entendu</small><b dir="rtl">${bot}</b></div></div><ul class="difw">${why.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  }
   const WHY = { personne: 'c\'est la forme d\'une autre personne', piège: 'c\'est le mot piège maghrébin', maghreb: 'c\'est le mot de chez toi, pas celui du Caire', 'autre mot': 'c\'est un autre mot', nombre: 'ce n\'est pas le bon nombre' };
   const bindQuit = () => { const q = document.getElementById('quit'); if (q) q.onclick = () => { stopTimer(); persist(); home(); }; };
   // Enregistrement continu : le moteur peut s'arrêter pendant une pause, on le relance aussitôt et on garde ce qui a déjà été dit.
@@ -1430,6 +1472,7 @@
       const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.r === 'exact' ? 'Juste !' : 'C\'est bon !') : skip ? 'Pas de souci, voici la réponse.' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
           ${cfg.srs ? srsLine(cfg.srs) : ''}
           ${heardTxt ? `<div class="wres">J'ai entendu <b dir="rtl">${esc(heardTxt)}</b> ${ok ? '<span class="wok">✓</span>' : `<span class="wko">✗</span>${res.why ? ` <small>(${WHY[res.why]})</small>` : ''}`}</div>` : ''}
+          ${heardTxt && res.r !== 'exact' && V.price == null && !/[a-z]/i.test(heardTxt) ? diffHtml(V.targets[0], heardTxt) : ''}
           ${cfg.feedback(ok, [heardTxt], skip)}</div>${cfg.after ? cfg.after(ok, [heardTxt], skip) : ''}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     };
