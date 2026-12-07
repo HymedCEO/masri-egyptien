@@ -965,6 +965,37 @@
   }
   fit(); addEventListener('resize', fit); addEventListener('focusout', () => setTimeout(fit, 300));
 
+  // ================= Tirer vers le bas pour actualiser (l'écran est fixe, le geste natif ne marche plus) =================
+  (function pullToRefresh() {
+    const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<span>↓</span>'; document.body.appendChild(ind);
+    let y0 = null, d = 0;
+    const scroller = t => t.closest && t.closest('.body');
+    addEventListener('touchstart', e => {
+      const t = e.target;
+      if (e.touches.length !== 1 || t.closest('#fb, .overlay, input, select, textarea')) { y0 = null; return; }
+      const sc = scroller(t); if (sc && sc.scrollTop > 0) { y0 = null; return; }
+      y0 = e.touches[0].clientY; d = 0;
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (y0 == null) return;
+      d = e.touches[0].clientY - y0;
+      if (d <= 0) { ind.className = ''; ind.style.transform = ''; return; }
+      const k = Math.min(d, 140);
+      ind.style.transform = `translate(-50%, ${k * 0.6}px) rotate(${k * 2}deg)`;
+      ind.className = d > 90 ? 'show ready' : 'show';
+    }, { passive: true });
+    addEventListener('touchend', () => {
+      if (y0 == null) return; y0 = null;
+      if (d > 90) {
+        ind.className = 'show ready spin'; ind.innerHTML = '<span>↻</span>';
+        try { if (S) persist(); } catch (e) {}
+        const reg = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
+        reg.then(r => r && r.update()).catch(() => {}).then(() => setTimeout(() => location.reload(), 250));
+      } else { ind.className = ''; ind.style.transform = ''; }
+      d = 0;
+    });
+  })();
+
   // ================= Démarrage =================
   pull().then(() => { if (!S && !document.getElementById('np-name')) (P() ? home() : welcome()); if (DB.dirty) push(); });
   P() ? home() : welcome();

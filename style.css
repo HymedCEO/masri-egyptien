@@ -419,3 +419,10 @@ main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:au
 .wres small{color:var(--muted);font-weight:700}
 .wok{color:var(--ok);font-weight:700;font-size:13px}
 .wko{color:var(--ko);font-weight:800}
+/* ---------- Tirer pour actualiser ---------- */
+#ptr{position:fixed;top:4px;left:50%;transform:translate(-50%,-60px);width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 4px 14px rgba(20,16,12,.18);display:grid;place-items:center;color:var(--muted);font-weight:800;font-size:18px;z-index:20;opacity:0;transition:opacity .15s;pointer-events:none}
+#ptr.show{opacity:1}
+#ptr.ready{color:var(--nile)}
+#ptr.spin span{display:inline-block;animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
