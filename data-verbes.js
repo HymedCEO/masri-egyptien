@@ -4461,15 +4461,15 @@ window.VERBES = [
   "conj": {
    "past": {
     "ana": {
-     "l": "istanēt",
+     "l": "istaňēt",
      "ar": "استنيت"
     },
     "inta": {
-     "l": "istanēt",
+     "l": "istaňēt",
      "ar": "استنيت"
     },
     "inti": {
-     "l": "istanēti",
+     "l": "istaňēti",
      "ar": "استنيتي"
     },
     "huwa": {
@@ -4481,11 +4481,11 @@ window.VERBES = [
      "ar": "استنت"
     },
     "i7na": {
-     "l": "istanēna",
+     "l": "istaňēna",
      "ar": "استنينا"
     },
     "intu": {
-     "l": "istanētu",
+     "l": "istaňētu",
      "ar": "استنيتوا"
     },
     "huma": {
@@ -5091,20 +5091,20 @@ window.VERBES = [
    "presAr": "يحب",
    "root": "ح-ب-ب"
   },
-  "note": "La racine ح-ب-ب est commune, mais au Caire 7ab̌ veut seulement dire « aimer » : pour « vouloir », on dit 3āyiz. « J'ai aimé » se dit 7abēt.",
+  "note": "La racine ح-ب-ب est commune, mais au Caire 7ab̌ veut seulement dire « aimer » : pour « vouloir », on dit 3āyiz. « J'ai aimé » se dit 7ab̌ēt.",
   "core": true,
   "conj": {
    "past": {
     "ana": {
-     "l": "7abēt",
+     "l": "7ab̌ēt",
      "ar": "حبيت"
     },
     "inta": {
-     "l": "7abēt",
+     "l": "7ab̌ēt",
      "ar": "حبيت"
     },
     "inti": {
-     "l": "7abēti",
+     "l": "7ab̌ēti",
      "ar": "حبيتي"
     },
     "huwa": {
@@ -5116,11 +5116,11 @@ window.VERBES = [
      "ar": "حبت"
     },
     "i7na": {
-     "l": "7abēna",
+     "l": "7ab̌ēna",
      "ar": "حبينا"
     },
     "intu": {
-     "l": "7abētu",
+     "l": "7ab̌ētu",
      "ar": "حبيتوا"
     },
     "huma": {

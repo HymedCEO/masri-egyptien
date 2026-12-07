@@ -303,8 +303,8 @@
     else if (k === 'verb') sheet(head + chronoSwitch() + `<div class="actions"><button class="btn ghost" id="goverbw">✍️ Écrire passé + présent</button><button class="btn primary" id="goverb">QCM 12 verbes</button></div>`,
       o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { closeSheet(); GO.verb(); }; o.querySelector('#goverbw').onclick = () => { closeSheet(); GO.verbw(); }; });
     else if (k === 'conj') sheet(head + `<label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${chronoSwitch()}
-      <div class="actions"><button class="btn ghost" id="tables">📋 Tableaux</button><button class="btn primary" id="goconj">Lancer 12 formes</button></div>`,
-      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value; closeSheet(); GO.conj(t); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; });
+      <button class="btn primary" id="goconj">Lancer 12 formes</button><div class="actions"><button class="btn ghost" id="course">📘 Le cours</button><button class="btn ghost" id="tables">📋 Tableaux</button></div>`,
+      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value; closeSheet(); GO.conj(t); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; o.querySelector('#course').onclick = () => { closeSheet(); conjCourse(); }; });
     else if (k === 'prix') sheet(head + `<div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre</button></div><button class="btn ghost" id="money">💷 L'argent en Égypte</button>`,
       o => { o.querySelector('#say').onclick = () => { closeSheet(); GO.say(); }; o.querySelector('#hear').onclick = () => { closeSheet(); GO.hear(); }; o.querySelector('#money').onclick = () => { closeSheet(); moneyInfo(); }; });
     else if (k === 'ex1') sheet(head + `<button class="btn primary" id="go1">Lancer 10 phrases</button>`, o => o.querySelector('#go1').onclick = () => { closeSheet(); GO.ex1(); });
@@ -353,6 +353,7 @@
         </section>
         <section class="card list">
           <button class="li" id="rules">📖 La règle d'écriture <span>3, 7, kh, q, ', ˇ</span></button>
+          <button class="li" id="course">📘 Le cours de conjugaison</button>
           <button class="li" id="tables">📋 Les tableaux de conjugaison</button>
           <button class="li" id="money">💷 L'argent en Égypte</button>
           <button class="li" id="voices">⬇️ Les voix hors connexion</button>
@@ -378,6 +379,7 @@
       document.getElementById('chrono').onchange = e => { DB.chrono = e.target.checked; save(); };
       document.getElementById('rules').onclick = writingRules;
       document.getElementById('tables').onclick = conjTables;
+      document.getElementById('course').onclick = conjCourse;
       document.getElementById('money').onclick = moneyInfo;
       document.getElementById('voices').onclick = downloadVoices;
       document.getElementById('share').onclick = shareScore;
@@ -938,6 +940,84 @@
       say: () => speak(v.eg.pastAr, 'ar-EG', true),
       feedback: () => `<div class="label">Le verbe du Caire</div><div class="eg strong">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${pronLine(v.eg.past + ' · ' + v.eg.pres)}${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div>${spk(v.eg.pastAr, 'ar-EG')}</div>` : ''}${v.note ? `<p>${esc(v.note)}</p>` : ''}${fos7aBlock(v)}`
     });
+  }
+  // ================= Le cours de conjugaison =================
+  function conjCourse() {
+    const dz = lk() !== 'ma', M = dz ? 'algérien' : 'marocain';
+    const V = id => VERB().find(v => v.id === id);
+    const T = (id, t) => { const v = V(id); return v && v.conj ? `<div class="ct"><div class="ct-h">${esc(v.eg.past)} · ${esc(v.eg.pres)} <small>« ${esc(v.fr)} » · ${esc(TENSES[t])}</small></div>${conjTable(v, t)}</div>` : ''; };
+    const tb = (head, rows) => `<table class="mtable ctab"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+    const P8 = ['ana', 'inta', 'inti', 'huw̌a', 'hiy̌a', 'i7na', 'intu', 'hum̌a'];
+    const ch = (title, body, open) => `<details class="card lesson"${open ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+    const trap = t => `<div class="note">⚠️ ${t}</div>`;
+    const maPres = dz ? 'nekteb (je), tekteb, yekteb, nektbu (nous)' : 'kanekteb (je), katekteb, kayekteb, kanektbu (nous)';
+    infoPage(`<section class="card"><h2>Le cours de conjugaison</h2><p class="muted">Touche un chapitre pour l'ouvrir. Chaque tableau se lit et s'écoute (🔊).</p></section>` +
+    ch('1 · L\'idée en 30 secondes', `
+      <p>Un verbe égyptien se retient avec <b>deux formes</b>, à la 3<sup>e</sup> personne : le passé « il a… » et le présent « il… ». Exemple : <b>katab · yiktib</b> (écrire).</p>
+      <p>Toutes les autres formes se fabriquent avec des <b>morceaux fixes</b> : des terminaisons au passé, des préfixes au présent. La personne est donc déjà dans le verbe : <b>katabt</b> veut dire « j'ai écrit », le pronom <b>ana</b> ne sert qu'à insister.</p>
+      <p>Trois petits mots font tout le reste : <b>bi-</b> (le présent qu'on vit), <b>7a-</b> (le futur) et <b>ma…ch</b> (la négation).</p>`, true) +
+    ch('2 · Le passé : des terminaisons', `
+      <p>On part de la forme « il » et on ajoute :</p>
+      ${tb(['Personne', 'Fin', 'katab'], [['ana', '-t', 'katabt'], ['inta', '-t', 'katabt'], ['inti', '-ti', 'katabti'], ['huw̌a', '—', 'katab'], ['hiy̌a', '-it', 'katabit'], ['i7na', '-na', 'katabna'], ['intu', '-tu', 'katabtu'], ['hum̌a', '-u', 'katabu']])}
+      <p>Quand la fin commence par une voyelle (-it, -u), la dernière voyelle du verbe tombe souvent : <b>chirib → chirbit, chirbu</b> ; <b>fihim → fihmit</b>.</p>
+      ${trap(`En ${M}, on dit <b>kteb</b>, <b>ketbet</b>, <b>ketbu</b>. Au Caire, le verbe garde ses deux voyelles : <b>katab</b>, et « elle » se termine en <b>-it</b> : <b>katabit</b>.`)}
+      ${T('v23', 'past')}`) +
+    ch('3 · Le présent « nu » : des préfixes', `
+      ${tb(['Personne', 'Morceaux', 'yiktib'], [['ana', 'a-', 'aktib'], ['inta', 'ti-', 'tiktib'], ['inti', 'ti- … -i', 'tiktibi'], ['huw̌a', 'yi-', 'yiktib'], ['hiy̌a', 'ti-', 'tiktib'], ['i7na', 'ni-', 'niktib'], ['intu', 'ti- … -u', 'tiktibu'], ['hum̌a', 'yi- … -u', 'yiktibu']])}
+      ${trap(`LE piège n° 1 : en ${M}, <b>n-</b> veut dire « je » (${maPres}). Au Caire, « je » se dit avec <b>a-</b> (<b>aktib</b>) et <b>ni-</b> veut dire « nous » (<b>niktib</b>). Si tu dis « niktib » pour « j'écris », un Égyptien comprend « nous écrivons ».`)}
+      <p>Cette forme nue ne s'emploie <b>pas seule</b> pour dire « j'écris ». On l'utilise :</p>
+      <p>• après <b>3āyiz</b> (vouloir), <b>lāzim</b> (il faut), <b>mumkin</b> (pouvoir) : <b>3āyiz achrab</b> (je veux boire), <b>lāzim nimchi</b> (il faut qu'on parte) ;<br>• après <b>7a-</b> pour le futur (chapitre 5) ;<br>• pour proposer : <b>nimchi ?</b> (on y va ?).</p>`) +
+    ch('4 · bi- : le présent qu\'on vit', `
+      <p>Pour « j'écris » (en ce moment ou d'habitude), on colle <b>bi-</b> devant le présent nu.</p>
+      ${tb(['Personne', 'bi- + présent'], [['ana', '<b>ba</b>ktib (bi + a → ba)'], ['inta', 'bitiktib'], ['inti', 'bitiktibi'], ['huw̌a', 'biyiktib'], ['hiy̌a', 'bitiktib'], ['i7na', 'biniktib'], ['intu', 'bitiktibu'], ['hum̌a', 'biyiktibu']])}
+      <p>${dz ? 'En algérien, le présent n\'a pas de marque (<b>nekteb</b>), ou bien on dit <b>rāni nekteb</b>.' : 'En marocain, c\'est le <b>ka-</b> (ou <b>ta-</b>) : <b>kanekteb</b>.'} Au Caire, ce rôle est tenu par <b>bi-</b>.</p>
+      ${T('v23', 'pres')}`) +
+    ch('5 · 7a- : le futur', `
+      <p><b>7a-</b> + présent nu : <b>7aktib</b> (j'écrirai), <b>7atiktib</b>, <b>7ayiktib</b>, <b>7aniktib</b>, <b>7ayiktibu</b>. Pour « je », 7a + a donne <b>7a</b> : <b>7achrab</b>, <b>7arū7</b>.</p>
+      <p>${dz ? 'En algérien, on dirait <b>rāḥ nekteb</b>.' : 'En marocain, on dirait <b>ghādi nekteb</b> ou <b>gha nekteb</b>.'} Au Caire, on dit aussi <b>ha-</b> à la place de 7a- : les deux s'entendent.</p>
+      ${T('v23', 'fut')}`) +
+    ch('6 · La négation : ma…ch et mich', `
+      <p>Comme chez toi, on entoure le verbe : <b>ma katabt<u>ich</u></b> (je n'ai pas écrit), <b>ma baktib<u>ch</u></b> (je n'écris pas). Avec hum̌a, le -u s'allonge : <b>ma katabūch</b>.</p>
+      <p>Mais on dit <b>mich</b> devant le futur et dans les phrases sans verbe : <b>mich 7aktib</b> (je n'écrirai pas), <b>ana mich fāhim</b> (je ne comprends pas), <b>mich ghāli</b> (ce n'est pas cher).</p>
+      ${trap('Le « machi » maghrébin se dit <b>mich</b> au Caire. Et <b>māchi</b>, au Caire, veut dire « d\'accord ».')}`) +
+    ch('7 · L\'impératif', `
+      <p>On enlève le préfixe du présent : <b>iktib</b> (écris !), <b>iktibi</b> (à une femme), <b>iktibu</b> (à plusieurs). <b>Ichrab, ichrabi, ichrabu</b>.</p>
+      <p>Pour interdire, on garde le présent avec la négation : <b>ma tiktibch</b> (n'écris pas).</p>
+      <p>Les impératifs à part : <b>ta3āla</b> (viens !), <b>kul</b> (mange !), <b>khud</b> (prends !), <b>hāt</b> (donne-moi !), <b>rū7</b> (va !).</p>`) +
+    ch('8 · Pourquoi apprendre le passé ET le présent', `
+      <p>La voyelle du présent ne se devine pas : elle change d'un verbe à l'autre.</p>
+      ${tb(['Passé', 'Présent', 'Voyelles'], [['katab', 'yiktib', 'a → i'], ['chirib', 'yichrab', 'i → a'], ['fihim', 'yifham', 'i → a'], ['dafa3', 'yidfa3', 'a → a'], ['qa3ad', 'yuq3ud', 'a → u']])}
+      <p>C'est pour ça que l'exercice « Écrire » te demande toujours les deux : quand tu as le couple, tu as tout le verbe.</p>`) +
+    ch('9 · Cas particulier : les verbes creux (rā7, chāf, nām, qāl)', `
+      <p>Le milieu du verbe est une voyelle longue. Elle reste longue quand la fin est une voyelle ou rien (<b>rā7, rā7it, rā7u</b>), et elle devient <b>courte</b> devant une consonne : <b>ru7t</b> (je suis allé), <b>chuft</b> (j'ai vu), <b>nimt</b> (j'ai dormi), <b>qult</b> (j'ai dit).</p>
+      <p>Au présent, la voyelle longue revient : <b>yirū7, yichūf, yinām, yiqūl</b>. Le verbe <b>kān</b> (être, au passé) suit le même modèle : <b>kunt, kunti, kān, kānit, kunna, kuntu, kānu</b>.</p>
+      ${T('v01', 'past')}`) +
+    ch('10 · Cas particulier : les verbes qui finissent par une voyelle', `
+      <p><b>michi</b> (marcher), <b>qara</b> (lire), <b>ichtara</b> (acheter), <b>iďa</b> (donner), <b>istaňa</b> (attendre). Au passé, « je » et « tu » prennent <b>-ēt</b> ou <b>-īt</b> : <b>qarēt, ichtarēt, michīt</b>. Hiy̌a prend <b>-it</b> ou <b>-yit</b> : <b>qarit, michyit</b>.</p>
+      <p>Au présent, la voyelle finale avale le -i de inti : <b>inti bitimchi</b> se dit comme <b>inta bitimchi</b>. Le contexte fait la différence.</p>
+      ${T('v03', 'past')}${T('v03', 'pres')}`) +
+    ch('11 · Cas particulier : les verbes doublés (7ab̌)', `
+      <p>Les verbes dont la dernière lettre est doublée prennent <b>-ēt</b> au passé pour « je », « tu » et « nous » : <b>7ab̌ēt</b> (j'ai aimé), <b>7ab̌ēna</b>. Ailleurs, rien ne change : <b>7ab̌, 7ab̌it, 7ab̌u</b>. Au présent : <b>ba7ib̌, biyi7ib̌</b>.</p>
+      ${T('v64', 'past')}`) +
+    ch('12 · Les irréguliers à connaître par cœur', `
+      <p><b>gih · yīgi</b> (venir) : <b>gēt</b> (je suis venu), <b>gat</b> (elle est venue), <b>gum</b> (ils sont venus). Présent : <b>bāgi</b> (je viens), <b>biyīgi</b>. Impératif : <b>ta3āla</b>.</p>
+      <p><b>akal · yākul</b> (manger) et <b>khad · yākhud</b> (prendre) : au passé, « je » perd le a : <b>kalt, khadt</b>. Au présent, le préfixe devient long : <b>bākul, bitākul</b>, et la voyelle saute devant une fin : <b>inti bitakli, hum̌a biyaklu</b>.</p>
+      <p><b>iďa · yiďi</b> (donner) : <b>iďēt</b> (j'ai donné), <b>baďi</b>. Pour « donne-moi », on dit plutôt <b>hāt</b>.</p>
+      ${T('v02', 'past')}${T('v11', 'pres')}`) +
+    ch('13 · Les formes longues (it-, ista-, doublées)', `
+      <p><b>itkaľim · yitkaľim</b> (parler), <b>istaňa · yistaňa</b> (attendre), <b>dawař · yidawař</b> (chercher), <b>sāfir · yisāfir</b> (voyager) : le passé et le présent ont la même base, on ajoute seulement les morceaux habituels.</p>
+      <p>Un détail : le ā de <b>sāfir</b> raccourcit quand une voyelle suit : <b>hiy̌a safrit</b>, <b>inti bitsafri</b>.</p>
+      ${T('v17', 'pres')}`) +
+    ch('14 · Les mots qui remplacent un verbe', `
+      <p>Pour plusieurs idées courantes, l'Égyptien n'utilise pas un verbe conjugué mais un <b>participe</b>, qui s'accorde comme un adjectif (homme · femme · pluriel) :</p>
+      ${tb(['Sens', 'Homme', 'Femme', 'Pluriel'], [['je veux', '3āyiz', '3ayza', '3ayzīn'], ['je sais', '3ārif', '3arfa', '3arfīn'], ['je comprends', 'fāhim', 'fahma', 'fahmīn'], ['j\'y vais', 'rāyi7', 'ray7a', 'ray7īn'], ['j\'arrive', 'gāy', 'gay̌a', 'gay\u030Cīn']])}
+      <p><b>ana 3ārif</b> veut dire « je sais » : on ne dit presque jamais « ba3raf » dans ce sens. Au passé, on ajoute <b>kān</b> : <b>kunt 3āyiz</b> (je voulais).</p>`) +
+    ch('15 · Raconter le passé : kān + présent', `
+      <p><b>kān</b> au passé + présent avec bi- donne l'imparfait : <b>kunt baktib</b> (j'écrivais, j'avais l'habitude d'écrire). Avec 7a- : <b>kunt 7aktib</b> (j'allais écrire).</p>`) +
+    ch('16 · Les pièges du Maghrébin, en résumé', tb(['Idée', 'Chez toi', 'Au Caire'], [
+      ['j\'écris', dz ? 'nekteb' : 'kanekteb', 'baktib'], ['nous écrivons', dz ? 'nektbu' : 'kanektbu', 'biniktib'],
+      ['il a écrit', 'kteb', 'katab'], ['elle a écrit', 'ketbet', 'katabit'], ['j\'écrirai', dz ? 'rāḥ nekteb' : 'ghādi nekteb', '7aktib'],
+      ['ce n\'est pas…', 'machi', 'mich'], ['je veux', dz ? 'n7ab' : 'bghit', '3āyiz / 3ayza']])));
   }
   // Affiche la chadda (ˇ, U+030C) comme un vrai petit accent au-dessus de n'importe quelle lettre
   function decorate(root) {

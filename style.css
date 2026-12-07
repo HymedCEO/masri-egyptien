@@ -427,3 +427,17 @@ main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:au
 #ptr.spin span{display:inline-block;animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .idk{margin-top:8px;min-height:40px;padding:8px;font-size:14px;color:var(--muted)}
+/* ---------- Le cours ---------- */
+.lesson summary{cursor:pointer;list-style:none;font-family:'Marcellus',Georgia,serif;font-size:18px;color:var(--nile);display:flex;justify-content:space-between;gap:8px}
+.lesson summary::-webkit-details-marker{display:none}
+.lesson summary::after{content:'+';color:var(--gold);font-family:system-ui;font-weight:700}
+.lesson[open] summary::after{content:'–'}
+.lesson[open] summary{margin-bottom:6px}
+.lesson p{font-size:15px}
+.ctab th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--terra);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.ctab td{padding:6px;font-size:14px}
+.ctab td:last-child{text-align:left;font-weight:700}
+.ct{margin-top:10px;background:var(--sand2);border-radius:14px;padding:10px 10px 2px}
+.ct-h{font-weight:800;font-size:14px}
+.ct-h small{font-weight:500;color:var(--muted)}
+.ct .mtable{margin:4px 0}
