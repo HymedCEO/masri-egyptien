@@ -220,11 +220,61 @@
     },
     lvl: ['Les Cairotes ont été prévenus.', 'Pense à mettre ton CV à jour.', 'Ta mère a été informée par pigeon voyageur.', 'Le Sphinx t\'a vu passer.']
   };
+  // Rivalité Maroc–Algérie, toujours affectueuse : on taquine le joueur et son rival
+  function rival() {
+    const me = P(); if (!me) return null;
+    const list = [].concat(typeof remote !== 'undefined' && remote && remote.players ? Object.entries(remote.players).map(([id, x]) => Object.assign({ id }, x)) : [], Object.values(DB.profiles || {}));
+    const r = list.find(x => x.id !== me.id && x.lang && x.lang !== me.lang) || list.find(x => x.id !== me.id);
+    return r ? { name: r.name, xp: r.xp || 0 } : null;
+  }
+  const RIV = () => { const r = rival(); return r ? r.name : (P() && P().lang === 'ma' ? 'L\'Algérien de service' : 'La Marocaine de service'); };
+  Object.assign(LOL, {
+    'ma.ok': [
+      () => 'Juste ! Point pour le Maroc. Côté Algérie, on dit que c\'était facile.',
+      () => 'Bravo ! Encore une victoire marocaine. Les Algériens demandent la VAR.',
+      () => 'Réponse parfaite, digne d\'un zellige : chaque pièce à sa place.',
+      () => 'Tu parles égyptien avec l\'élégance d\'un caftan de mariage.',
+      () => 'Juste ! Aussi bien roulé qu\'un couscous du vendredi. Marocain, évidemment. (Les Algériens contestent.)',
+      () => `${RIV()} vient de renverser son thé à la menthe. De jalousie.`,
+      () => 'Les Marocains négocient même avec les mots. Et ils gagnent.'
+    ],
+    'ma.ko': [
+      () => 'Raté ! Quelque part, un Algérien applaudit. Trop fort.',
+      () => 'Ma3lech ! Même les Lions de l\'Atlas ratent un penalty de temps en temps.',
+      () => 'Faux. Ton darija a encore glissé un « wakha » quelque part.',
+      () => `${RIV()} a tout vu. Prépare-toi à en entendre parler au dîner.`,
+      () => 'Pas encore : au Maroc on dit « mazal », au Caire « lissa ». Même combat.',
+      () => 'Raté. Les Algériens ne sont pas meilleurs, ils parlent juste plus fort.',
+      () => 'Ma3lech : un Marocain ne se trompe jamais, il « improvise ».'
+    ],
+    'dz.ok': [
+      () => 'Juste ! Point pour l\'Algérie. Côté Maroc, on dit que c\'était facile.',
+      () => 'Bravo ! Encore une victoire algérienne. Les Marocains demandent la VAR.',
+      () => 'Un Algérien qui a raison du premier coup. Encadre-le. (Il le savait déjà.)',
+      () => 'Tu avais déjà le nif, maintenant tu as l\'accent du Caire.',
+      () => 'Juste ! Ce couscous-là est algérien. Ne laisse personne dire le contraire.',
+      () => `${RIV()} vient de poser son thé : le danger est réel.`
+    ],
+    'dz.ko': [
+      () => 'Raté ! Quelque part, une Marocaine applaudit. Très poliment. Trop poliment.',
+      () => 'Ma3lech ! Même les Fennecs ratent un penalty de temps en temps.',
+      () => 'Faux. Ton darija a encore glissé un « wech » quelque part.',
+      () => 'Ton algérien a repris le dessus. Normal : il parle toujours plus fort.',
+      () => `${RIV()} a tout vu. Le dîner va être long.`,
+      () => 'Raté. Un Algérien ne se trompe jamais : c\'est la question qui était mal posée.',
+      () => 'Faux. Même le couscous marocain aurait trouvé. C\'est dire.'
+    ],
+    both: [
+      () => 'Marocains, Algériens : au Caire, tout le monde vous comprendra grâce aux films. L\'inverse, c\'est une autre histoire.',
+      () => 'Le Caire réconcilie tout le monde : ici, le meilleur couscous, c\'est le koshari. Ne le répétez à personne.'
+    ]
+  });
   const LOL_SEEN = [];
   function lol(list) {
     if (!list || !list.length) return '';
-    let pool = list.filter(x => !LOL_SEEN.includes(x)); if (!pool.length) pool = list;
-    const x = pool[Math.floor(Math.random() * pool.length)];
+    const pool = list.filter(x => !LOL_SEEN.includes(x));
+    // tout a déjà servi : on reprend la plus ancienne
+    const x = pool.length ? pool[Math.floor(Math.random() * pool.length)] : list.slice().sort((a, b) => LOL_SEEN.lastIndexOf(a) - LOL_SEEN.lastIndexOf(b))[0];
     LOL_SEEN.push(x); if (LOL_SEEN.length > 40) LOL_SEEN.shift();
     return typeof x === 'function' ? x() : x;
   }
@@ -237,6 +287,7 @@
     if (/Pas de souci/.test(content)) t = lol(LOL.skip);
     else if (ok && S.lastFirst && LOL.combo[S.combo]) t = LOL.combo[S.combo]();
     else if (ok && S.lastNew && Math.random() < 0.6) t = lol(LOL.new);
+    else if (Math.random() < 0.3) t = lol((LOL[((P() && P().lang) || 'dz') + (ok ? '.ok' : '.ko')] || []).concat(Math.random() < 0.15 ? LOL.both : []));
     else t = lol((LOL[(ok ? 'ok.' : 'ko.') + ctx] || []).concat(ok ? LOL.ok : LOL.ko));
     return t ? `<div class="joke">${esc(t)}</div>` : '';
   }
@@ -2015,6 +2066,14 @@
   new MutationObserver(() => { decorate(app); levelScript(app); }).observe(app, { childList: true, subtree: true, characterData: false });
 
   // ================= Fin de série =================
+  function duelLine(p) {
+    const r = rival(); if (!r) return '';
+    const d = p.xp - r.xp, me = p.lang === 'ma' ? 'le Maroc' : 'l\'Algérie';
+    const t = d > 0 ? `🏆 Tu mènes de ${d} XP sur ${r.name}. Le couscous appartient à ${me}… jusqu'à la prochaine série.`
+      : d < 0 ? `😤 ${r.name} te devance de ${-d} XP. Le couscous est en danger : une série de plus ?`
+      : `🤝 Égalité parfaite avec ${r.name}. Le couscous est partagé. Pour l'instant.`;
+    return `<p class="duel">${esc(t)}</p>`;
+  }
   function finish() {
     const p = P(), n = S.items.length, ratio = S.score / n, got = [];
     const before = levelOf(p.xp - S.xp);
@@ -2055,7 +2114,7 @@
     app.innerHTML = `${confetti}<div class="body"><section class="card end">${starsMsg}
         <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
           <div class="endnum"><b data-count="${S.score}">0</b><small>/ ${n}</small><span>${pct} %</span></div></div>
-        <p class="lead">${msg}</p>
+        <p class="lead">${msg}</p>${duelLine(p)}
         <div class="xpwin">+<span data-count="${S.xp}">0</span> XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
         <div class="estats">${stats.map(([i, v, t]) => `<div><span>${i}</span><b>${v}</b><small>${t}</small></div>`).join('')}</div>
         ${savedHtml}

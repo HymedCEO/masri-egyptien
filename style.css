@@ -720,3 +720,4 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .heard .hlat{margin-top:2px}
 .heard .idle{display:block;font-size:13px;color:var(--terra);margin-top:4px}
 .dif .dlat{display:block;font-size:15px;letter-spacing:.02em;margin-top:2px;color:var(--ink)}
+.duel{font-size:14px;font-weight:700;color:var(--nile);margin:4px 0 8px}
