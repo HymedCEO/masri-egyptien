@@ -57,6 +57,8 @@
     for (const k of Object.keys(b.progress || {})) { const x = (a.progress || {})[k], y = b.progress[k]; if (x && y && (y.ok + y.ko) > (x.ok + x.ko)) m.progress[k] = y; }
     m.srs = Object.assign({}, b.srs, a.srs);
     for (const k of Object.keys(b.srs || {})) { const x = (a.srs || {})[k], y = b.srs[k]; if (x && y && ((y.n || 0) > (x.n || 0) || ((y.n || 0) === (x.n || 0) && y.due > x.due))) m.srs[k] = y; }
+    m.speed = Object.assign({}, b.speed, a.speed);
+    for (const k of Object.keys(b.speed || {})) { const x = (a.speed || {})[k], y = b.speed[k]; if (x && y && (y.n || 0) > (x.n || 0)) m.speed[k] = y; }
     m.last = Object.assign({}, b.last, a.last);
     for (const k of Object.keys(b.last || {})) m.last[k] = Math.max((a.last || {})[k] || 0, b.last[k] || 0);
     m.updated = Math.max(a.updated || 0, b.updated || 0);
@@ -121,7 +123,7 @@
     mots50: { i: '📚', t: '50 mots', d: 'Maîtriser 50 mots de vocabulaire.' },
     mots150: { i: '🧠', t: '150 mots', d: 'Maîtriser 150 mots de vocabulaire.' },
     verbes20: { i: '🏃', t: '20 verbes', d: 'Maîtriser 20 verbes.' },
-    eclair: { i: '⚡', t: 'Éclair', d: 'Dix bonnes réponses en moins de 3 secondes chacune.' },
+    eclair: { i: '⚡', t: 'Éclair', d: 'Dix bonnes réponses d\'affilée en moins de 5 secondes chacune.' },
     days3: { i: '📅', t: 'Trois jours', d: 'Jouer trois jours de suite.' },
     days7: { i: '🗓️', t: 'Une semaine', d: 'Jouer sept jours de suite.' },
     half: { i: '🐪', t: 'Mi-parcours', d: 'Valider cinq étapes du parcours.' },
@@ -331,9 +333,10 @@
     if (step === -1) {
       app.innerHTML = `<div class="body wow"><div class="wow-hero">${rosette()}<div class="calli wow-calli" lang="ar" dir="rtl">مصري</div>
           <div class="wow-title">Masri</div><div class="wow-sub">L'arabe du Caire, depuis ${L().name === 'marocain' ? 'le marocain' : 'l\'algérien'}</div></div>
-          <p class="wow-hello">Ahlan wa sahlan, ${esc(p.name)}</p></div>
+          <p class="wow-hello">Ahlan wa sahlan, ${esc(p.name)}</p><button class="notme" id="notme">Ce n'est pas toi ? Changer de joueur</button></div>
         <div class="obar wow-go"><button class="btn primary" id="n">Découvrir la méthode</button></div>`;
       document.getElementById('n').onclick = () => go(0);
+      document.getElementById('notme').onclick = () => obEnd(() => { DB.active = null; save(); OB = null; welcome(); });
       return;
     }
     if (step === 0) {
@@ -510,13 +513,14 @@
     if (tab === 'dash') {
       const nu = nextUp(p), mv = masteredOf(VOC()), mb = masteredOf(VERB()), mc = conjMastered();
       const knownOf = list => list.filter(x => { const c = srsGet(x.id); return c && c.box >= 1; }).length;
-      const stat = (n, tot, u, k) => `<span class="act-s">${ring(k == null ? n : k, tot)}<small>${k == null ? `${n}/${tot} ${u}` : `<b>${k}</b>/${tot} ${u} connus<br>${n} maîtrisé${n > 1 ? 's' : ''}`}</small></span>`;
+      const fastOf = list => list.filter(x => { const sp = (p.speed || {})[x.id]; return sp && sp.lastOk && sp.last < 5; }).length;
+      const stat = (n, tot, u, k, f) => `<span class="act-s">${ring(k == null ? n : k, tot)}<small>${k == null ? `${n}/${tot} ${u}` : `<b>${k}</b>/${tot} ${u} connus<br>${n} maîtrisé${n > 1 ? 's' : ''} · ${f || 0} ⚡`}</small></span>`;
       body = `<section class="card stats">
           <div class="lvl"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${p.xp} XP</span></div>
           <div class="kpis"><div><b>🔥 ${streakOf(p)}</b><span>jour${streakOf(p) > 1 ? 's' : ''}</span></div><div><b>⭐ ${totalStars(p)}</b><span>étoiles</span></div><div><b>🏅 ${p.badges.length}</b><span>badges</span></div></div>
         </section>
         <button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>
-        <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes'))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
+        <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC()), fastOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB()), fastOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes'))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
         <div class="minirow"><button class="mixbtn act" data-act="mix">🎲 <b>Tout mélangé</b></button><button class="boardline" id="bl">🏆 <span id="blt">Classement…</span></button></div>`;
     } else if (tab === 'sit') {
       body = `<div class="tab-h"><h2>Mise en situation</h2><p class="muted">Quand tu connais les mots et les verbes, passe aux phrases.</p></div>
@@ -769,12 +773,24 @@
   function resumeSession() { S = DB.session; if (S.doneIdx === S.i) S.i++; if (S.i >= S.items.length) return finish(); render(); }
   function topbar() {
     return `<div class="topbar qbar"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="progress"><span style="width:${(S.i / S.items.length) * 100}%"></span></div>
-      <div class="count">${S.i + 1}/${S.items.length}</div><div class="score">${S.combo >= 2 ? `<span class="combo">🔥x${S.combo}</span>` : ''}+${S.xp}</div></div>
+      <div class="count">${S.i + 1}/${S.items.length}</div><span class="sw fast" id="sw">0 s</span><div class="score">${S.combo >= 2 ? `<span class="combo">🔥x${S.combo}</span>` : ''}+${S.xp}</div></div>
       ${S.step != null ? `<div class="steptag">${PATH[S.step].icon} Étape ${S.step + 1} · ${esc(PATH[S.step].t)}</div>` : ''}`;
   }
+  // Chronomètre de chaque question (temps de réponse = indicateur du « par cœur »)
+  let watch = null;
+  function startWatch() {
+    clearInterval(watch); S.qStart = Date.now(); S.lastSpeed = null;
+    watch = setInterval(() => {
+      const el = document.getElementById('sw'); if (!el || !S || S.lastSpeed) return;
+      const dt = (Date.now() - S.qStart) / 1000; el.textContent = Math.floor(dt) + ' s';
+      el.className = 'sw ' + (dt < 5 ? 'fast' : dt < 10 ? 'quick' : 'slow');
+    }, 250);
+  }
+  const fmtS = dt => (Math.round(dt * 10) / 10).toLocaleString('fr-FR') + ' s';
   function render() {
     const it = S.items[S.i], q = findItem(it);
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
+    startWatch();
     if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 12) renderConjW(q, it.tense, it.person); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
     else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else renderConj(q, it.tense, it.person);
     document.getElementById('quit').onclick = () => { stopTimer(); persist(); home(); };
@@ -788,6 +804,17 @@
     if (ok && firstTry) { S.score++; S.combo++; S.best = Math.max(S.best, S.combo); g = 10 + Math.min(10, 2 * (S.combo - 1)); }
     else if (ok) g = 3;
     else if (firstTry) S.combo = 0;
+    // Vitesse : ⚡ moins de 5 s = +5 XP, 🔥 moins de 10 s = +2 XP ; chaque temps est gardé pour mesurer le par cœur
+    if (firstTry && S.qStart) {
+      const dt = (Date.now() - S.qStart) / 1000, sb = ok ? (dt < 5 ? 5 : dt < 10 ? 2 : 0) : 0;
+      g += sb; S.lastSpeed = { dt, sb, ok };
+      (S.times = S.times || []).push({ dt, ok });
+      const key = String(id).replace(/:w$/, ''); p.speed = p.speed || {};
+      const sp = p.speed[key] || { n: 0, fast: 0 };
+      sp.n++; sp.last = Math.round(dt * 10) / 10; sp.lastOk = ok; if (ok) { sp.best = Math.min(sp.best || 999, sp.last); if (dt < 5) sp.fast++; }
+      p.speed[key] = sp;
+      S.fastRun = ok && dt < 5 ? (S.fastRun || 0) + 1 : 0; if (S.fastRun >= 10) addBadge(p, 'eclair');
+    }
     S.xp += g; p.xp += g; if (firstTry) S.doneIdx = S.i;
     const t = today(); if (p.lastDay !== t) { p.days = p.lastDay === yesterday() ? p.days + 1 : 1; p.lastDay = t; }
     if (S.best >= 5) addBadge(p, 'combo5'); if (S.best >= 10) addBadge(p, 'combo10');
@@ -804,7 +831,9 @@
   // La correction s'ouvre dans un panneau du bas : contenu qui défile à l'intérieur, boutons toujours visibles
   function feedback(content, actions) {
     const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fbs">${content}</div><div class="fba">${actions}</div>`;
+    const v = S && S.lastSpeed, chip = !v ? '' : v.ok ? (v.sb === 5 ? `<div class="spd fast">⚡ Éclair · ${fmtS(v.dt)} · +5 XP · par cœur !</div>` : v.sb === 2 ? `<div class="spd quick">🔥 Rapide · ${fmtS(v.dt)} · +2 XP</div>` : `<div class="spd slow">⏱ ${fmtS(v.dt)} · juste, mais encore réfléchi</div>`) : `<div class="spd slow">⏱ ${fmtS(v.dt)}</div>`;
+    const sw = document.getElementById('sw'); if (sw && v) { sw.textContent = fmtS(v.dt); sw.className = 'sw ' + (v.dt < 5 ? 'fast' : v.dt < 10 ? 'quick' : 'slow'); }
+    fb.innerHTML = `<div class="fbs">${chip}${content}</div><div class="fba">${actions}</div>`;
     fb.classList.add('open'); app.classList.add('answered'); return fb;
   }
   const nextLabel = () => S.i + 1 < S.items.length ? 'Continuer' : 'Voir mon résultat';
@@ -1086,7 +1115,7 @@
       const o = k == null ? null : opts[k], ok = !!(o && o.ok);
       if (cfg.srs) srsUpdate(cfg.srs, 'qcm', ok);
       let g = answer(cfg.id, ok, true);
-      if (ok) { const b = speedBonus(); g += b; S.xp += b; P().xp += b; save(); refreshTop(); } else { S.fast = 0; S.mistakes.push(cfg.mistake); }
+      if (!ok) S.mistakes.push(cfg.mistake);
       app.querySelectorAll('.opt').forEach((el, i) => { el.classList.add('done'); if (opts[i].ok) el.classList.add('good'); else if (i === k) el.classList.add('bad'); });
       if (cfg.say) cfg.say();
       const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : idk ? 'Pas de souci, voici la réponse.' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.srs ? srsLine(cfg.srs) : ''}${cfg.feedback(ok, o)}</div>`,
@@ -1478,19 +1507,29 @@
     const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
     const mistakes = S.mistakes.slice(), step = S.step, all = S.items.slice();
     const sv = Object.values(S.saved || {}), svOk = sv.filter(b => b >= 1).length;
-    const savedHtml = sv.length ? `<div class="saved big">📅 ${sv.length} mot${sv.length > 1 ? 's' : ''} et verbe${sv.length > 1 ? 's' : ''} enregistré${sv.length > 1 ? 's' : ''} dans ton calendrier : ${svOk} réussi${svOk > 1 ? 's' : ''}, ${sv.length - svOk} à revoir aujourd'hui.</div>` : '';
+    const T = S.times || [], okT = T.filter(t => t.ok), avg = T.length ? T.reduce((a, t) => a + t.dt, 0) / T.length : 0;
+    const fastN = okT.filter(t => t.dt < 5).length, quickN = okT.filter(t => t.dt >= 5 && t.dt < 10).length, rec = okT.length ? Math.min(...okT.map(t => t.dt)) : null;
+    const pct = Math.round(ratio * 100), C = 2 * Math.PI * 52;
+    const stats = [['🔥', S.best, 'combo max'], ['⚡', fastN, 'éclair < 5 s'], ['🏃', quickN, 'rapides < 10 s'], ['⏱', T.length ? fmtS(avg) : '—', 'temps moyen'], ['🚀', rec != null ? fmtS(rec) : '—', 'record'], ['📚', sv.length ? `${svOk}/${sv.length}` : n, sv.length ? 'mots réussis' : 'questions']];
+    const confetti = ratio >= 0.7 ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 30 }, (_, k) => `<i style="left:${(k * 29) % 100}%;animation-delay:${(k % 10) * 0.12}s;--r:${(k * 47) % 360}deg;background:${['#E2B656', '#B4472A', '#1F4E5F', '#F3D58A'][k % 4]}"></i>`).join('')}</div>` : '';
+    const savedHtml = '';
     const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l + ' → ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     app.className = 'shell';
-    app.innerHTML = `<div class="body"><section class="card end">${starsMsg}<div class="big">${S.score} / ${n}</div><p class="lead">${msg}</p>
-        <div class="xpwin">+${S.xp} XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
+    app.innerHTML = `${confetti}<div class="body"><section class="card end">${starsMsg}
+        <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
+          <div class="endnum"><b data-count="${S.score}">0</b><small>/ ${n}</small><span>${pct} %</span></div></div>
+        <p class="lead">${msg}</p>
+        <div class="xpwin">+<span data-count="${S.xp}">0</span> XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
+        <div class="estats">${stats.map(([i, v, t]) => `<div><span>${i}</span><b>${v}</b><small>${t}</small></div>`).join('')}</div>
         ${savedHtml}
         ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » !</div>` : ''}
-        ${got.length ? `<div class="label">Nouveaux badges</div><div class="badges">${got.map(id => `<div class="badge got"><span>${BADGES[id].i}</span><b>${esc(BADGES[id].t)}</b></div>`).join('')}</div>` : ''}
-        ${mistakes.length ? `<div class="label">À revoir</div><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul>` : ''}
-        <div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Refaire toute la série</button></div>
-        
-        <button class="btn gold" id="share">Défier quelqu'un avec mon score</button>
-        <button class="btn ghost" id="home">← Retour à l'accueil</button></section></div>`;
+        ${got.length ? `<div class="newb">${got.map(id => `<span>${BADGES[id].i} ${esc(BADGES[id].t)}</span>`).join('')}</div>` : ''}
+        ${mistakes.length ? `<details class="revd"><summary>À revoir (${mistakes.length})</summary><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul></details>` : ''}
+        <div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Tout refaire</button></div>
+        <div class="actions"><button class="btn ghost" id="home">← Accueil</button><button class="btn gold" id="share">Défier quelqu'un</button></div></section></div>`;
+    // Les compteurs défilent de 0 à leur valeur
+    app.querySelectorAll('[data-count]').forEach((el, k) => { const to = +el.dataset.count, t0 = performance.now() + 300 + k * 250, d = 1300;
+      const step = now => { const x = Math.min(1, Math.max(0, (now - t0) / d)); el.textContent = Math.round(to * (1 - Math.pow(1 - x, 3))); if (x < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
     if (mistakes.length) document.getElementById('redo').onclick = () => start(shuffle(mistakes), null);
     document.getElementById('redoall').onclick = () => start(shuffle(all), step);
     document.getElementById('share').onclick = shareScore;
