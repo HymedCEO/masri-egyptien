@@ -678,6 +678,13 @@
     return { i: '▶', t: 'Continuer : ' + c.t, s: c.s, go: c.go };
   }
 
+  // L'échelle des niveaux : où on en est, combien il en reste
+  function levelLadder() {
+    const p = P(), lv = levelOf(p.xp), T = TITLES[p.g === 'f' ? 'f' : 'm'];
+    sheet(`<h2>Les niveaux</h2><p class="muted">Tu as <b>${p.xp} XP</b>. Chaque bonne réponse rapporte 10 à 20 XP, plus les bonus de vitesse et d'étoiles.</p>
+      <ol class="ladder">${LEVELS.map((x, k) => `<li class="${k < lv ? 'done' : k === lv ? 'cur' : ''}"><span>${k < lv ? '✓' : k === lv ? '📍' : k + 1}</span><b>${esc(T[k])}</b><small>${x} XP${k === lv && LEVELS[k + 1] ? ` · encore ${LEVELS[k + 1] - p.xp}` : ''}</small></li>`).join('')}</ol>
+      <button class="btn primary" id="lclose">OK</button>`, o => { o.querySelector('#lclose').onclick = closeSheet; });
+  }
   function sheet(html, bind) {
     closeSheet();
     const o = document.createElement('div'); o.className = 'overlay'; o.id = 'sheet';
@@ -757,7 +764,8 @@
       const fastOf = list => list.filter(x => { const sp = (p.speed || {})[x.id]; return sp && sp.lastOk && sp.last < 5; }).length;
       const stat = (n, tot, u, k, f) => `<span class="act-s">${ring(k == null ? n : k, tot)}<small>${k == null ? `${n}/${tot} ${u}` : `<b>${k}</b>/${tot} ${u} connus<br>${n} maîtrisé${n > 1 ? 's' : ''} · ${f || 0} ⚡`}</small></span>`;
       body = `<section class="card stats">
-          <div class="lvl"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${p.xp} XP</span></div>
+          <button class="lvl" id="lvlb"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${next ? `${p.xp - cur}<small>/${next - cur} XP</small>` : `${p.xp} XP`}</span></button>
+          <div class="lvl-next"><em>${next ? `Encore <b>${next - p.xp} XP</b> pour devenir « ${esc(TITLES[p.g === 'f' ? 'f' : 'm'][lv + 1])} »` : 'Niveau maximum : tu es Cairote pour de bon !'}</em><span>›</span></div>
           <div class="kpis"><div><b>🔥 ${streakOf(p)}</b><span>jour${streakOf(p) > 1 ? 's' : ''}</span></div><div><b>⭐ ${totalStars(p)}</b><span>étoiles</span></div><div><b>🏅 ${p.badges.length}</b><span>badges</span></div></div>
         </section>
         <div class="ctaw"><button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>${hasResume(p) ? '<button class="ctax" id="ctax" aria-label="Annuler la série en cours">✕</button>' : ''}</div>
@@ -801,6 +809,7 @@
       document.getElementById('cta').onclick = () => nextUp(p).go();
       const cx = document.getElementById('ctax'); if (cx) cx.onclick = cancelSeries;
       document.getElementById('bl').onclick = () => home('scores');
+      document.getElementById('lvlb').onclick = levelLadder;
       drawBoardLine();
     } else if (tab === 'sit') {
       app.querySelectorAll('.stp').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!stepUnlocked(k)) return toast(`Valide d'abord l'étape ${k} pour ouvrir celle-ci.`); startStep(k); });
