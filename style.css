@@ -253,3 +253,4 @@ body{background-image:none}
 .mtable td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .mtable td:last-child{text-align:right}
 .mtable .spk{display:inline-grid;margin-left:6px;vertical-align:middle}
+@media (prefers-color-scheme: dark){.arch{background-color:#173B47}.arch h1{color:#F6EBD6}}
