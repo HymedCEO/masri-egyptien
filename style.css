@@ -769,3 +769,8 @@ html[data-theme=dark] .lore{background:linear-gradient(135deg,#4A3A15,#3A2C0E);c
 .ans .fr{display:block;font-size:15px}
 .bubble{font-size:16px}
 .fbx[hidden]{display:none}
+.saga{margin:6px 0;background:linear-gradient(135deg,#FFF3D1,#F9E2A6);color:#3B2A0C;border-radius:14px;padding:8px 12px;text-align:left}
+.saga summary{font-weight:800;cursor:pointer;font-size:15px}
+.saga p{margin:6px 0 2px;font-size:15px;line-height:1.35}
+.saga small{color:#8A6A2A;font-weight:700;font-size:11px}
+html[data-theme=dark] .saga{background:linear-gradient(135deg,#4A3A15,#3A2C0E);color:#FBE8B8}

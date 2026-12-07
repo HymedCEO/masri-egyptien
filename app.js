@@ -47,7 +47,7 @@
     if (!a) return Object.assign(newProfile(b.id, b.name, b.lang, b.g), b);
     if (!b) return a;
     const m = Object.assign({}, b, a);
-    for (const k of ['xp', 'sessions', 'bestCombo']) m[k] = Math.max(a[k] || 0, b[k] || 0);
+    for (const k of ['xp', 'sessions', 'bestCombo', 'saga']) m[k] = Math.max(a[k] || 0, b[k] || 0);
     const newer = (a.updated || 0) >= (b.updated || 0) ? a : b;
     m.days = newer.days; m.lastDay = newer.lastDay; m.name = newer.name; m.lang = newer.lang; m.g = newer.g;
     m.badges = Array.from(new Set([].concat(a.badges || [], b.badges || [])));
@@ -270,13 +270,21 @@
     ]
   });
   const LOL_SEEN = [];
+  // Les blagues du fichier data-blagues.js s'ajoutent aux nôtres ; {rival}, {moi}, {e}, {pays}, {paysRival} sont remplacés
+  const PAYS = l => l === 'ma' ? 'le Maroc' : 'l\'Algérie';
+  function fillJ(t) {
+    const me = P() || {}, r = rival();
+    return String(t).replace(/\{rival\}/g, RIV()).replace(/\{moi\}/g, me.name || 'toi').replace(/\{e\}/g, G('', 'e'))
+      .replace(/\{paysRival\}/g, PAYS(me.lang === 'ma' ? 'dz' : 'ma')).replace(/\{pays\}/g, PAYS(me.lang));
+  }
+  function pool(key, sub) { const B = window.BLAGUES || {}; const a = sub ? (LOL[key] || {})[sub] : LOL[key], b = sub ? (B[key] || {})[sub] : B[key]; return [].concat(a || [], b || []); }
   function lol(list) {
     if (!list || !list.length) return '';
-    const pool = list.filter(x => !LOL_SEEN.includes(x));
+    const fresh = list.filter(x => !LOL_SEEN.includes(x));
     // tout a déjà servi : on reprend la plus ancienne
-    const x = pool.length ? pool[Math.floor(Math.random() * pool.length)] : list.slice().sort((a, b) => LOL_SEEN.lastIndexOf(a) - LOL_SEEN.lastIndexOf(b))[0];
-    LOL_SEEN.push(x); if (LOL_SEEN.length > 40) LOL_SEEN.shift();
-    return typeof x === 'function' ? x() : x;
+    const x = fresh.length ? fresh[Math.floor(Math.random() * fresh.length)] : list.slice().sort((a, b) => LOL_SEEN.lastIndexOf(a) - LOL_SEEN.lastIndexOf(b))[0];
+    LOL_SEEN.push(x); if (LOL_SEEN.length > 120) LOL_SEEN.shift();
+    return fillJ(typeof x === 'function' ? x() : x);
   }
   const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj', 6: 'conj', 9: 'conj' })[k] || 'mot';
   // La petite phrase de la correction : palier de combo, mot découvert, puis selon l'exercice
@@ -284,12 +292,12 @@
     if (!S) return '';
     const it = S.items[S.i] || {}, ctx = ctxOf(it.kind), ok = !!S.lastOk;
     let t;
-    if (/Pas de souci/.test(content)) t = lol(LOL.skip);
+    if (/Pas de souci/.test(content)) t = lol(pool('skip'));
     else if (ok && S.lastFirst && LOL.combo[S.combo]) t = LOL.combo[S.combo]();
-    else if (ok && S.lastNew && Math.random() < 0.6) t = lol(LOL.new);
+    else if (ok && S.lastNew && Math.random() < 0.6) t = lol(pool('new'));
     else if (ok && S.lastSpeed && S.lastSpeed.sb === 5 && Math.random() < 0.3) { const q = lol(LOL.fast); t = `⚡ Réponse éclair : ${q}. Les Cairotes n'ont même pas eu le temps de klaxonner.`; }
-    else if (Math.random() < 0.3) t = lol((LOL[((P() && P().lang) || 'dz') + (ok ? '.ok' : '.ko')] || []).concat(Math.random() < 0.15 ? LOL.both : []));
-    else t = lol((LOL[(ok ? 'ok.' : 'ko.') + ctx] || []).concat(ok ? LOL.ok : LOL.ko));
+    else if (Math.random() < 0.3) t = lol(pool(((P() && P().lang) || 'dz') + (ok ? '.ok' : '.ko')).concat(Math.random() < 0.15 ? LOL.both : []));
+    else t = lol(pool((ok ? 'ok.' : 'ko.') + ctx).concat(pool(ok ? 'ok' : 'ko')));
     return t ? esc(t) : '';
   }
   function addBadge(p, id, got) { if (!p.badges.includes(id)) { p.badges.push(id); got && got.push(id); } }
@@ -2152,7 +2160,10 @@
     if (!p.daily || p.daily.day !== dayN()) p.daily = { day: dayN(), n: 0 }; p.daily.n++;
     p.updated = Date.now(); DB.session = null; save(); push();
     const lvUp = levelOf(p.xp) > before;
-    const msg = lol(LOL.end[ratio === 1 ? 'perfect' : ratio >= 0.7 ? 'good' : ratio >= 0.4 ? 'mid' : 'low']);
+    const msg = lol(pool('end', ratio === 1 ? 'perfect' : ratio >= 0.7 ? 'good' : ratio >= 0.4 ? 'mid' : 'low'));
+    // La guerre du couscous : un épisode par série terminée
+    const SAGA = (window.BLAGUES && window.BLAGUES.saga) || [], ep = p.saga || 0;
+    const saga = SAGA.length ? fillJ(SAGA[ep % SAGA.length]) : ''; if (SAGA.length) { p.saga = ep + 1; save(); }
     const mistakes = S.mistakes.slice(), step = S.step, all = (S.origin || S.items).slice();
     const sv = Object.values(S.saved || {}), svOk = sv.filter(b => b >= 1).length;
     const T = S.times || [], okT = T.filter(t => t.ok), avg = T.length ? T.reduce((a, t) => a + t.dt, 0) / T.length : 0;
@@ -2167,10 +2178,11 @@
         <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
           <div class="endnum"><b data-count="${S.score}">0</b><small>/ ${n}</small><span>${pct} %</span></div></div>
         <p class="lead">${msg}</p>${duelLine(p)}
+        ${saga ? `<details class="saga"><summary>📺 La guerre du couscous · épisode ${(ep % SAGA.length) + 1}</summary><p>${esc(saga.replace(/^Épisode \d+ · /, ''))}</p><small>🚕 Raconté par 3amm Sayed · la suite à la prochaine série</small></details>` : ''}
         <div class="xpwin">+<span data-count="${S.xp}">0</span> XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
         <div class="estats">${stats.map(([i, v, t]) => `<div><span>${i}</span><b>${v}</b><small>${t}</small></div>`).join('')}</div>
         ${savedHtml}
-        ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » ! ${esc(lol(LOL.lvl))}</div>` : ''}
+        ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » ! ${esc(lol(pool('lvl')))}</div>` : ''}
         ${got.length ? `<div class="newb">${got.map(id => `<span>${BADGES[id].i} ${esc(BADGES[id].t)}</span>`).join('')}</div>` : ''}
         ${mistakes.length ? `<details class="revd"><summary>À revoir (${mistakes.length})</summary><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul></details>` : ''}
         <div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Tout refaire</button></div>
