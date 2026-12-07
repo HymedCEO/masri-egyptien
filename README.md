@@ -2,6 +2,10 @@
 
 Petite application web (PWA) pour s'entraîner à l'arabe égyptien du Caire quand on parle déjà le darija algérien ou marocain. Elle fonctionne hors ligne une fois installée, sur Android comme sur iPhone.
 
+## L'interface
+
+Une vraie app sans défilement : 4 onglets en bas (Accueil, Situations, Scores, Profil). L'accueil est un tableau de bord avec le niveau, la série de jours, un bouton « Continuer » qui propose l'exercice suivant selon la méthode, et 4 tuiles (mots, verbes, conjugaison, prix). Chaque tuile a une courte description et un bouton ⓘ pour l'explication complète ; les réglages s'ouvrent dans un panneau du bas. Pendant un exercice, la correction s'affiche dans un panneau du bas avec le bouton « Continuer » toujours visible.
+
 ## La méthode : les mots, puis la conjugaison, puis les phrases
 
 Un sélecteur permet de choisir sa langue de départ : **algérien** ou **marocain**. Les explications comparent toujours avec cette langue.

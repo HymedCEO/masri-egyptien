@@ -205,7 +205,8 @@
     const card = (id, name, lang, p) => `<button class="who" data-id="${id}"><span class="who-flag">${LANGS[lang].flag}</span><span class="who-name">${esc(name)}</span><span class="who-sub">${p ? `Niveau ${levelOf(p.xp) + 1} · ${p.xp} XP` : 'Parle ' + LANGS[lang].name}</span></button>`;
     const presets = PRESETS.map(pr => card(pr.id, pr.name, pr.lang, DB.profiles[pr.id])).join('');
     const others = Object.values(DB.profiles).filter(p => !PRESETS.some(pr => pr.id === p.id)).map(p => card(p.id, p.name, p.lang, p)).join('');
-    app.innerHTML = hero + `
+    app.className = 'shell';
+    app.innerHTML = `<div class="body">` + hero + `
       <section class="card intro">
         <h2>Ahlan wa sahlan !</h2>
         <p>Masri t'apprend à parler comme au Caire en partant de <b>ta</b> langue, l'algérien ou le marocain. Tu suis un parcours en dix étapes, tu gagnes des points, des étoiles et des badges, et après chaque réponse tu as l'explication de grammaire.</p>
@@ -214,7 +215,7 @@
       <h3 class="sec">Qui es-tu ?</h3>
       <div class="whos">${presets}${others}</div>
       <button class="btn ghost" id="other">Je suis quelqu'un d'autre</button>
-      <div id="newp"></div>`;
+      <div id="newp"></div></div>`;
     app.querySelectorAll('.who').forEach(b => b.onclick = () => {
       const id = b.dataset.id;
       if (!DB.profiles[id]) { const pr = PRESETS.find(x => x.id === id); DB.profiles[id] = newProfile(id, pr.name, pr.lang, pr.g); }
@@ -236,111 +237,170 @@
     };
   }
 
-  // ================= Accueil =================
-  function home() {
-    S = null;
+  // ================= Accueil : 4 onglets, sans défilement =================
+  const TABS = [['dash', '🏠', 'Accueil'], ['sit', '🧭', 'Situations'], ['scores', '🏆', 'Scores'], ['me', '👤', 'Profil']];
+  const tabbar = cur => `<nav class="tabbar">${TABS.map(([id, i, t]) => `<button class="tab ${id === cur ? 'on' : ''}" data-tab="${id}"><i>${i}</i>${t}</button>`).join('')}</nav>`;
+  const hasResume = p => DB.session && DB.session.pid === p.id && DB.session.i < DB.session.items.length;
+  const conjMastered = () => Object.keys(P().progress).filter(k => /-(pres|past|fut)-/.test(k) && isMastered(k)).length;
+  const masteredOf = list => list.filter(x => isMastered(x.id)).length;
+  const ring = (n, tot) => { const pct = tot ? Math.round(n / tot * 100) : 0; return `<div class="ring" style="--p:${pct}"><span>${pct}%</span></div>`; };
+
+  // Les activités : texte court sur la tuile, texte complet dans l'info-bulle (ⓘ)
+  const ACTS = {
+    voc: { i: '📖', t: 'Les mots', d: () => `Mot ${L().name} → mot du Caire`, info: () => `Un mot en ${L().name}, le français dessous : tu as 8 secondes pour trouver le mot du Caire. Les mots sont tirés au hasard dans toutes les catégories, ou dans une seule si tu veux. Les mots ratés reviennent plus souvent.` },
+    verb: { i: '🔁', t: 'Les verbes', d: () => `Ton verbe → le verbe du Caire`, info: () => `Le verbe en ${L().name} au passé et au présent, avec le français dessous : trouve le verbe égyptien. Après la réponse, tu as la forme en fos7a et la racine.` },
+    conj: { i: '🧩', t: 'Conjugaison', d: () => 'La bonne forme : ana, inta, hiy̌a…', info: () => 'Un verbe, un temps (passé, présent avec bi-, futur avec 7a-) et une personne : choisis la bonne forme du Caire. La correction affiche tout le tableau du temps.' },
+    prix: { i: '💰', t: 'Les prix', d: () => 'Dire et comprendre un prix', info: () => 'Des prix tirés au hasard, à l\'infini. « Dire » : tu choisis comment annoncer le prix affiché. « Comprendre » : tu écoutes le vendeur et tu tapes le nombre.' },
+    ex1: { i: '💬', t: 'Traduire', d: () => `Phrase ${L().name} → égyptien`, info: () => `Une phrase en ${L().name} : choisis comment un Égyptien la dirait. Chaque réponse est expliquée, avec la règle de grammaire.` },
+    ex2: { i: '🧱', t: 'Construire', d: () => 'Français → phrase égyptienne', info: () => 'Une phrase en français : construis-la en égyptien en touchant les mots dans l\'ordre, sans tomber dans les mots pièges.' }
+  };
+  function mark(type) { const p = P(); p.last = p.last || {}; p.last[type] = Date.now(); save(); }
+  const GO = {
+    voc: cat => { mark('voc'); start(pick(VOC().filter(w => !cat || w.cat === cat), 20).map(w => ({ kind: 5, id: w.id })), null); },
+    verb: () => { mark('verb'); start(pick(VERB(), 12).map(v => ({ kind: 6, id: v.id })), null); },
+    conj: tense => { mark('conj'); start(genConj(12, tense), null); },
+    say: () => { mark('prix'); start(genPrices(10, 3), null); },
+    hear: () => { mark('prix'); start(genPrices(10, 4), null); },
+    ex1: () => { mark('sit'); start(pick(L().ex1(), 10).map(q => ({ kind: 1, id: q.id })), null); },
+    ex2: l => { mark('sit'); start(pick(L().ex2().filter(q => !l || q.level === l), 8).map(q => ({ kind: 2, id: q.id })), null); }
+  };
+  // Ce qu'on te propose de faire maintenant : la méthode (mots → verbes → conjugaison → phrases), en alternant
+  function nextUp(p) {
+    if (hasResume(p)) return { i: '▶', t: 'Reprendre ta série', s: `${DB.session.i} / ${DB.session.items.length} questions faites`, go: resumeSession };
+    const mv = masteredOf(VOC()), mb = masteredOf(VERB()), last = p.last || {};
+    const cands = [
+      { k: 'voc', ok: true, t: 'Les mots par cœur', s: '20 mots au hasard', go: () => GO.voc('') },
+      { k: 'verb', ok: mv >= 15, t: 'Les verbes', s: '12 verbes', go: GO.verb },
+      { k: 'conj', ok: mb >= 8, t: 'La conjugaison', s: '12 formes', go: () => GO.conj('') },
+      { k: 'sit', ok: mv >= 60 && mb >= 15, t: 'Mise en situation', s: 'Les phrases du parcours', go: () => { const k = PATH.findIndex((s, i) => stepUnlocked(i) && !(p.path[i] && p.path[i].stars)); startStep(k < 0 ? 0 : k); } }
+    ].filter(c => c.ok);
+    cands.sort((a, b) => (last[a.k] || 0) - (last[b.k] || 0));
+    const c = cands[0];
+    return { i: '▶', t: 'Continuer : ' + c.t, s: c.s, go: c.go };
+  }
+
+  function sheet(html, bind) {
+    closeSheet();
+    const o = document.createElement('div'); o.className = 'overlay'; o.id = 'sheet';
+    o.innerHTML = `<div class="sheet" role="dialog"><button class="sheet-x" aria-label="Fermer">✕</button>${html}</div>`;
+    o.onclick = e => { if (e.target === o || e.target.closest('.sheet-x')) closeSheet(); };
+    app.appendChild(o); bindSpeak(o); bind && bind(o);
+  }
+  function closeSheet() { const o = document.getElementById('sheet'); if (o) o.remove(); }
+  const chronoSwitch = () => `<label class="switch"><input type="checkbox" class="chr" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre</label>`;
+  const bindChrono = o => { const c = o.querySelector('.chr'); if (c) c.onchange = e => { DB.chrono = e.target.checked; save(); }; };
+  function infoSheet(k) { const a = ACTS[k]; sheet(`<div class="sh-h">${a.i} ${esc(a.t)}</div><p>${esc(a.info())}</p><button class="btn primary" id="sgo">Lancer</button>`, o => o.querySelector('#sgo').onclick = () => { closeSheet(); launch(k); }); }
+  function launch(k) {
+    const a = ACTS[k], head = `<div class="sh-h">${a.i} ${esc(a.t)}</div><p class="muted">${esc(a.info())}</p>`;
+    if (k === 'voc') sheet(head + `<label class="field">Catégorie <select id="vcat"><option value="">Toutes les catégories</option>${cats(VOC()).map(c => `<option>${esc(c)}</option>`).join('')}</select></label>${chronoSwitch()}<button class="btn primary" id="govoc">Lancer 20 mots</button>`,
+      o => { bindChrono(o); o.querySelector('#govoc').onclick = () => { const c = o.querySelector('#vcat').value; closeSheet(); GO.voc(c); }; });
+    else if (k === 'verb') sheet(head + chronoSwitch() + `<button class="btn primary" id="goverb">Lancer 12 verbes</button>`, o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { closeSheet(); GO.verb(); }; });
+    else if (k === 'conj') sheet(head + `<label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${chronoSwitch()}
+      <div class="actions"><button class="btn ghost" id="tables">📋 Tableaux</button><button class="btn primary" id="goconj">Lancer 12 formes</button></div>`,
+      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value; closeSheet(); GO.conj(t); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; });
+    else if (k === 'prix') sheet(head + `<div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre</button></div><button class="btn ghost" id="money">💷 L'argent en Égypte</button>`,
+      o => { o.querySelector('#say').onclick = () => { closeSheet(); GO.say(); }; o.querySelector('#hear').onclick = () => { closeSheet(); GO.hear(); }; o.querySelector('#money').onclick = () => { closeSheet(); moneyInfo(); }; });
+    else if (k === 'ex1') sheet(head + `<button class="btn primary" id="go1">Lancer 10 phrases</button>`, o => o.querySelector('#go1').onclick = () => { closeSheet(); GO.ex1(); });
+    else if (k === 'ex2') sheet(head + `<label class="field">Niveau <select id="l2"><option value="0">Tous</option><option value="1">1 · simple</option><option value="2">2 · moyen</option><option value="3">3 · avancé</option></select></label><button class="btn primary" id="go2">Lancer 8 phrases</button>`,
+      o => o.querySelector('#go2').onclick = () => { const l = +o.querySelector('#l2').value; closeSheet(); GO.ex2(l); });
+  }
+  const actTile = (k, stat) => `<div class="act" data-act="${k}" role="button" tabindex="0"><button class="info" data-info="${k}" aria-label="En savoir plus">i</button>
+    <b class="act-t"><span class="act-i">${ACTS[k].i}</span>${esc(ACTS[k].t)}</b><span class="act-d">${esc(ACTS[k].d())}</span>${stat || ''}</div>`;
+  const bindActs = root => {
+    root.querySelectorAll('.act').forEach(el => el.onclick = e => { if (e.target.closest('.info')) return infoSheet(e.target.closest('.info').dataset.info); launch(el.dataset.act); });
+  };
+
+  function home(tab) {
+    S = null; stopTimer && stopTimer();
     const p = P(); if (!p) return welcome();
+    tab = tab || DB.tab || 'dash'; DB.tab = tab; save();
     const lv = levelOf(p.xp), next = LEVELS[lv + 1], cur = LEVELS[lv];
     const pct = next ? Math.round((p.xp - cur) / (next - cur) * 100) : 100;
-    const steps = PATH.map((s, k) => {
-      const st = p.path[k], open = stepUnlocked(k);
-      return `<button class="step ${open ? '' : 'locked'} ${st && st.stars ? 'done' : ''}" data-k="${k}" ${open ? '' : 'disabled'}>
-        <span class="step-n">${open ? s.icon : '🔒'}</span>
-        <span class="step-t"><span class="step-k">Étape ${k + 1}</span>${esc(s.t)}</span>
-        <span class="stars">${[0, 1, 2].map(i => `<span class="${st && st.stars > i ? 'on' : ''}">★</span>`).join('')}</span></button>`;
-    }).join('');
-    const resume = DB.session && DB.session.pid === p.id && DB.session.i < DB.session.items.length;
-    app.innerHTML = `
-      <header class="mini"><div class="calli sm" lang="ar" dir="rtl">مصري</div>
-        <div><div class="hello">Ahlan, ${esc(p.name)} ${L().flag}</div><div class="ttl">${esc(title(p))}</div></div></header>
-      ${resume ? `<button class="card resume" id="resume"><b>▶ Reprendre ta série</b><span>${DB.session.i} / ${DB.session.items.length} questions faites${DB.session.step != null ? ' · Étape ' + (DB.session.step + 1) : ''}</span></button>` : ''}
-      <section class="card stats">
-        <div class="lvl"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${p.xp} XP</span></div>
-        <div class="kpis"><div><b>🔥 ${streakOf(p)}</b><span>jour${streakOf(p) > 1 ? 's' : ''} d'affilée</span></div>
-          <div><b>⭐ ${totalStars(p)}</b><span>étoiles sur 30</span></div><div><b>🏅 ${p.badges.length}</b><span>badges</span></div></div>
-        ${next ? `<div class="meta">Encore ${next - p.xp} XP pour devenir « ${esc(TITLES[p.g === 'f' ? 'f' : 'm'][lv + 1])} ».</div>` : '<div class="meta">Niveau maximum atteint, bravo !</div>'}
-      </section>
-      <h3 class="sec">Classement</h3>
-      <section class="card board" id="board"><p class="muted">Chargement des scores…</p></section>
-
-      <h3 class="sec">1 · Les mots par cœur</h3>
-      <section class="card ex"><div class="ex-num">Vocabulaire chrono ⏱️</div><h2>Trouve le mot égyptien</h2>
-        <p>Un mot en ${L().name}, le français dessous : tu as quelques secondes pour trouver le mot du Caire. Mots tirés au hasard dans toutes les catégories.</p>
-        ${mastery(VOC(), 'mots')}
-        <label class="field">Catégorie <select id="vcat"><option value="">Toutes les catégories</option>${cats(VOC()).map(c => `<option>${esc(c)}</option>`).join('')}</select></label>
-        <button class="btn primary" id="govoc">Lancer 20 mots</button></section>
-
-      <h3 class="sec">2 · Les verbes</h3>
-      <section class="card ex"><div class="ex-num">Verbes chrono ⏱️</div><h2>Trouve le verbe égyptien</h2>
-        <p>Le verbe en ${L().name} (passé · présent), le français dessous : trouve sa forme cairote.</p>
-        ${mastery(VERB(), 'verbes')}
-        <button class="btn primary" id="goverb">Lancer 12 verbes</button></section>
-
-      <h3 class="sec">3 · La conjugaison</h3>
-      <section class="card ex"><div class="ex-num">Conjugaison chrono ⏱️</div><h2>La bonne forme, la bonne personne</h2>
-        <p>Un verbe, un temps, une personne (ana, inta, inti…) : choisis la forme du Caire.</p>
-        <label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>
-        <button class="btn primary" id="goconj">Lancer 12 formes</button>
-        <button class="btn ghost" id="tables">📋 Voir les tableaux de conjugaison</button></section>
-
-      <h3 class="sec">4 · Les chiffres et les prix</h3>
-      <section class="card ex"><div class="ex-num">Les prix</div><h2>Chiffres et argent</h2>
-        <p>Des prix tirés au hasard, à l'infini : tu les dis, ou tu les comprends à l'oreille, comme au souk.</p>
-        <div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre un prix</button></div>
-        <button class="btn ghost" id="money">💷 Comment marche l'argent en Égypte ?</button></section>
-
-      <h3 class="sec">5 · Mise en situation</h3>
-      <p class="muted pad">Quand tu connais les mots et la conjugaison, passe aux phrases.</p>
-      <div class="path">${steps}</div>
-      <section class="card ex"><div class="ex-num">Phrases</div><h2>Du ${L().name} à l'égyptien</h2>
-        <p>Une phrase en ${L().name}, tu choisis comment un Égyptien la dirait.</p><button class="btn primary" id="go1">10 questions</button></section>
-      <section class="card ex"><div class="ex-num">Phrases</div><h2>Construire une phrase</h2>
-        <p>Une phrase en français, tu la construis en égyptien avec les bons mots.</p>
-        <label class="field">Niveau <select id="l2"><option value="0">Tous</option><option value="1">1 · simple</option><option value="2">2 · moyen</option><option value="3">3 · avancé</option></select></label>
-        <button class="btn primary" id="go2">8 phrases</button></section>
-      <h3 class="sec">Tes badges</h3>
-      <div class="badges">${Object.entries(BADGES).map(([id, b]) => `<div class="badge ${p.badges.includes(id) ? 'got' : ''}"><span>${b.i}</span><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div>`).join('')}</div>
-      <section class="card small">
-        <button class="btn ghost" id="voices">⬇️ Télécharger les voix pour le hors-ligne</button>
-        <label class="switch"><input type="checkbox" id="arw" ${DB.arabic ? 'checked' : ''}> Afficher l'écriture arabe</label>
-        <label class="switch"><input type="checkbox" id="chrono" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre dans les exercices rapides</label>
-        <button class="btn ghost" id="rules">📖 La règle d'écriture (3, 7, kh, q, ', ˇ)</button>
-        <button class="btn ghost" id="switch">Changer de joueur</button>
-      </section>`;
-    if (resume) document.getElementById('resume').onclick = resumeSession;
-    app.querySelectorAll('.step').forEach(b => b.onclick = () => startStep(+b.dataset.k));
-    document.getElementById('go1').onclick = () => start(pick(L().ex1(), 10).map(q => ({ kind: 1, id: q.id })), null);
-    document.getElementById('go2').onclick = () => { const l = +document.getElementById('l2').value; start(pick(L().ex2().filter(q => !l || q.level === l), 8).map(q => ({ kind: 2, id: q.id })), null); };
-    document.getElementById('govoc').onclick = () => { const c = document.getElementById('vcat').value; start(pick(VOC().filter(w => !c || w.cat === c), 20).map(w => ({ kind: 5, id: w.id })), null); };
-    document.getElementById('goverb').onclick = () => start(pick(VERB(), 12).map(v => ({ kind: 6, id: v.id })), null);
-    document.getElementById('goconj').onclick = () => start(genConj(12, document.getElementById('ctense').value), null);
-    document.getElementById('tables').onclick = conjTables;
-    document.getElementById('chrono').onchange = e => { DB.chrono = e.target.checked; save(); };
-    document.getElementById('say').onclick = () => start(genPrices(10, 3), null);
-    document.getElementById('hear').onclick = () => start(genPrices(10, 4), null);
-    document.getElementById('money').onclick = moneyInfo;
-    document.getElementById('voices').onclick = downloadVoices;
-    document.getElementById('arw').onchange = e => { DB.arabic = e.target.checked; save(); };
-    document.getElementById('rules').onclick = writingRules;
-    document.getElementById('switch').onclick = () => { DB.active = null; save(); welcome(); };
-    drawBoard();
+    const head = `<header class="mini"><div class="calli sm" lang="ar" dir="rtl">مصري</div>
+        <div class="mini-t"><div class="hello">Ahlan, ${esc(p.name)} ${L().flag}</div><div class="ttl">${esc(title(p))}</div></div></header>`;
+    let body = '';
+    if (tab === 'dash') {
+      const nu = nextUp(p), mv = masteredOf(VOC()), mb = masteredOf(VERB()), mc = conjMastered();
+      const stat = (n, tot, u) => `<span class="act-s">${ring(n, tot)}<small>${n}/${tot} ${u}</small></span>`;
+      body = `<section class="card stats">
+          <div class="lvl"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${p.xp} XP</span></div>
+          <div class="kpis"><div><b>🔥 ${streakOf(p)}</b><span>jour${streakOf(p) > 1 ? 's' : ''}</span></div><div><b>⭐ ${totalStars(p)}</b><span>étoiles</span></div><div><b>🏅 ${p.badges.length}</b><span>badges</span></div></div>
+        </section>
+        <button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>
+        <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots'))}${actTile('verb', stat(mb, VERB().length, 'verbes'))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes'))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
+        <button class="boardline" id="bl">🏆 <span id="blt">Classement…</span></button>`;
+    } else if (tab === 'sit') {
+      body = `<div class="tab-h"><h2>Mise en situation</h2><p class="muted">Quand tu connais les mots et les verbes, passe aux phrases.</p></div>
+        <div class="steps">${PATH.map((s, k) => { const st = p.path[k], open = stepUnlocked(k);
+          return `<button class="stp ${open ? '' : 'locked'} ${st && st.stars ? 'done' : ''}" data-k="${k}"><span class="stp-i">${open ? s.icon : '🔒'}</span><span class="stp-t"><small>Étape ${k + 1}</small>${esc(s.t)}</span><span class="stars">${[0, 1, 2].map(i => `<span class="${st && st.stars > i ? 'on' : ''}">★</span>`).join('')}</span></button>`; }).join('')}</div>
+        <div class="grid2">${actTile('ex1')}${actTile('ex2')}</div>`;
+    } else if (tab === 'scores') {
+      body = `<div class="tab-h"><h2>Classement</h2></div><section class="card board" id="board"><p class="muted">Chargement des scores…</p></section>
+        <div class="tab-h"><h2>Badges <small>${p.badges.length} / ${Object.keys(BADGES).length}</small></h2></div>
+        <div class="bgrid">${Object.entries(BADGES).map(([id, b]) => `<button class="bdg ${p.badges.includes(id) ? 'got' : ''}" data-b="${id}"><span>${b.i}</span><small>${esc(b.t)}</small></button>`).join('')}</div>`;
+    } else {
+      body = `<section class="card me"><span class="me-f">${L().flag}</span><div><b>${esc(p.name)}</b><small>Niveau ${lv + 1} · ${esc(title(p))}${next ? ` · encore ${next - p.xp} XP` : ''}</small></div></section>
+        <section class="card list">
+          <label class="switch"><input type="checkbox" id="arw" ${DB.arabic ? 'checked' : ''}> Afficher l'écriture arabe</label>
+          <label class="switch"><input type="checkbox" id="chrono" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre dans les exercices</label>
+        </section>
+        <section class="card list">
+          <button class="li" id="rules">📖 La règle d'écriture <span>3, 7, kh, q, ', ˇ</span></button>
+          <button class="li" id="tables">📋 Les tableaux de conjugaison</button>
+          <button class="li" id="money">💷 L'argent en Égypte</button>
+          <button class="li" id="voices">⬇️ Les voix hors connexion</button>
+          <button class="li" id="share">📣 Défier quelqu'un avec mon score</button>
+          <button class="li" id="switch">🔄 Changer de joueur</button>
+        </section>`;
+    }
+    app.className = 'shell';
+    app.innerHTML = head + `<div class="body tab-${tab}">${body}</div>` + tabbar(tab);
+    app.querySelectorAll('.tab').forEach(b => b.onclick = () => home(b.dataset.tab));
+    bindActs(app);
+    if (tab === 'dash') {
+      document.getElementById('cta').onclick = () => nextUp(p).go();
+      document.getElementById('bl').onclick = () => home('scores');
+      drawBoardLine();
+    } else if (tab === 'sit') {
+      app.querySelectorAll('.stp').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!stepUnlocked(k)) return toast(`Valide d'abord l'étape ${k} pour ouvrir celle-ci.`); startStep(k); });
+    } else if (tab === 'scores') {
+      app.querySelectorAll('.bdg').forEach(b => b.onclick = () => { const x = BADGES[b.dataset.b]; toast(`${x.i} ${x.t} : ${x.d}${p.badges.includes(b.dataset.b) ? ' Obtenu !' : ''}`); });
+      drawBoard();
+    } else {
+      document.getElementById('arw').onchange = e => { DB.arabic = e.target.checked; save(); };
+      document.getElementById('chrono').onchange = e => { DB.chrono = e.target.checked; save(); };
+      document.getElementById('rules').onclick = writingRules;
+      document.getElementById('tables').onclick = conjTables;
+      document.getElementById('money').onclick = moneyInfo;
+      document.getElementById('voices').onclick = downloadVoices;
+      document.getElementById('share').onclick = shareScore;
+      document.getElementById('switch').onclick = () => { DB.active = null; DB.tab = 'dash'; save(); welcome(); };
+    }
+  }
+  const boardList = r => Object.entries((r && r.players) || {}).map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => b.xp - a.xp);
+  async function drawBoardLine() {
+    const r = remote || await pull(); const el = document.getElementById('blt'); if (!el) return;
+    const list = boardList(r);
+    el.innerHTML = !r ? 'Classement hors connexion' : !list.length ? 'Personne n\'a encore joué' : list.slice(0, 3).map((x, i) => `<span class="${x.id === DB.active ? 'me' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)} <b>${x.xp}</b></span>`).join('');
   }
   async function drawBoard() {
     const el = document.getElementById('board'); if (!el) return;
     const r = remote || await pull();
     const el2 = document.getElementById('board'); if (!el2) return;
     if (!r) { el2.innerHTML = '<p class="muted">Classement indisponible hors connexion. Tes scores seront envoyés dès que tu auras du réseau.</p>'; return; }
-    const list = Object.entries(r.players || {}).map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => b.xp - a.xp);
+    const list = boardList(r);
     if (!list.length) { el2.innerHTML = '<p class="muted">Personne n\'a encore joué. À toi de commencer !</p>'; return; }
-    el2.innerHTML = list.map((x, i) => `<div class="rank ${x.id === DB.active ? 'me' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || i + 1}</span>
+    el2.innerHTML = list.slice(0, 4).map((x, i) => `<div class="rank ${x.id === DB.active ? 'me' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || i + 1}</span>
       <span class="who2"><b>${esc(x.name)} ${LANGS[x.lang] ? LANGS[x.lang].flag : ''}</b><small>Niv. ${x.level} · ${esc(x.title || '')}</small></span>
       <span class="pts"><b>${x.xp} XP</b><small>⭐ ${x.stars} · 🔥 ${x.days}</small></span></div>`).join('');
   }
 
   // ================= Écrans d'information =================
   function infoPage(html) {
-    app.innerHTML = `<div class="topbar"><button class="btn link" id="back">← Accueil</button></div>` + html;
-    document.getElementById('back').onclick = home; bindSpeak(app); window.scrollTo(0, 0);
+    const from = S ? null : DB.tab;
+    app.className = 'shell';
+    app.innerHTML = `<div class="topbar"><button class="btn link" id="back">← Retour</button></div><div class="body">${html}</div>`;
+    document.getElementById('back').onclick = () => home(from); bindSpeak(app);
   }
   function moneyInfo() {
     const ex = [5, 20, 50, 100, 200].map(n => { const s = NUM.say(n); return `<tr><td><b>${n} £E</b></td><td>${esc(s.lat)}${pronLine(s.lat)}</td><td>${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(s.ar)}</span>` : ''}<button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></td></tr>`; }).join('');
@@ -409,9 +469,8 @@
   function persist() { DB.session = S; save(); }
   function resumeSession() { S = DB.session; if (S.doneIdx === S.i) S.i++; if (S.i >= S.items.length) return finish(); render(); }
   function topbar() {
-    return `<div class="topbar"><button class="btn link" id="quit">← Accueil</button><div class="count">${S.i + 1} / ${S.items.length}</div>
-      <div class="score">${S.combo >= 2 ? `<span class="combo">🔥x${S.combo}</span>` : ''}+${S.xp} XP</div></div>
-      <div class="progress"><span style="width:${(S.i / S.items.length) * 100}%"></span></div>
+    return `<div class="topbar qbar"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="progress"><span style="width:${(S.i / S.items.length) * 100}%"></span></div>
+      <div class="count">${S.i + 1}/${S.items.length}</div><div class="score">${S.combo >= 2 ? `<span class="combo">🔥x${S.combo}</span>` : ''}+${S.xp}</div></div>
       ${S.step != null ? `<div class="steptag">${PATH[S.step].icon} Étape ${S.step + 1} · ${esc(PATH[S.step].t)}</div>` : ''}`;
   }
   function render() {
@@ -420,7 +479,7 @@
     if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num);
     else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else renderConj(q, it.tense, it.person);
     document.getElementById('quit').onclick = () => { stopTimer(); persist(); home(); };
-    bindSpeak(app); window.scrollTo(0, 0);
+    bindSpeak(app);
   }
   // XP crédité tout de suite (pas de perte si on quitte en route)
   function answer(id, ok, firstTry) {
@@ -442,7 +501,12 @@
   function nextBtn(container) {
     const b = document.getElementById('next');
     b.onclick = () => { if (!S) return; stopTimer(); S.i++; persist(); S.i < S.items.length ? render() : finish(); };
-    b.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+  // La correction s'ouvre dans un panneau du bas : contenu qui défile à l'intérieur, boutons toujours visibles
+  function feedback(content, actions) {
+    const fb = document.getElementById('fb');
+    fb.innerHTML = `<div class="fbs">${content}</div><div class="fba">${actions}</div>`;
+    fb.classList.add('open'); return fb;
   }
   const nextLabel = () => S.i + 1 < S.items.length ? 'Continuer' : 'Voir mon résultat';
 
@@ -450,11 +514,11 @@
   function renderQ1(q) {
     S.answered = false;
     const opts = shuffle(q.options);
-    app.innerHTML = topbar() + `<section class="card q"><div class="tag">${esc(q.theme)}</div>
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${esc(q.theme)}</div>
         <div class="label">En ${L().name}</div><div class="src">${esc(q.dz)}</div>${ar(q.dzAr, L().voice)}
         <div class="fr">« ${esc(q.fr)} »</div><div class="label">Comment le dirait un Égyptien ?</div>
         <div class="opts">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}"><span class="eg">${esc(o.eg)}</span>${ar(o.egAr, 'ar-EG')}</div>`).join('')}</div>
-        <div id="fb"></div></section>`;
+        </section></div><div id="fb"></div>`;
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (S.answered) return; S.answered = true;
       const o = opts[+b.dataset.k], good = opts.find(x => x.ok);
@@ -462,12 +526,10 @@
       if (!o.ok) S.mistakes.push({ kind: 1, id: q.id });
       app.querySelectorAll('.opt').forEach((el, k) => { el.classList.add('done'); if (opts[k].ok) el.classList.add('good'); else if (k === +b.dataset.k) el.classList.add('bad'); });
       if (o.ok) speak(good.egAr, 'ar-EG', true);
-      const fb = document.getElementById('fb');
-      fb.innerHTML = `<div class="fb ${o.ok ? 'ok' : 'ko'}"><div class="verdict">${o.ok ? 'Juste !' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
+      const fb = feedback(`<div class="fb ${o.ok ? 'ok' : 'ko'}"><div class="verdict">${o.ok ? 'Juste !' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
           <p>${esc(o.why)}</p>
           ${o.ok ? pronLine(good.eg) : `<div class="label">La bonne réponse</div><div class="eg strong">${esc(good.eg)}</div>${pronLine(good.eg)}${ar(good.egAr, 'ar-EG')}<p>${esc(good.why)}</p>`}</div>
-        <div class="rule"><div class="label">La règle</div><p>${esc(q.rule)}</p></div>
-        <button class="btn primary" id="next">${nextLabel()}</button>`;
+        <div class="rule"><div class="label">La règle</div><p>${esc(q.rule)}</p></div>`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     });
   }
@@ -479,12 +541,12 @@
     tiles.forEach((t, k) => t.k = k); S.pool = tiles; S.built = [];
     const fem = P().g === 'f' && q.answer.some(w => /^3āyiz$|^3ayzīn$/.test(w.eg));
     const opt = (q.optional || []).length ? `<div class="note">Le mot <b>${esc(q.optional.join(', '))}</b> est facultatif : la phrase est juste avec ou sans.</div>` : '';
-    app.innerHTML = topbar() + `<section class="card q"><div class="tag">${esc(q.theme)} · niveau ${q.level}</div>
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${esc(q.theme)} · niveau ${q.level}</div>
         <div class="label">Dis en égyptien</div><div class="src">« ${esc(q.fr)} »</div>
         ${fem ? '<div class="note">Les phrases sont écrites pour un homme (3āyiz). Toi, tu diras <b>3ayza</b> (عايزة).</div>' : ''}
         <div class="label">Ta phrase</div><div class="line" id="line"></div><div class="tiles" id="tiles"></div>
         <div class="actions"><button class="btn ghost" id="clear">Effacer</button><button class="btn primary" id="check" disabled>Vérifier</button></div>
-        <div id="fb"></div></section>`;
+        </section></div><div id="fb"></div>`;
     S.optNote = opt;
     draw();
     document.getElementById('clear').onclick = () => { if (S.answered) return; S.built = []; draw(); };
@@ -526,18 +588,17 @@
     const full = q.answer.map(w => w.ar).join(' ');
     const sentence = q.answer.map(w => w.eg).join(' ');
     const gloss = `<div class="gloss">${q.answer.map(w => `<div class="g"><span class="eg">${esc(w.eg)}</span>${DB.arabic ? `<span class="ar-s" dir="rtl" lang="ar">${esc(w.ar)}</span>` : ''}<span class="gl">${esc(w.gloss)}${(q.optional || []).includes(w.eg) ? ' · facultatif' : ''}</span>${spk(w.ar, 'ar-EG')}</div>`).join('')}</div>`;
-    const fb = document.getElementById('fb');
-    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : 'Pas encore.'} ${gainHtml(g)}</div>${detail}
+    const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : 'Pas encore.'} ${gainHtml(g)}</div>${detail}
         <div class="label">${ok ? 'Mot à mot' : 'La bonne phrase'}</div>${gloss}${pronLine(sentence)}${S.optNote || ''}
         <button class="btn ghost listen">🔊 Écouter la phrase</button></div>
-      <div class="rule"><div class="label">La règle</div><p>${esc(q.rule)}</p>${q.tip ? `<p class="tip">💡 ${esc(q.tip)}</p>` : ''}</div>
-      <div class="actions">${ok ? '' : '<button class="btn ghost" id="retry">Réessayer</button>'}<button class="btn primary" id="next">${nextLabel()}</button></div>`;
+      <div class="rule"><div class="label">La règle</div><p>${esc(q.rule)}</p>${q.tip ? `<p class="tip">💡 ${esc(q.tip)}</p>` : ''}</div>`,
+      `<div class="actions">${ok ? '' : '<button class="btn ghost" id="retry">Réessayer</button>'}<button class="btn primary" id="next">${nextLabel()}</button></div>`);
     S.answered = true; document.getElementById('check').disabled = true;
     document.querySelectorAll('#line .tile').forEach(el => { const t = S.pool[+el.dataset.k]; if (t.trap) el.classList.add('bad'); else if (ok) el.classList.add('good'); });
     bindSpeak(fb);
     fb.querySelector('.listen').onclick = () => speak(full, 'ar-EG');
     if (ok) speak(full, 'ar-EG', true);
-    if (!ok) document.getElementById('retry').onclick = () => { S.answered = false; S.built = []; fb.innerHTML = ''; draw(); document.getElementById('line').scrollIntoView({ block: 'center' }); };
+    if (!ok) document.getElementById('retry').onclick = () => { S.answered = false; S.built = []; fb.innerHTML = ''; fb.classList.remove('open'); draw(); };
     nextBtn();
   }
 
@@ -561,9 +622,9 @@
   function renderSay(n) {
     S.answered = false;
     const opts = priceOptions(n);
-    app.innerHTML = topbar() + `<section class="card q"><div class="tag">Les prix · dire</div>
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">Les prix · dire</div>
         <div class="label">Le vendeur te montre ce prix. Comment le dis-tu ?</div><div class="price">${n.toLocaleString('fr-FR')} <small>£E</small></div>
-        <div class="opts">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}"><span class="eg">${esc(o.lat)}</span></div>`).join('')}</div><div id="fb"></div></section>`;
+        <div class="opts g2">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}"><span class="eg">${esc(o.lat)}</span></div>`).join('')}</div></section></div><div id="fb"></div>`;
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (S.answered) return; S.answered = true;
       const o = opts[+b.dataset.k], s = NUM.say(n);
@@ -571,11 +632,10 @@
       if (!o.ok) S.mistakes.push({ kind: 3, num: n });
       app.querySelectorAll('.opt').forEach((el, k) => { el.classList.add('done'); if (opts[k].ok) el.classList.add('good'); else if (k === +b.dataset.k) el.classList.add('bad'); });
       speakTokens(s.tokens, true);
-      const fb = document.getElementById('fb');
-      fb.innerHTML = `<div class="fb ${o.ok ? 'ok' : 'ko'}"><div class="verdict">${o.ok ? 'Juste !' : 'Pas tout à fait.'} ${gainHtml(g)}</div><p>${esc(o.why)}</p>
+      const fb = feedback(`<div class="fb ${o.ok ? 'ok' : 'ko'}"><div class="verdict">${o.ok ? 'Juste !' : 'Pas tout à fait.'} ${gainHtml(g)}</div><p>${esc(o.why)}</p>
           ${o.ok ? '' : `<div class="label">La bonne réponse</div><div class="eg strong">${esc(s.lat)}</div>`}
           <div class="ar-row"><button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></div></div>
-        ${priceExplain(n)}<button class="btn primary" id="next">${nextLabel()}</button>`;
+        ${priceExplain(n)}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     });
   }
@@ -583,12 +643,12 @@
   function renderHear(n) {
     S.answered = false;
     const s = NUM.say(n);
-    app.innerHTML = topbar() + `<section class="card q"><div class="tag">Les prix · comprendre</div>
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">Les prix · comprendre</div>
         <div class="label">Le vendeur annonce son prix. Combien ça fait ?</div>
         <div class="hearbox"><button class="spk big" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button>
           <div><div class="src">${esc(s.lat)}</div>${DB.arabic ? `<div class="ar" dir="rtl">${esc(s.ar)}</div>` : ''}</div></div>
         <input class="numin" id="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Tape le prix en chiffres" autocomplete="off">
-        <button class="btn primary" id="check">Vérifier</button><div id="fb"></div></section>`;
+        <button class="btn primary" id="check">Vérifier</button></section></div><div id="fb"></div>`;
     setTimeout(() => speakTokens(s.tokens, true), 300);
     const inp = document.getElementById('num');
     const go = () => {
@@ -599,11 +659,10 @@
       const ok = v === n;
       const g = answer('prix', ok, true); priceRun(ok);
       if (!ok) S.mistakes.push({ kind: 4, num: n });
-      const fb = document.getElementById('fb');
-      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
           ${ok ? '' : `<p>Tu as tapé ${v.toLocaleString('fr-FR')}, le vendeur a dit <b>${n.toLocaleString('fr-FR')} £E</b>.</p>`}</div>
-        ${priceExplain(n)}<button class="btn primary" id="next">${nextLabel()}</button>`;
-      bindSpeak(fb); persist(); nextBtn();
+        ${priceExplain(n)}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
+      inp.blur(); bindSpeak(fb); persist(); nextBtn();
     };
     document.getElementById('check').onclick = go;
     inp.onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -665,12 +724,12 @@
   function quick(cfg) {
     S.answered = false;
     const opts = shuffle(cfg.options);
-    app.innerHTML = topbar() + `<section class="card q"><div class="tag">${esc(cfg.tag)}</div>
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${esc(cfg.tag)}</div>
       ${DB.chrono !== false ? '<div class="timer"><span id="tbar"></span></div>' : ''}
       ${cfg.prompt}
       <div class="label">${esc(cfg.ask)}</div>
-      <div class="opts">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}">${o.html}</div>`).join('')}</div>
-      <div id="fb"></div></section>`;
+      <div class="opts g2">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}">${o.html}</div>`).join('')}</div>
+      </section></div><div id="fb"></div>`;
     const done = (k) => {
       if (S.answered) return; S.answered = true; stopTimer();
       const o = k == null ? null : opts[k], ok = !!(o && o.ok);
@@ -678,9 +737,8 @@
       if (ok) { const b = speedBonus(); g += b; S.xp += b; P().xp += b; save(); refreshTop(); } else { S.fast = 0; S.mistakes.push(cfg.mistake); }
       app.querySelectorAll('.opt').forEach((el, i) => { el.classList.add('done'); if (opts[i].ok) el.classList.add('good'); else if (i === k) el.classList.add('bad'); });
       if (cfg.say) cfg.say();
-      const fb = document.getElementById('fb');
-      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.feedback(ok, o)}</div>
-        <button class="btn primary" id="next">${nextLabel()}</button>`;
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.feedback(ok, o)}</div>`,
+        `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
       if (ok && DB.chrono !== false) setTimeout(() => { const b = document.getElementById('next'); if (b && S && S.answered) b.click(); }, 1600);
     };
@@ -781,19 +839,19 @@
     const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
     const mistakes = S.mistakes.slice(), step = S.step;
     const label = m => { const q = findItem(m); if (m.kind === 5) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l + ' → ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
-    app.innerHTML = `<section class="card end">${starsMsg}<div class="big">${S.score} / ${n}</div><p class="lead">${msg}</p>
+    app.className = 'shell';
+    app.innerHTML = `<div class="body"><section class="card end">${starsMsg}<div class="big">${S.score} / ${n}</div><p class="lead">${msg}</p>
         <div class="xpwin">+${S.xp} XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
         ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » !</div>` : ''}
         ${got.length ? `<div class="label">Nouveaux badges</div><div class="badges">${got.map(id => `<div class="badge got"><span>${BADGES[id].i}</span><b>${esc(BADGES[id].t)}</b></div>`).join('')}</div>` : ''}
         ${mistakes.length ? `<div class="label">À revoir</div><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul><button class="btn primary" id="redo">Refaire mes erreurs</button>` : ''}
         ${step != null ? `<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="again">Rejouer l'étape</button>` : ''}
         <button class="btn gold" id="share">Défier quelqu'un avec mon score</button>
-        <button class="btn ghost" id="home">← Retour à l'accueil</button></section>`;
+        <button class="btn ghost" id="home">← Retour à l'accueil</button></section></div>`;
     if (mistakes.length) document.getElementById('redo').onclick = () => start(shuffle(mistakes), null);
     if (step != null) document.getElementById('again').onclick = () => startStep(step);
     document.getElementById('share').onclick = shareScore;
-    document.getElementById('home').onclick = home;
-    window.scrollTo(0, 0);
+    document.getElementById('home').onclick = () => home();
   }
   function shareScore() {
     const p = P(), url = location.href.split('?')[0].split('#')[0];
