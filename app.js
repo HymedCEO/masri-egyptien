@@ -1301,35 +1301,52 @@
   function arNorm(s) {
     return String(s || '').normalize('NFKC').replace(AR_DIAC, '')
       .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0)
-      .replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, 'ا')
       .replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[گچڨ]/g, 'ج').replace(/ڤ/g, 'ف')
       .replace(/[^ء-ي0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   const arSkel = s => arNorm(s).replace(/ /g, '').replace(/(.)\1+/g, '$1');
-  const WEAK = 'اوي', NEAR = ['تث', 'دذ', 'زذ', 'سث', 'سص', 'ضظ', 'زظ', 'دض', 'تط', 'هح', 'قا', 'كق'];
-  const nearPair = (x, y) => NEAR.some(p => (p[0] === x && p[1] === y) || (p[0] === y && p[1] === x));
-  function arLev(a, b) {
-    const m = a.length, n = b.length, del = c => WEAK.includes(c) ? 0.5 : 1;
-    let prev = [0]; for (let j = 1; j <= n; j++) prev[j] = prev[j - 1] + del(b[j - 1]);
-    for (let i = 1; i <= m; i++) {
-      const cur = [prev[0] + del(a[i - 1])];
-      for (let j = 1; j <= n; j++) {
-        const x = a[i - 1], y = b[j - 1], sub = x === y ? 0 : (WEAK.includes(x) && WEAK.includes(y)) || nearPair(x, y) ? 0.5 : 1;
-        cur[j] = Math.min(prev[j] + del(x), cur[j - 1] + del(y), prev[j - 1] + sub);
-      }
-      prev = cur;
+  const WEAK = 'اوي';
+  // Pas des fautes au Caire : ث se dit t ou s, ذ d ou z, ظ ḍ ou z, ق coup de glotte (souvent transcrit ا)
+  const FREE = ['ثت', 'ثس', 'ذد', 'ذز', 'ظض', 'ظز', 'قا'];
+  // Fautes de prononciation typiques (servent aux explications)
+  const NEAR = ['هح', 'سص', 'دض', 'تط', 'كق', 'خح', 'خه', 'غر', 'اع', 'هع'];
+  const inPairs = (L, x, y) => L.some(p => (p[0] === x && p[1] === y) || (p[0] === y && p[1] === x));
+  const nearPair = (x, y) => inPairs(NEAR, x, y);
+  // Coûts : 0 identique ou équivalent ; 0,5 « léger » (alif de longueur, ق avalé) ; 1 vraie faute (autre consonne, ī ↔ ū)
+  const arSub = (x, y) => x === y || inPairs(FREE, x, y) ? 0 : WEAK.includes(x) && WEAK.includes(y) ? (x === 'ا' || y === 'ا' ? 0.5 : 1) : 1;
+  const arDel = c => WEAK.includes(c) ? 0.5 : 1;
+  // Alignement attendu (A) / entendu (B) : distance, nombre de vraies fautes, poids des écarts légers, opérations
+  function arAlign(A, B) {
+    const m = A.length, n = B.length, D = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    // ق + ā prononcé en coup de glotte s'écrit souvent آ : le ق « disparaît » sans faute
+    const dA = i => A[i - 1] === 'ق' && (A[i] === 'ا' || A[i - 2] === 'ا') ? 0 : arDel(A[i - 1]);
+    for (let i = 1; i <= m; i++) D[i][0] = D[i - 1][0] + dA(i);
+    for (let j = 1; j <= n; j++) D[0][j] = D[0][j - 1] + arDel(B[j - 1]);
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) D[i][j] = Math.min(D[i - 1][j] + dA(i), D[i][j - 1] + arDel(B[j - 1]), D[i - 1][j - 1] + arSub(A[i - 1], B[j - 1]));
+    const ops = []; let i = m, j = n, hard = 0, soft = 0;
+    while (i > 0 || j > 0) {
+      let o;
+      if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + arSub(A[i - 1], B[j - 1])) { o = { t: arSub(A[i - 1], B[j - 1]) ? 's' : '=', a: A[i - 1], b: B[j - 1], c: arSub(A[i - 1], B[j - 1]) }; i--; j--; }
+      else if (i > 0 && D[i][j] === D[i - 1][j] + dA(i)) { o = dA(i) ? { t: 'd', a: A[i - 1], c: dA(i) } : { t: '=', a: A[i - 1], b: '', c: 0 }; i--; }
+      else { o = { t: 'i', b: B[j - 1], c: arDel(B[j - 1]) }; j--; }
+      if (o.c === 1) hard++; else soft += o.c;
+      ops.unshift(o);
     }
-    return prev[n];
+    return { d: D[m][n], hard, soft, ops };
   }
+  const arLev = (a, b) => arAlign(a, b).d;
   // Variantes acceptées : avec ou sans l'article, alif initial facultatif devant ت, futur ح ou ه
   function arVariants(s) {
     const n = arNorm(s), out = new Set([n]);
     out.add(n.split(' ').map(w => w.replace(/^ال(?=..)/, '')).join(' '));
     out.add(n.split(' ').map(w => w.replace(/^ا(?=ت|ست)/, '')).join(' '));
-    out.add(n.replace(/(^| )ح(?=[اتينب])/g, '$1ه'));
+    out.add(n.split(' ').map(w => futAr().has(w) ? w.replace(/^ح/, 'ه') : w).join(' '));
+    out.add(n.replace(/عايز/g, 'عاوز'));
     return [...out].map(x => x.replace(/ /g, '').replace(/(.)\1+/g, '$1'));
   }
-  let RIV_AR = null;
+  let RIV_AR = null, FUT_AR = null;
+  const futAr = () => FUT_AR || (FUT_AR = new Set(VERB().flatMap(v => v.conj && v.conj.fut ? Object.values(v.conj.fut).map(f => arNorm(f.ar)) : [])));
   const rivalsAr = () => RIV_AR || (RIV_AR = new Set([].concat(VOC().map(w => w.eg.ar), VERB().map(v => v.eg.pastAr), VERB().map(v => v.eg.presAr)).filter(Boolean).map(arSkel)));
   const priceOf = t => { const m = arNorm(t).match(/\d+(?:[.,]\d+)?/g); return m && m.length === 1 ? parseFloat(m[0].replace(',', '.')) : null; };
   // Juge : { r: 'exact' | 'close' | false, why }
@@ -1338,13 +1355,15 @@
     if (V.price != null) for (const a of alts.slice(0, 3)) { const p = priceOf(a); if (p != null) return { r: p === V.price ? 'exact' : false, why: p === V.price ? '' : 'nombre' }; }
     const T = V.targets.flatMap(t => arVariants(V.price != null ? String(t).replace(/جنيه|جنيهات|قرش/g, '') : t));
     const strong = T[0].replace(/[اوي]/g, '').length;
-    const others = (V.others || []).map(arSkel), traps = (V.traps || []).map(arSkel);
-    let best = { d: Infinity, i: 9 };
-    alts.forEach((a, i) => {
-      if (/[a-z]/i.test(a) && V.latin) { const r = judge(a, V.latin); if (r && best.d > 0) best = { d: r === 'exact' ? 0 : 1, i }; return; }
+    const others = (V.others || []).map(arSkel), traps = (V.traps || []).map(arSkel).filter(t => t && !T.some(x => x.includes(t)));   // un piège qui s'écrit comme la bonne réponse ne s'entend pas
+    let best = null;
+    const keep = x => { if (!best || x.d < best.d || (x.d === best.d && x.i < best.i)) best = x; };
+    alts.slice(0, 3).forEach((a, i) => {
+      if (/[a-z]/i.test(a) && V.latin) { const r = judge(a, V.latin); if (r) keep(r === 'exact' ? { d: 0, hard: 0, soft: 0, ops: [], i } : { d: 0.5, hard: 0, soft: 0.5, ops: [], i }); return; }
       const s = arSkel(V.price != null ? a.replace(/جنيه|جنيهات|قرش/g, '') : a);
-      for (const t of T) { const d = arLev(s, t); if (d < best.d || (d === best.d && i < best.i)) best = { d, i }; }
+      for (const t of T) keep(Object.assign(arAlign(t, s), { i }));
     });
+    if (!best) return { r: false };
     // Rejets prioritaires : une autre personne, un mot piège, un autre mot connu, prononcés distinctement
     for (let i = 0; i < Math.min(2, alts.length); i++) {
       const s = arSkel(alts[i]);
@@ -1354,31 +1373,20 @@
       if (V.src && arSkel(V.src) === s) return { r: false, why: 'maghreb' };
       if (!V.price && rivalsAr().has(s) && !T.includes(s)) return { r: false, why: 'autre mot' };
     }
-    const okExact = strong <= 4 ? best.d <= (strong <= 2 ? 0 : 0.5) : strong <= 8 ? best.d <= 0.5 : best.d <= 1;
-    if (okExact) return { r: 'exact' };
-    if (V.strict || strong <= 2 || best.i > 1) return { r: false };
-    const tol = strong <= 4 ? 1 : strong <= 8 ? 1.5 : Math.min(3, 0.2 * strong);
-    if (best.d > tol) return { r: false };
-    const dOther = Math.min(Infinity, ...alts.slice(0, 2).flatMap(a => others.map(o => arLev(arSkel(a), o))));
-    return dOther >= best.d + 1 ? { r: 'close' } : { r: false, why: 'personne' };
+    // Juste : rien à redire (une phrase longue tolère un alif de longueur)
+    if (best.d === 0 || (!V.strict && strong >= 9 && best.hard === 0 && best.soft <= 0.5)) return { r: 'exact' };
+    if (best.i > 1) return { r: false };
+    // Presque : seulement des écarts légers (longueur de voyelle, ق avalé), jamais une consonne fausse ;
+    // exception : une phrase longue tolère UNE lettre mal transcrite, sauf si c'est une faute de prononciation typique
+    let close = best.hard === 0 && best.soft <= (V.strict || strong <= 4 ? 0.5 : strong <= 8 ? 1 : 1.5);
+    if (!close && !V.strict && strong >= 14 && best.hard === 1 && best.soft <= 1)
+      close = !best.ops.some(o => o.c === 1 && ((o.t === 's' && (nearPair(o.a, o.b) || WEAK.includes(o.a))) || (o.t === 'd' && 'عحخغقصضطظ'.includes(o.a))));
+    if (!close) return { r: false };
+    const dOther = Math.min(Infinity, ...alts.slice(0, 2).flatMap(a => others.map(o => arLev(o, arSkel(a)))));
+    return dOther > best.d ? { r: 'close' } : { r: false, why: 'personne' };
   }
   // ---- Ce qui a cloché à l'oral : alignement lettre par lettre entre l'attendu et l'entendu
-  function arDiff(target, heard) {
-    const A = arNorm(target).replace(/ /g, ''), B = arNorm(heard).replace(/ /g, '');
-    const m = A.length, n = B.length, del = c => WEAK.includes(c) ? 0.5 : 1;
-    const sub = (x, y) => x === y ? 0 : (WEAK.includes(x) && WEAK.includes(y)) || nearPair(x, y) ? 0.5 : 1;
-    const D = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-    for (let i = 1; i <= m; i++) D[i][0] = D[i - 1][0] + del(A[i - 1]);
-    for (let j = 1; j <= n; j++) D[0][j] = D[0][j - 1] + del(B[j - 1]);
-    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) D[i][j] = Math.min(D[i - 1][j] + del(A[i - 1]), D[i][j - 1] + del(B[j - 1]), D[i - 1][j - 1] + sub(A[i - 1], B[j - 1]));
-    const ops = []; let i = m, j = n;
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + sub(A[i - 1], B[j - 1])) { ops.unshift({ t: A[i - 1] === B[j - 1] ? '=' : 's', a: A[i - 1], b: B[j - 1] }); i--; j--; }
-      else if (i > 0 && D[i][j] === D[i - 1][j] + del(A[i - 1])) { ops.unshift({ t: 'd', a: A[i - 1] }); i--; }
-      else { ops.unshift({ t: 'i', b: B[j - 1] }); j--; }
-    }
-    return ops;
-  }
+  const arDiff = (target, heard) => arAlign(arNorm(target).replace(/ /g, ''), arNorm(heard).replace(/ /g, '')).ops;
   const VOW = { 'ا': 'ā', 'و': 'ū', 'ي': 'ī' };
   const latOf = c => VOW[c] || AR2L[c] || c;
   function diffHtml(target, heard) {
@@ -1391,11 +1399,16 @@
       if (o.t === '=') continue;
       let w;
       if (o.t === 's' && WEAK.includes(o.a) && WEAK.includes(o.b)) w = `Voyelle longue : il fallait « ${latOf(o.a)} », j'ai entendu « ${latOf(o.b)} ».`;
-      else if (o.a === 'ق' && (o.t === 'd' || 'اك'.includes(o.b))) w = `Le ق : au Caire, c'est un coup de glotte bref, ni un « k » ni rien du tout.`;
-      else if (o.a === 'ع') w = `Le ع ne s'entend pas : serre le fond de la gorge.`;
+      else if (o.a === 'ع' || (o.t === 'i' && o.b === 'ع')) w = o.a === 'ع' ? `Le ع ne s'entend pas : serre le fond de la gorge.` : `Un ع en trop : ce mot n'en a pas.`;
+      else if (o.a === 'ق' && o.t === 'd') w = `Le ق est avalé : au Caire, marque-le d'un petit coup de glotte.`;
+      else if (o.a === 'ق') w = `Le ق : au Caire, c'est un coup de glotte bref, pas un « k »${o.b && o.b !== 'ك' ? ` (j'ai entendu ${o.b})` : ''}.`;
       else if (o.a === 'ح' && o.b === 'ه') w = `Le ح doit être plus fort et plus soufflé que le ه.`;
+      else if (o.a === 'ح' && o.b === 'خ') w = `Le ح est un souffle sans frottement : là, ça a raclé comme un خ.`;
+      else if (o.a === 'خ' && (o.b === 'ه' || o.b === 'ح')) w = `Le خ se racle au fond de la gorge, comme la jota espagnole.`;
+      else if (o.a === 'غ' && o.b === 'ر') w = `Le غ, c'est le « r » grasseyé français ; là, j'ai entendu un ر roulé.`;
+      else if (o.a === 'ر' && o.b === 'غ') w = `Le ر est roulé du bout de la langue ; là, j'ai entendu un « r » français (غ).`;
       else if (o.a === 'ج') w = `Au Caire, le ج se dit « g » dur : ${o.t === 's' ? `j'ai entendu ${o.b}` : 'il ne s\'est pas entendu'}.`;
-      else if (o.t === 's' && nearPair(o.a, o.b)) w = `${o.a} attendu, ${o.b} entendu : ${'صضطظ'.includes(o.a) ? 'c\'est une lettre emphatique, la langue plus en arrière' : 'lettres proches, articule plus nettement'}.`;
+      else if (o.t === 's' && nearPair(o.a, o.b)) w = `${o.a} attendu, ${o.b} entendu : ${'صضطظ'.includes(o.a) ? 'c\'est une lettre emphatique, la langue plus en arrière et la bouche plus ronde' : 'lettres proches, articule plus nettement'}.`;
       else if (o.t === 's') w = `${o.a} attendu, j'ai entendu ${o.b}.`;
       else if (o.t === 'd') w = WEAK.includes(o.a) ? `La voyelle longue « ${latOf(o.a)} » ne s'est pas entendue : allonge-la.` : `Il manque le son ${o.a}.`;
       else w = WEAK.includes(o.b) ? `Une voyelle longue « ${latOf(o.b)} » en trop : garde la voyelle brève.` : `Un son ${o.b} en trop.`;
@@ -1469,7 +1482,7 @@
       const heardTxt = (alts || [])[0] || '';
       logHeard(cfg.id, V, alts, res.r);
       if (cfg.say) cfg.say();
-      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.r === 'exact' ? 'Juste !' : 'C\'est bon !') : skip ? 'Pas de souci, voici la réponse.' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.r === 'exact' ? 'Juste !' : 'Presque juste ✓') : skip ? 'Pas de souci, voici la réponse.' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
           ${cfg.srs ? srsLine(cfg.srs) : ''}
           ${heardTxt ? `<div class="wres">J'ai entendu <b dir="rtl">${esc(heardTxt)}</b> ${ok ? '<span class="wok">✓</span>' : `<span class="wko">✗</span>${res.why ? ` <small>(${WHY[res.why]})</small>` : ''}`}</div>` : ''}
           ${heardTxt && res.r !== 'exact' && V.price == null && !/[a-z]/i.test(heardTxt) ? diffHtml(V.targets[0], heardTxt) : ''}
