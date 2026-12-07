@@ -644,3 +644,4 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .wow-go{animation-delay:2.4s !important}
 .notme{animation-delay:2.4s}
 .rosette circle,.rosette polygon{animation-duration:2.6s}
+#obcredit{top:max(4px,env(safe-area-inset-top));bottom:auto;right:10px}
