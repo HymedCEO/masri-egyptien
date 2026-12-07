@@ -339,8 +339,8 @@
     else if (k === 'conj') sheet(head + `<label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${chronoSwitch()}
       <button class="btn primary" id="goconj">Lancer 12 formes</button><div class="actions"><button class="btn ghost" id="course">📘 Le cours</button><button class="btn ghost" id="tables">📋 Tableaux</button></div>`,
       o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value; closeSheet(); GO.conj(t); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; o.querySelector('#course').onclick = () => { closeSheet(); conjCourse(); }; });
-    else if (k === 'prix') sheet(head + writeSwitch() + `<div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre</button></div><button class="btn primary" id="conv">💱 Convertir € ⇄ £E</button><button class="btn ghost" id="money">💷 L'argent en Égypte</button>`,
-      o => { bindChrono(o); o.querySelector('#conv').onclick = () => { closeSheet(); GO.conv(); }; o.querySelector('#say').onclick = () => { closeSheet(); GO.say(); }; o.querySelector('#hear').onclick = () => { closeSheet(); GO.hear(); }; o.querySelector('#money').onclick = () => { closeSheet(); moneyInfo(); }; });
+    else if (k === 'prix') sheet(head + writeSwitch() + `<div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre</button></div><label class="field">Convertir € ⇄ £E <select id="cvl">${[1, 2, 3, 4].map(k => `<option value="${k}" ${(DB.convLevel || 1) === k ? 'selected' : ''}>${CONV_LV[k]}</option>`).join('')}</select></label><button class="btn primary" id="conv">💱 Convertir</button><button class="btn ghost" id="money">💷 L'argent en Égypte</button>`,
+      o => { bindChrono(o); o.querySelector('#conv').onclick = () => { DB.convLevel = +o.querySelector('#cvl').value; save(); closeSheet(); GO.conv(); }; o.querySelector('#say').onclick = () => { closeSheet(); GO.say(); }; o.querySelector('#hear').onclick = () => { closeSheet(); GO.hear(); }; o.querySelector('#money').onclick = () => { closeSheet(); moneyInfo(); }; });
     else if (k === 'mix') sheet(head + writeSwitch() + `<button class="btn primary" id="gomix">Lancer 16 questions</button>`, o => { bindChrono(o); o.querySelector('#gomix').onclick = () => { closeSheet(); GO.mix(); }; });
     else if (k === 'ex1') sheet(head + writeSwitch() + `<button class="btn primary" id="go1">Lancer 10 phrases</button>`, o => { bindChrono(o); o.querySelector('#go1').onclick = () => { closeSheet(); GO.ex1(); }; });
     else if (k === 'ex2') sheet(head + writeSwitch() + `<label class="field">Niveau <select id="l2"><option value="0">Tous</option><option value="1">1 · simple</option><option value="2">2 · moyen</option><option value="3">3 · avancé</option></select></label><button class="btn primary" id="go2">Lancer 8 phrases</button>`,
@@ -457,7 +457,7 @@
       <div class="label">Billets et pièces</div>
       <p>Billets de 5, 10, 20, 50, 100 et 200 livres (les billets de 10 et 20 récents sont en plastique). Pièces de 50 piastres et de 1 livre.</p>
       <div class="label">Le taux (à vérifier avant de partir)</div>
-      <p>Le ${RATE_DATE}, 1 € valait environ <b>${String(RATE).replace('.', ',')} £E</b>. Pour calculer de tête, compte <b>1 € ≈ 60 £E</b> : un prix en livres <b>divisé par 60</b> donne les euros. <b>100 £E ≈ 1,70 €</b>, <b>1 000 £E ≈ 17 €</b>. Le taux bouge, car la livre flotte depuis 2024.</p>
+      <p>Le ${RATE_DATE}, 1 € valait environ <b>${String(RATE).replace('.', ',')} £E</b>. Pour calculer de tête, compte <b>1 € ≈ 60 £E</b> : un prix en livres <b>divisé par 60</b> donne les euros. <b>100 £E ≈ 1,70 €</b>, <b>1 000 £E ≈ 17 €</b>. Le taux bouge, car la livre flotte depuis 2024.</p>${anchorTable(3)}
       <div class="label">Dollar, carte ou espèces ?</div>
       <p>Les dollars sont acceptés pour certaines excursions, croisières et hôtels. Au quotidien (taxi, souk, café, petits pourboires), on paie en livres. La carte passe dans les hôtels, les grands restaurants et les billetteries des monuments, mais pas au souk ni en taxi. Retire aux distributeurs des banques et choisis toujours d'être débité en livres.</p>
       <div class="label">Le pourboire</div>
@@ -497,7 +497,35 @@
   // ================= Convertir € ⇄ £E, de tête =================
   const EUROS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200];
   const fmtE = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' €';
-  function genConv(n) { const out = []; for (let i = 0; i < n; i++) out.push(Math.random() < 0.6 ? { kind: 10, num: NUM.randomPrice(), oral: Math.random() < 0.5 } : { kind: 11, num: EUROS[Math.floor(Math.random() * EUROS.length)] }); return out; }
+  // Les paliers de repères : on apprend d'abord 10 et 100, puis 5 et 50, puis 25, avant les prix libres
+  const ANCHORS = {
+    1: { eur: [1, 10, 100], egp: [10, 100, 1000] },
+    2: { eur: [5, 50], egp: [50, 500, 5000] },
+    3: { eur: [25], egp: [250, 2500] }
+  };
+  const CONV_LV = ['', 'Repères 1 · 10 et 100', 'Repères 2 · + 5 et 50', 'Repères 3 · + 25', 'Tous les prix'];
+  function anchorsUpTo(lv) { const a = { eur: [], egp: [] }; for (let k = 1; k <= Math.min(lv, 3); k++) { a.eur.push(...ANCHORS[k].eur); a.egp.push(...ANCHORS[k].egp); } return a; }
+  function genConv(n, lv) {
+    lv = lv || DB.convLevel || 1; const out = [];
+    if (lv >= 4) { for (let i = 0; i < n; i++) out.push(Math.random() < 0.6 ? { kind: 10, num: NUM.randomPrice(), oral: Math.random() < 0.5, lvl: 4 } : { kind: 11, num: EUROS[Math.floor(Math.random() * EUROS.length)], lvl: 4 }); return out; }
+    // le palier en cours revient deux fois plus souvent que les précédents
+    const all = anchorsUpTo(lv), cur = ANCHORS[lv];
+    const poolE = all.eur.concat(cur.eur), poolL = all.egp.concat(cur.egp);
+    let last = null;
+    for (let i = 0; i < n; i++) {
+      let it, g = 0;
+      do { it = i % 2 ? { kind: 11, num: poolE[Math.floor(Math.random() * poolE.length)], lvl: lv } : { kind: 10, num: poolL[Math.floor(Math.random() * poolL.length)], oral: Math.random() < 0.4, lvl: lv }; } while (last && it.num === last.num && it.kind === last.kind && g++ < 5);
+      out.push(it); last = it;
+    }
+    return out;
+  }
+  // Le tableau de repères affiché après chaque conversion
+  function anchorTable(lv) {
+    const a = anchorsUpTo(lv || 3), r = x => x.toLocaleString('fr-FR');
+    const eur = a.eur.slice().sort((x, y) => x - y).map(e => `<tr><td><b>${r(e)} €</b></td><td>≈ <b>${r(Math.round(e * RATE / (e >= 10 ? 10 : 1)) * (e >= 10 ? 10 : 1))} £E</b></td><td class="muted">de tête : ${r(e * 60)}</td></tr>`).join('');
+    const egp = a.egp.slice().sort((x, y) => x - y).map(l => `<tr><td><b>${r(l)} £E</b></td><td>≈ <b>${fmtE(l / RATE)}</b></td><td class="muted">de tête : ${fmtE(l / 60)}</td></tr>`).join('');
+    return `<div class="label">Tes repères${lv && lv < 4 ? ' · ' + CONV_LV[lv].replace(/^Repères \d · /, '') : ''}</div><table class="mtable anch">${eur}${egp}</table>`;
+  }
   const numIn = v => parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
   function convRun(cfg) {
     S.answered = false;
@@ -526,7 +554,7 @@
     inp.onkeydown = e => { if (e.key === 'Enter') go(false); };
   }
   // Le vendeur annonce un prix en livres : combien en euros ?
-  function renderConvE(n, oral) {
+  function renderConvE(n, oral, lvl) {
     const s = NUM.say(n), e = n / RATE, tip = n / 60;
     convRun({
       tag: '£E → €', ph: 'Le prix en euros', exact: e, exactTxt: fmtE(e), mistake: { kind: 10, num: n },
@@ -534,17 +562,17 @@
         <div class="hearbox"><button class="spk big" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button><div><div class="src">${esc(s.lat)}</div>${oral ? '' : `<div class="price sm">${n.toLocaleString('fr-FR')} <small>£E</small></div>`}</div></div>
         <div class="label">Ça fait combien en euros ?</div>`,
       autoplay: () => speakTokens(s.tokens, true),
-      explain: `<p><b>${n.toLocaleString('fr-FR')} ÷ ${String(RATE).replace('.', ',')} = ${fmtE(e)}</b> (taux du ${RATE_DATE}).</p><p>De tête : <b>${n.toLocaleString('fr-FR')} ÷ 60 ≈ ${fmtE(tip)}</b>. Diviser par 60, c'est diviser par 6 puis par 10.</p>`
+      explain: `<p><b>${n.toLocaleString('fr-FR')} ÷ ${String(RATE).replace('.', ',')} = ${fmtE(e)}</b> (taux du ${RATE_DATE}).</p><p>De tête : <b>${n.toLocaleString('fr-FR')} ÷ 60 ≈ ${fmtE(tip)}</b>. Diviser par 60, c'est diviser par 6 puis par 10.</p>${anchorTable(lvl)}`
     });
   }
   // Un prix en euros : combien de livres ? (et comment le dire)
-  function renderConvL(eur) {
+  function renderConvL(eur, lvl) {
     const l = eur * RATE, r5 = Math.max(5, Math.round(l / 5) * 5), s = NUM.say(r5);
     convRun({
       tag: '€ → £E', ph: 'Le montant en livres', exact: l, exactTxt: Math.round(l).toLocaleString('fr-FR') + ' £E', mistake: { kind: 11, num: eur },
       prompt: `<div class="label">Chez toi, ça coûte</div><div class="price">${eur} <small>€</small></div><div class="label">Combien de livres égyptiennes ?</div>`,
       explain: `<p><b>${eur} × ${String(RATE).replace('.', ',')} = ${Math.round(l).toLocaleString('fr-FR')} £E</b> (taux du ${RATE_DATE}).</p><p>De tête : <b>${eur} × 60 = ${(eur * 60).toLocaleString('fr-FR')} £E</b>, un peu plus que le vrai montant.</p>
-        <p>Pour le dire (arrondi à ${r5.toLocaleString('fr-FR')}) : <b>${esc(s.lat)}</b> <button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></p>`
+        <p>Pour le dire (arrondi à ${r5.toLocaleString('fr-FR')}) : <b>${esc(s.lat)}</b> <button class="spk" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button></p>${anchorTable(lvl)}`
     });
   }
 
@@ -601,7 +629,7 @@
   function render() {
     const it = S.items[S.i], q = findItem(it);
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
-    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral); else if (it.kind === 11) renderConvL(it.num); else if (it.kind === 12) renderConjW(q, it.tense, it.person); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
+    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 12) renderConjW(q, it.tense, it.person); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
     else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else renderConj(q, it.tense, it.person);
     document.getElementById('quit').onclick = () => { stopTimer(); persist(); home(); };
     bindSpeak(app);

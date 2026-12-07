@@ -457,3 +457,4 @@ main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:au
 .list .switch{padding:7px 0;font-size:15px}
 .me{padding:10px 14px !important}
 .saved.big{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.anch td{padding:5px 4px;font-size:14px}.anch td:last-child{text-align:right;font-size:12px}
