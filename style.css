@@ -656,3 +656,12 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 .lvlsc{text-align:center;font-size:13px;color:var(--muted);margin:2px 0 2px}
 .lvlsc b{color:var(--nile)}
 .onb .field{margin:4px 0}
+/* Annuler la série en cours */
+.ctaw{position:relative;flex:none}
+.ctax{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.18);color:#fff;font-size:13px;display:grid;place-items:center}
+.keep,.lose{border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+.keep{background:var(--okbg)} .lose{background:var(--kobg)}
+.btn.danger{background:var(--terra);color:#fff}
+.mini-t{flex:1;min-width:0}
+.shell .hello{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shell .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

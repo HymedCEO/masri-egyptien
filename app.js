@@ -486,6 +486,17 @@
     o.onclick = e => { if (e.target === o || e.target.closest('.sheet-x')) closeSheet(); };
     app.appendChild(o); bindSpeak(o); bind && bind(o);
   }
+  // Annuler la série en cours, après confirmation (ce qu'on garde, ce qu'on perd)
+  function cancelSeries() {
+    const se = DB.session; if (!se) return;
+    const n = se.items.length, done = se.i, left = n - done;
+    sheet(`<div class="sh-h">Annuler la série en cours ?</div>
+      <p>Tu as répondu à <b>${done} question${done > 1 ? 's' : ''} sur ${n}</b>.</p>
+      <div class="keep"><b>✅ Tu gardes</b><br>Les ${se.xp || 0} XP déjà gagnés, tes réponses enregistrées dans le calendrier de révision, tes badges.</div>
+      <div class="lose"><b>❌ Tu perds</b><br>Les ${left} question${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''}, le bonus de fin de série (sans faute +15 XP${se.step != null ? ', étoiles de l\'étape' : ''}), la liste « Refaire mes erreurs », et la série ne compte pas dans ton objectif du jour.</div>
+      <div class="actions"><button class="btn ghost" id="keepgo">Continuer la série</button><button class="btn danger" id="dokill">Annuler la série</button></div>`,
+      o => { o.querySelector('#keepgo').onclick = () => { closeSheet(); resumeSession(); }; o.querySelector('#dokill').onclick = () => { DB.session = null; save(); closeSheet(); toast('Série annulée.'); home('dash'); }; });
+  }
   function closeSheet() { const o = document.getElementById('sheet'); if (o) o.remove(); }
   const writeSwitch = () => `<label class="switch wsw"><input type="checkbox" class="wrt" ${DB.write !== false ? 'checked' : ''}> ✍️ Écrire mes réponses <small>(recommandé)</small></label>`;
   const chronoSwitch = () => writeSwitch() + `<label class="switch chrsw" ${DB.write !== false ? 'hidden' : ''}><input type="checkbox" class="chr" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre (QCM)</label>`;
@@ -537,7 +548,7 @@
           <div class="lvl"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${p.xp} XP</span></div>
           <div class="kpis"><div><b>🔥 ${streakOf(p)}</b><span>jour${streakOf(p) > 1 ? 's' : ''}</span></div><div><b>⭐ ${totalStars(p)}</b><span>étoiles</span></div><div><b>🏅 ${p.badges.length}</b><span>badges</span></div></div>
         </section>
-        <button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>
+        <div class="ctaw"><button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>${hasResume(p) ? '<button class="ctax" id="ctax" aria-label="Annuler la série en cours">✕</button>' : ''}</div>
         <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC()), fastOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB()), fastOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes'))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
         <div class="minirow"><button class="mixbtn act" data-act="mix">🎲 <b>Tout mélangé</b></button><button class="boardline" id="bl">🏆 <span id="blt">Classement…</span></button></div>`;
     } else if (tab === 'sit') {
@@ -572,6 +583,7 @@
     bindActs(app);
     if (tab === 'dash') {
       document.getElementById('cta').onclick = () => nextUp(p).go();
+      const cx = document.getElementById('ctax'); if (cx) cx.onclick = cancelSeries;
       document.getElementById('bl').onclick = () => home('scores');
       drawBoardLine();
     } else if (tab === 'sit') {
@@ -781,10 +793,11 @@
   // Mode écriture (par défaut) : chaque exercice à choix devient un exercice où l'on tape la réponse
   const TO_WRITE = { 5: 8, 6: 9, 7: 12, 3: 13, 1: 14, 2: 15 };
   const writeMode = () => DB.write !== false;
-  function start(items, step) {
+  // origin : la série de départ, gardée quand on refait ses erreurs, pour que « Tout refaire » reprenne bien toute la série
+  function start(items, step, origin) {
     if (!items.length) return toast('Rien à réviser ici pour le moment.');
     if (writeMode()) items = items.map(it => TO_WRITE[it.kind] ? Object.assign({}, it, { kind: TO_WRITE[it.kind] }) : it);
-    S = { pid: DB.active, items, step, i: 0, score: 0, xp: 0, combo: 0, best: 0, priceRun: 0, mistakes: [] };
+    S = { pid: DB.active, items, origin: (origin || items).slice(), step, i: 0, score: 0, xp: 0, combo: 0, best: 0, priceRun: 0, mistakes: [] };
     persist(); render();
   }
   function persist() { DB.session = S; save(); }
@@ -1523,7 +1536,7 @@
     p.updated = Date.now(); DB.session = null; save(); push();
     const lvUp = levelOf(p.xp) > before;
     const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
-    const mistakes = S.mistakes.slice(), step = S.step, all = S.items.slice();
+    const mistakes = S.mistakes.slice(), step = S.step, all = (S.origin || S.items).slice();
     const sv = Object.values(S.saved || {}), svOk = sv.filter(b => b >= 1).length;
     const T = S.times || [], okT = T.filter(t => t.ok), avg = T.length ? T.reduce((a, t) => a + t.dt, 0) / T.length : 0;
     const fastN = okT.filter(t => t.dt < 5).length, quickN = okT.filter(t => t.dt >= 5 && t.dt < 10).length, rec = okT.length ? Math.min(...okT.map(t => t.dt)) : null;
@@ -1548,8 +1561,8 @@
     // Les compteurs défilent de 0 à leur valeur
     app.querySelectorAll('[data-count]').forEach((el, k) => { const to = +el.dataset.count, t0 = performance.now() + 300 + k * 250, d = 1300;
       const step = now => { const x = Math.min(1, Math.max(0, (now - t0) / d)); el.textContent = Math.round(to * (1 - Math.pow(1 - x, 3))); if (x < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
-    if (mistakes.length) document.getElementById('redo').onclick = () => start(shuffle(mistakes), null);
-    document.getElementById('redoall').onclick = () => start(shuffle(all), step);
+    if (mistakes.length) document.getElementById('redo').onclick = () => start(shuffle(mistakes), null, all);
+    document.getElementById('redoall').onclick = () => start(shuffle(all), step, all);
     document.getElementById('share').onclick = shareScore;
     document.getElementById('home').onclick = () => home();
   }
