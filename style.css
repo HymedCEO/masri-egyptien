@@ -426,3 +426,4 @@ main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:au
 #ptr.ready{color:var(--nile)}
 #ptr.spin span{display:inline-block;animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
+.idk{margin-top:8px;min-height:40px;padding:8px;font-size:14px;color:var(--muted)}

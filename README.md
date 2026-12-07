@@ -6,6 +6,10 @@ Petite application web (PWA) pour s'entraîner à l'arabe égyptien du Caire qua
 
 Une vraie app sans défilement : 4 onglets en bas (Accueil, Situations, Scores, Profil). L'accueil est un tableau de bord avec le niveau, la série de jours, un bouton « Continuer » qui propose l'exercice suivant selon la méthode, et 4 tuiles (mots, verbes, conjugaison, prix). Chaque tuile a une courte description et un bouton ⓘ pour l'explication complète ; les réglages s'ouvrent dans un panneau du bas. Pendant un exercice, la correction s'affiche dans un panneau du bas avec le bouton « Continuer » toujours visible.
 
+## Les révisions espacées
+
+Chaque mot et chaque verbe a une date de retour (boîtes de Leitner : aujourd'hui, J+1, J+3, J+7, J+14, J+30). Le bouton « Révisions du jour » de l'accueil propose les cartes dues, mots et verbes mélangés, complétées par du neuf. Le QCM fait monter un mot jusqu'à J+3 au maximum ; ensuite il revient en exercice « Écrire », et un mot n'est compté comme maîtrisé qu'une fois écrit juste. Une erreur ou « Je ne sais pas » le remet à revoir le jour même.
+
 ## La méthode : les mots, puis la conjugaison, puis les phrases
 
 Un sélecteur permet de choisir sa langue de départ : **algérien** ou **marocain**. Les explications comparent toujours avec cette langue.

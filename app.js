@@ -247,7 +247,7 @@
 
   // Les activités : texte court sur la tuile, texte complet dans l'info-bulle (ⓘ)
   const ACTS = {
-    voc: { i: '📖', t: 'Les mots', d: () => `Mot ${L().name} → mot du Caire`, info: () => `Un mot en ${L().name}, le français dessous : tu as 15 secondes pour trouver le mot du Caire. « Écrire » : tu tapes le mot égyptien comme tu l'entends, l'orthographe est souple. Les mots ratés reviennent plus souvent.` },
+    voc: { i: '📖', t: 'Les mots', d: () => `Mot ${L().name} → mot du Caire`, info: () => `Un mot en ${L().name}, le français dessous : tu as 15 secondes pour trouver le mot du Caire. « Écrire » : tu tapes le mot égyptien comme tu l'entends, l'orthographe est souple. Un mot compte comme maîtrisé seulement quand tu l'as écrit juste. Le bouton « Révisions du jour » de l'accueil te le refait revenir au bon moment : le lendemain, puis à 3, 7, 14 et 30 jours.` },
     verb: { i: '🔁', t: 'Les verbes', d: () => `Ton verbe → le verbe du Caire`, info: () => `Le verbe en ${L().name} au passé et au présent, avec le français dessous : trouve le verbe égyptien. « Écrire » : tu tapes le passé et le présent du Caire comme tu les entends, l'orthographe est souple. Après la réponse, tu as la forme en fos7a et la racine.` },
     conj: { i: '🧩', t: 'Conjugaison', d: () => 'La bonne forme : ana, inta, hiy̌a…', info: () => 'Un verbe, un temps (passé, présent avec bi-, futur avec 7a-) et une personne : choisis la bonne forme du Caire. La correction affiche tout le tableau du temps.' },
     prix: { i: '💰', t: 'Les prix', d: () => 'Dire et comprendre un prix', info: () => 'Des prix tirés au hasard, à l\'infini. « Dire » : tu choisis comment annoncer le prix affiché. « Comprendre » : tu écoutes le vendeur et tu tapes le nombre.' },
@@ -269,9 +269,11 @@
   // Ce qu'on te propose de faire maintenant : la méthode (mots → verbes → conjugaison → phrases), en alternant
   function nextUp(p) {
     if (hasResume(p)) return { i: '▶', t: 'Reprendre ta série', s: `${DB.session.i} / ${DB.session.items.length} questions faites`, go: resumeSession };
+    const due = dueCards().length, seen = Object.keys(p.srs || {}).length;
+    if (due || seen < 12) return { i: '↻', t: due ? 'Révisions du jour' : 'Commencer les révisions', s: due ? `${due} à revoir aujourd'hui (mots et verbes)` : 'Tes premiers mots, puis le calendrier se met en place', go: () => { mark('rev'); start(reviewItems(), null); } };
     const mv = masteredOf(VOC()), mb = masteredOf(VERB()), last = p.last || {};
     const cands = [
-      { k: 'voc', ok: true, t: 'Les mots par cœur', s: '20 mots au hasard', go: () => GO.voc('') },
+      { k: 'voc', ok: true, t: 'De nouveaux mots', s: 'Des mots que tu n\'as jamais vus', go: () => { mark('voc'); start(reviewItems(), null); } },
       { k: 'verb', ok: mv >= 15, t: 'Les verbes', s: '12 verbes', go: GO.verb },
       { k: 'vocw', ok: mv >= 20, t: 'Écrire les mots', s: '12 mots à taper', go: () => GO.vocw('') },
       { k: 'verbw', ok: mb >= 10, t: 'Écrire les verbes', s: 'Passé et présent à taper', go: GO.verbw },
@@ -680,7 +682,51 @@
   const VOC = () => window.VOCAB || [], VERB = () => window.VERBES || [];
   const lk = () => (P() && P().lang) || 'dz';
   const cats = list => Array.from(new Set(list.map(w => w.cat)));
-  const isMastered = id => { const r = P().progress[id]; return r && r.ok >= 2 && r.ok > r.ko; };
+  // ================= Révisions espacées (boîtes de Leitner) =================
+  // Boîte 0 : à revoir aujourd'hui · 1 : J+1 · 2 : J+3 · 3 : J+7 · 4 : J+14 · 5 : J+30.
+  // Le QCM fait monter jusqu'à la boîte 2 au maximum ; seul « Écrire » juste fait passer au-delà : un mot est maîtrisé à partir de la boîte 3.
+  const IV = [0, 1, 3, 7, 14, 30];
+  const dayN = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
+  function srsGet(id) {
+    const p = P(); p.srs = p.srs || {};
+    if (p.srs[id]) return p.srs[id];
+    const r = p.progress[id];   // anciens mots déjà vus : ils entrent dans les révisions dès aujourd'hui
+    return r ? { box: r.ok > r.ko ? 1 : 0, due: dayN() } : null;
+  }
+  function srsUpdate(id, mode, ok) {
+    const p = P(); p.srs = p.srs || {};
+    const c = Object.assign({ box: 0, due: dayN() }, srsGet(id));
+    if (ok) {
+      if (mode === 'write') c.box = Math.min(c.box + 1, 5);
+      else if (c.box < 2) c.box = c.box + 1;
+      else return;   // QCM juste sur un mot déjà avancé : pas de crédit, c'est l'écriture qui compte
+    } else c.box = 0;
+    c.due = dayN() + IV[c.box]; c.n = (c.n || 0) + 1;
+    p.srs[id] = c; save();
+  }
+  const isMastered = id => {
+    const c = srsGet(id); if (c) return c.box >= 3;
+    if (/-(pres|past|fut)-/.test(id)) { const r = P().progress[id]; return !!(r && r.ok >= 2 && r.ok > r.ko); }
+    return false;
+  };
+  function dueCards() {
+    const t = dayN(), out = [];
+    VOC().forEach(w => { const c = srsGet(w.id); if (c && c.due <= t) out.push({ t: 'voc', id: w.id, c }); });
+    VERB().forEach(v => { const c = srsGet(v.id); if (c && c.due <= t) out.push({ t: 'verb', id: v.id, c }); });
+    return out.sort((a, b) => a.c.due - b.c.due || a.c.box - b.c.box);
+  }
+  // Séance du jour : les cartes dues (QCM si boîte 0-1, écriture à partir de la boîte 2), mots et verbes mélangés, complétées par du neuf
+  function reviewItems() {
+    const due = dueCards().slice(0, 20);
+    const items = due.map(d => d.t === 'voc' ? { kind: d.c.box >= 2 ? 8 : 5, id: d.id } : { kind: d.c.box >= 2 ? 9 : 6, id: d.id });
+    if (items.length < 12) {
+      const fresh = x => !srsGet(x.id);
+      const nv = pick(VOC().filter(fresh), 12 - items.length).map(w => ({ kind: 5, id: w.id }));
+      const nb = VOC().filter(w => isMastered(w.id) || (srsGet(w.id) && srsGet(w.id).box >= 1)).length >= 15 ? pick(VERB().filter(fresh), 3).map(v => ({ kind: 6, id: v.id })) : [];
+      items.push(...nv, ...nb);
+    }
+    return shuffle(items);
+  }
   function mastery(list, unit) {
     if (!list.length) return '';
     const m = list.filter(x => isMastered(x.id)).length, pct = Math.round(m / list.length * 100);
@@ -735,19 +781,22 @@
       ${cfg.prompt}
       <div class="label">${esc(cfg.ask)}</div>
       <div class="opts g2">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}">${o.html}</div>`).join('')}</div>
+      <button class="btn ghost idk" id="idk">Je ne sais pas</button>
       </section></div><div id="fb"></div>`;
-    const done = (k) => {
+    const done = (k, idk) => {
       if (S.answered) return; S.answered = true; stopTimer();
       const o = k == null ? null : opts[k], ok = !!(o && o.ok);
+      if (cfg.srs) srsUpdate(cfg.srs, 'qcm', ok);
       let g = answer(cfg.id, ok, true);
       if (ok) { const b = speedBonus(); g += b; S.xp += b; P().xp += b; save(); refreshTop(); } else { S.fast = 0; S.mistakes.push(cfg.mistake); }
       app.querySelectorAll('.opt').forEach((el, i) => { el.classList.add('done'); if (opts[i].ok) el.classList.add('good'); else if (i === k) el.classList.add('bad'); });
       if (cfg.say) cfg.say();
-      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.feedback(ok, o)}</div>`,
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : idk ? 'Pas de souci, voici la réponse.' : (k == null ? 'Temps écoulé !' : 'Pas tout à fait.')} ${gainHtml(g)}</div>${cfg.feedback(ok, o)}</div>`,
         `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     };
     app.querySelectorAll('.opt').forEach(b => b.onclick = e => { if (e.target.closest('.spk')) return; done(+b.dataset.k); });
+    document.getElementById('idk').onclick = () => done(null, true);
     startTimer(cfg.seconds, () => done(null));
   }
   function renderVocab(w) {
@@ -756,7 +805,7 @@
     const pool = same.length >= 3 ? same : VOC().filter(x => x.id !== w.id && x.eg.l !== w.eg.l);
     const distract = shuffle(pool).filter((x, i, arr) => arr.findIndex(y => y.eg.l === x.eg.l) === i).slice(0, 3);
     quick({
-      id: w.id, tag: 'Vocabulaire · ' + w.cat, seconds: 15, mistake: { kind: 5, id: w.id },
+      id: w.id, srs: w.id, tag: 'Vocabulaire · ' + w.cat, seconds: 15, mistake: { kind: 5, id: w.id },
       prompt: `<div class="label">En ${L().name}</div>${wordBlock(src, L().voice, true)}<div class="fr">« ${esc(w.fr)} »</div>`,
       ask: 'Et au Caire ?',
       options: [{ ok: true, html: wordBlock(w.eg, 'ar-EG') }].concat(distract.map(x => ({ ok: false, html: wordBlock(x.eg, 'ar-EG') }))),
@@ -770,7 +819,7 @@
     const lang = lk(), src = v[lang] || v.dz;
     const distract = shuffle(VERB().filter(x => x.id !== v.id && x.eg.past !== v.eg.past)).slice(0, 3);
     quick({
-      id: v.id, tag: 'Verbes · ' + (v.cat || ''), seconds: 20, mistake: { kind: 6, id: v.id },
+      id: v.id, srs: v.id, tag: 'Verbes · ' + (v.cat || ''), seconds: 20, mistake: { kind: 6, id: v.id },
       prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src">${esc(src.past)} · ${esc(src.pres)}</div>${DB.arabic && src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
       ask: 'Le verbe au Caire ?',
       options: [{ ok: true, html: verbLine(v.eg, 'ar-EG') }].concat(distract.map(x => ({ ok: false, html: verbLine(x.eg, 'ar-EG') }))),
@@ -854,6 +903,7 @@
       S.answered = true; ins.forEach(x => { x.blur(); x.disabled = true; });
       const res = cfg.fields.map((f, i) => skip ? false : judge(ins[i].value, f.answer));
       const ok = res.every(Boolean);
+      if (cfg.srs) srsUpdate(cfg.srs, 'write', ok);
       const g = answer(cfg.id, ok, true);
       if (!ok) S.mistakes.push(cfg.mistake);
       ins.forEach((x, i) => x.classList.add(res[i] ? 'good' : 'bad'));
@@ -870,7 +920,7 @@
   function renderVocabW(w) {
     const lang = lk(), src = w[lang] || w.dz;
     write({
-      id: w.id + ':w', tag: 'Écrire · ' + w.cat, mistake: { kind: 8, id: w.id },
+      id: w.id + ':w', srs: w.id, tag: 'Écrire · ' + w.cat, mistake: { kind: 8, id: w.id },
       prompt: `<div class="label">En ${L().name}</div>${wordBlock(src, L().voice, true)}<div class="fr">« ${esc(w.fr)} »</div>`,
       ask: 'Écris le mot du Caire',
       fields: [{ answer: w.eg.l }],
@@ -881,7 +931,7 @@
   function renderVerbW(v) {
     const lang = lk(), src = v[lang] || v.dz;
     write({
-      id: v.id + ':w', tag: 'Écrire · verbes', mistake: { kind: 9, id: v.id },
+      id: v.id + ':w', srs: v.id, tag: 'Écrire · verbes', mistake: { kind: 9, id: v.id },
       prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src">${esc(src.past)} · ${esc(src.pres)}</div><div class="fr">« ${esc(v.fr)} »</div>`,
       ask: 'Le verbe au Caire',
       fields: [{ label: 'Passé (il a…)', answer: v.eg.past, ph: 'ex. katab' }, { label: 'Présent (il…)', answer: v.eg.pres, ph: 'ex. yiktib' }],
