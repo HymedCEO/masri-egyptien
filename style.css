@@ -441,3 +441,11 @@ main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:au
 .ct-h{font-weight:800;font-size:14px}
 .ct-h small{font-weight:500;color:var(--muted)}
 .ct .mtable{margin:4px 0}
+/* ---------- Conversion, tout mélangé ---------- */
+.price.sm{font-size:26px;text-align:left;margin:2px 0 0}
+.price.sm small{font-size:14px}
+.minirow{flex:none;display:grid;grid-template-columns:auto 1fr;gap:8px}
+.mixbtn{min-height:0 !important;flex-direction:row !important;align-items:center !important;gap:6px !important;padding:10px 14px !important;border-radius:14px !important;font-size:14px;white-space:nowrap;background:var(--gold) !important;border-color:var(--gold) !important;color:#2B2118}
+.mixbtn b{font-weight:800}
+.wsw small{font-weight:500;color:var(--muted);font-size:12px}
+.switch[hidden]{display:none}
