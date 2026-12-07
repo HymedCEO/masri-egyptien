@@ -25,6 +25,7 @@ Idées à faire plus tard, par ordre de priorité. Rien d'urgent.
 
 - Vocabulaire maghrébin : wīna, āchmen, chbāb, orānj, kuvirta, laré, tiki, dāb, giché, wje3.
 - Verbes : ḍ̌a / yḍ̌i (algérien), 3ay̌eṭ, sala, 7aw̌es, tqaľeq.
+- Verbes en « se… » ajoutés le 7 décembre 2026, à valider : tkhāṣem (se disputer, algérien et marocain), tsāra (se promener), nāḍ (se lever), t3aṭ̌al (être en retard, algérien), et les formes cairotes biťūh / 7aťūh (tāh au présent et au futur).
 - 3āyiz est présenté comme un participe (passé : kān 3āyiz).
 - Certaines formes cairotes sont données raccourcies (bitakli).
 

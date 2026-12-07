@@ -450,10 +450,10 @@
   function mark(type) { const p = P(); p.last = p.last || {}; p.last[type] = Date.now(); save(); }
   const GO = {
     voc: cat => { mark('voc'); start(pick(VOC().filter(w => !cat || w.cat === cat), writeMode() ? 15 : 20).map(w => ({ kind: 5, id: w.id })), null); },
-    verb: () => { mark('verb'); start(pick(VERB(), writeMode() ? 10 : 12).map(v => ({ kind: 6, id: v.id })), null); },
+    verb: cat => { mark('verb'); start(pick(VERB().filter(v => !cat || v.cat === cat), writeMode() ? 10 : 12).map(v => ({ kind: 6, id: v.id })), null); },
     vocw: cat => { mark('vocw'); start(pick(VOC().filter(w => !cat || w.cat === cat), 12).map(w => ({ kind: 8, id: w.id })), null); },
     verbw: () => { mark('verbw'); start(pick(VERB(), 10).map(v => ({ kind: 9, id: v.id })), null); },
-    conj: tense => { mark('conj'); start(genConj(12, tense), null); },
+    conj: (tense, cat) => { mark('conj'); start(genConj(12, tense, cat), null); },
     say: () => { mark('prix'); start(genPrices(10, 3), null); },
     conv: () => { mark('prix'); start(genConv(10), null); },
     mix: () => { mark('mix'); start(mixItems(), null); },
@@ -498,6 +498,8 @@
       o => { o.querySelector('#keepgo').onclick = () => { closeSheet(); resumeSession(); }; o.querySelector('#dokill').onclick = () => { DB.session = null; save(); closeSheet(); toast('Série annulée.'); home('dash'); }; });
   }
   function closeSheet() { const o = document.getElementById('sheet'); if (o) o.remove(); }
+  const SE = 'Verbes en se…';
+  const vgroup = () => `<label class="field">Verbes <select id="vgrp"><option value="">Tous les verbes</option><option value="${SE}">Les verbes en « se… » (se perdre, se tromper…)</option></select></label>`;
   const writeSwitch = () => `<label class="switch wsw"><input type="checkbox" class="wrt" ${DB.write !== false ? 'checked' : ''}> ✍️ Écrire mes réponses <small>(recommandé)</small></label>`;
   const chronoSwitch = () => writeSwitch() + `<label class="switch chrsw" ${DB.write !== false ? 'hidden' : ''}><input type="checkbox" class="chr" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre (QCM)</label>`;
   const bindChrono = o => {
@@ -509,11 +511,11 @@
     const a = ACTS[k], head = `<div class="sh-h">${a.i} ${esc(a.t)}</div><p class="muted">${esc(a.info())}</p>`;
     if (k === 'voc') sheet(head + `<label class="field">Catégorie <select id="vcat"><option value="">Toutes les catégories</option>${cats(VOC()).map(c => `<option>${esc(c)}</option>`).join('')}</select></label>${chronoSwitch()}<button class="btn primary" id="govoc">Lancer 15 mots</button>`,
       o => { bindChrono(o); o.querySelector('#govoc').onclick = () => { const c = o.querySelector('#vcat').value; closeSheet(); GO.voc(c); }; });
-    else if (k === 'verb') sheet(head + chronoSwitch() + `<button class="btn primary" id="goverb">Lancer 10 verbes</button>`,
-      o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { closeSheet(); GO.verb(); }; });
-    else if (k === 'conj') sheet(head + `<label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${chronoSwitch()}
+    else if (k === 'verb') sheet(head + vgroup() + chronoSwitch() + `<button class="btn primary" id="goverb">Lancer 10 verbes</button>`,
+      o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { const c = o.querySelector('#vgrp').value; closeSheet(); GO.verb(c); }; });
+    else if (k === 'conj') sheet(head + `<label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${vgroup()}${chronoSwitch()}
       <button class="btn primary" id="goconj">Lancer 12 formes</button><div class="actions"><button class="btn ghost" id="course">📘 Le cours</button><button class="btn ghost" id="tables">📋 Tableaux</button></div>`,
-      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value; closeSheet(); GO.conj(t); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; o.querySelector('#course').onclick = () => { closeSheet(); conjCourse(); }; });
+      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value, c = o.querySelector('#vgrp').value; closeSheet(); GO.conj(t, c); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; o.querySelector('#course').onclick = () => { closeSheet(); conjCourse(); }; });
     else if (k === 'prix') sheet(head + writeSwitch() + `<div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre</button></div><label class="field">Convertir € ⇄ £E <select id="cvl">${[1, 2, 3, 4].map(k => `<option value="${k}" ${(DB.convLevel || 1) === k ? 'selected' : ''}>${CONV_LV[k]}</option>`).join('')}</select></label><button class="btn primary" id="conv">💱 Convertir</button><button class="btn ghost" id="money">💷 L'argent en Égypte</button>`,
       o => { bindChrono(o); o.querySelector('#conv').onclick = () => { DB.convLevel = +o.querySelector('#cvl').value; save(); closeSheet(); GO.conv(); }; o.querySelector('#say').onclick = () => { closeSheet(); GO.say(); }; o.querySelector('#hear').onclick = () => { closeSheet(); GO.hear(); }; o.querySelector('#money').onclick = () => { closeSheet(); moneyInfo(); }; });
     else if (k === 'mix') sheet(head + writeSwitch() + `<button class="btn primary" id="gomix">Lancer 16 questions</button>`, o => { bindChrono(o); o.querySelector('#gomix').onclick = () => { closeSheet(); GO.mix(); }; });
@@ -1096,8 +1098,8 @@
     huwa: { l: 'huw\u030Ca', fr: 'il' }, hiya: { l: 'hiy\u030Ca', fr: 'elle' }, i7na: { l: 'i7na', fr: 'nous' },
     intu: { l: 'intu', fr: 'vous' }, huma: { l: 'hum\u030Ca', fr: 'ils, elles' }
   };
-  function genConj(n, tense) {
-    const core = VERB().filter(v => v.conj), out = [];
+  function genConj(n, tense, cat) {
+    const core = VERB().filter(v => v.conj && (!cat || v.cat === cat)), out = [];
     if (!core.length) return out;
     for (let i = 0; i < n; i++) {
       const v = core[Math.floor(Math.random() * core.length)];
@@ -1462,7 +1464,15 @@
       <p><b>ana 3ārif</b> veut dire « je sais » : on ne dit presque jamais « ba3raf » dans ce sens. Au passé, on ajoute <b>kān</b> : <b>kunt 3āyiz</b> (je voulais).</p>`) +
     ch('15 · Raconter le passé : kān + présent', `
       <p><b>kān</b> au passé + présent avec bi- donne l'imparfait : <b>kunt baktib</b> (j'écrivais, j'avais l'habitude d'écrire). Avec 7a- : <b>kunt 7aktib</b> (j'allais écrire).</p>`) +
-    ch('16 · Les pièges du Maghrébin, en résumé', tb(['Idée', 'Chez toi', 'Au Caire'], [
+    ch('16 · Les verbes en « se… »', `
+      <p>Le « se » français n'a pas un seul équivalent. Quatre cas :</p>
+      <p><b>1. Le préfixe it-</b>, le t- du Maghreb avec un i devant : <b>itkaľim</b> (parler), <b>it3aľim</b> (apprendre), <b>itgaw̌iz</b> (se marier), <b>itfaša7</b> (se promener), <b>it'akȟar</b> (être en retard). Ils se conjuguent comme les autres : <b>batgaw̌iz</b>, <b>7atgaw̌iz</b>.</p>
+      <p><b>2. it- … ā- : l'un l'autre</b> : <b>itqābilna</b> (nous nous sommes rencontrés), <b>itkhanqu</b> (ils se sont disputés).</p>
+      <p><b>3. Un verbe simple</b> : <b>tāh</b> (se perdre), <b>ghiliṭ</b> (se tromper), <b>qām</b> (se lever), <b>qa3ad</b> (s'asseoir). <b>i7na tuhna</b> = nous nous sommes perdus.</p>
+      <p><b>4. nafs</b> pour le vrai réfléchi : <b>3aw̌ar nafsu</b> (il s'est blessé).</p>
+      ${trap(`Le <b>tlef</b> maghrébin (se perdre) ne marche pas au Caire : <b>itlif</b> y veut dire « s'abîmer, tomber en panne ». Pour un objet perdu : <b>il-basbôr ḍā3</b>. De même, <b>t3aṭ̌al</b> veut dire « tomber en panne », pas « être en retard ».`)}
+      ${T('v61', 'past')}${T('v75', 'past')}`) +
+    ch('17 · Les pièges du Maghrébin, en résumé', tb(['Idée', 'Chez toi', 'Au Caire'], [
       ['j\'écris', dz ? 'nekteb' : 'kanekteb', 'baktib'], ['nous écrivons', dz ? 'nektbu' : 'kanektbu', 'biniktib'],
       ['il a écrit', 'kteb', 'katab'], ['elle a écrit', 'ketbet', 'katabit'], ['j\'écrirai', dz ? 'rāḥ nekteb' : 'ghādi nekteb', '7aktib'],
       ['ce n\'est pas…', 'machi', 'mich'], ['je veux', dz ? 'n7ab' : 'bghit', '3āyiz / 3ayza']])));
