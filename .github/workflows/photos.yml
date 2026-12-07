@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install pillow
       - name: Télécharger les photos (Wikimedia Commons, licences libres) et les alléger
         run: |
           mkdir -p img
@@ -18,7 +19,7 @@ jobs:
             [ -z "$cible" ] && continue
             url="https://commons.wikimedia.org/wiki/Special:FilePath/$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$nom")?width=1600"
             if curl -sfL -A "MasriApp/1.0 (https://github.com/HymedCEO/masri-egyptien)" "$url" -o /tmp/p.jpg && file /tmp/p.jpg | grep -qi jpeg; then
-              convert /tmp/p.jpg -resize 1280x1280\> -strip -interlace Plane -quality 70 "img/$cible"
+              python3 -c "from PIL import Image;import sys;im=Image.open('/tmp/p.jpg').convert('RGB');im.thumbnail((1280,1280));im.save(sys.argv[1],'JPEG',quality=70,optimize=True,progressive=True)" "img/$cible"
               echo "OK $cible $(du -k img/$cible | cut -f1) Ko"
             else
               echo "ÉCHEC $cible ($nom)"
