@@ -992,7 +992,7 @@
     persist(); render();
   }
   function persist() { DB.session = S; save(); }
-  function resumeSession() { S = DB.session; if (S.doneIdx === S.i) S.i++; if (S.i >= S.items.length) return finish(); render(); }
+  function resumeSession() { S = DB.session; S.noVoice = false; if (S.doneIdx === S.i) S.i++; if (S.i >= S.items.length) return finish(); render(); }
   function topbar() {
     return `<div class="topbar qbar"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="progress"><span style="width:${(S.i / S.items.length) * 100}%"></span></div>
       <div class="count">${S.i + 1}/${S.items.length}</div><span class="sw fast" id="sw">0 s</span><div class="score">${S.combo >= 2 ? `<span class="combo">🔥x${S.combo}</span>` : ''}+${S.xp}</div></div>
@@ -1010,12 +1010,13 @@
   }
   const fmtS = dt => (Math.round(dt * 10) / 10).toLocaleString('fr-FR') + ' s';
   function render() {
+    stopRec();
     const it = S.items[S.i], q = findItem(it);
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
     startWatch();
     if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 12) renderConjW(q, it.tense, it.person); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
     else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else renderConj(q, it.tense, it.person);
-    document.getElementById('quit').onclick = () => { stopTimer(); persist(); home(); };
+    document.getElementById('quit').onclick = () => { stopRec(); stopTimer(); persist(); home(); };
     bindSpeak(app);
   }
   // XP crédité tout de suite (pas de perte si on quitte en route)
@@ -1602,7 +1603,9 @@
     return `<div class="dif">${box('Attendu', top, latin ? esc(latin) : topL)}${box('Entendu', bot, botL)}</div><ul class="difw">${why.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   }
   const WHY = { personne: 'c\'est la forme d\'une autre personne', piège: 'c\'est le mot piège maghrébin', maghreb: 'c\'est le mot de chez toi, pas celui du Caire', 'autre mot': 'c\'est un autre mot', nombre: 'ce n\'est pas le bon nombre' };
-  const bindQuit = () => { const q = document.getElementById('quit'); if (q) q.onclick = () => { stopTimer(); persist(); home(); }; };
+  let REC = null;   // l'enregistrement en cours, coupé dès qu'on quitte la question (sinon le micro reste pris)
+  const stopRec = () => { if (REC) { try { REC.cancel(); } catch (e) {} REC = null; } };
+  const bindQuit = () => { const q = document.getElementById('quit'); if (q) q.onclick = () => { stopRec(); stopTimer(); persist(); home(); }; };
   // Enregistrement continu : le moteur peut s'arrêter pendant une pause, on le relance aussitôt et on garde ce qui a déjà été dit.
   // C'est l'utilisateur qui envoie (bouton « Envoyer »), jamais le silence.
   // Enregistrement : démarre seul, s'arrête seulement quand on envoie.
@@ -1652,7 +1655,7 @@
       try { r.start(); } catch (e) { if (!stopped) setTimeout(startOne, 300); }
     };
     startOne();
-    return {
+    return REC = {
       send: () => { stopped = true; gen++; try { r && r.abort(); } catch (e) {} return { alts: alts(), t }; },
       reset: () => { finals.length = 0; segs = []; onUpdate(''); },
       cancel: () => { stopped = true; gen++; try { r && r.abort(); } catch (e) {} },
@@ -1682,7 +1685,7 @@
   const showLat = () => DB.arabic === false || DB.display !== 'lec';
   const heardHtml = txt => /[a-z]/i.test(txt) ? `<b>${esc(txt)}</b>` : `${showAr() ? `<b dir="rtl">${esc(txt)}</b>` : ''}${showLat() ? `<span class="hlat">≈ ${esc(arToLat(txt))}</span>` : ''}`;
   function voice(cfg) {
-    S.answered = false; S.vTry = 0;
+    S.answered = false; S.vTry = 0; S.micRetry = false;
     const V = cfg.voice;
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">🎙️ ${esc(cfg.tag.replace(/^Écrire/, 'Dire'))}</div>${cfg.prompt}
       <div class="label">${esc(cfg.ask.replace(/^Écris/, 'Dis'))}</div>
@@ -1716,7 +1719,9 @@
     };
     const fail = err => {
       mic.classList.remove('on'); rec = null;
-      if (/not-allowed|service-not-allowed|audio-capture|unsupported/.test(err)) { DB.voiceOff = err; save(); toast('Micro indisponible : on passe au clavier. Tu peux réessayer dans Réglages.'); }
+      if (err === 'audio-capture' && !S.micRetry) { S.micRetry = true; stopRec(); setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 600); return; }
+      if (/not-allowed|service-not-allowed|unsupported/.test(err)) { DB.voiceOff = err; save(); toast('Micro refusé : on passe au clavier. Tu peux le réactiver dans Réglages (Réponse → 🎙️ Oral).'); }
+      else if (err === 'audio-capture') toast('Le micro est occupé par une autre app : on passe au clavier pour cette série.');
       else toast('Pas de réseau pour la reconnaissance vocale : on passe au clavier.');
       S.noVoice = true; write(Object.assign({}, cfg, { voice: null }));
     };
@@ -2187,6 +2192,7 @@
   });
   // Une fois : qui a répondu « je ne lis pas l'arabe » au test passe en phonétique seule (sauf objectif « lire »)
   try { const p = P(); if (p && !p.view && p.onb && p.onb.read && p.onb.read.ar == null && !(p.onb.goals || []).includes('lire')) { setView('lat'); toast('🔤 Affichage passé en phonétique seule. Tu peux changer dans Réglages → Ce que je vois.'); } } catch (e) {}
+  if (DB.voiceOff === 'audio-capture') { DB.voiceOff = null; save(); }   // ancien bug : micro resté pris en quittant une série
   P() ? home() : welcome();
   if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
