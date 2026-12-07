@@ -18,7 +18,7 @@ function pair(id, where, lat, ar) {
     if (a !== b) errs.push(`${id} ${where} : ${a} × ${n} en arabe mais ${b} × ${l} en latin → « ${lat} » / « ${ar} »`);
   }
   if (/[ʿʾ’259ʃ\u0306]/.test(lat)) errs.push(`${id} ${where} : ancien signe (ʿ ʾ ’ 2 5 9) dans « ${lat} »`);
-  const N = L.normalize('NFD');
+  const N = L.replace(/\([^)]*\)/g, '').normalize('NFD');   // les précisions en français entre parenthèses ne sont pas de l'arabe
   const dbl = N.match(/(ch|kh|gh|sh|[bdfgjklmnpqrstvwyzṣḍṭẓ37])\1/u);
   if (dbl) errs.push(`${id} ${where} : lettre doublée « ${dbl[0]} » → écrire la chadda avec ˇ dans « ${lat} »`);
 }
