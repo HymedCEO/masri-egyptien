@@ -235,7 +235,7 @@ body{background-image:none}
 .board{padding:8px 12px}
 .rank{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .rank:last-child{border-bottom:0}
-.rank.me{background:var(--sand2);border-radius:12px;padding:10px 8px}
+.rank.isme{background:var(--sand2);border-radius:12px;padding:10px 8px}
 .pos{width:28px;text-align:center;font-size:20px;font-weight:800;color:var(--muted)}
 .who2{flex:1;display:flex;flex-direction:column}
 .who2 small,.pts small{font-size:12px;color:var(--muted)}
@@ -315,7 +315,7 @@ main#app.shell{height:100vh;height:100dvh;max-width:620px;margin:0 auto;display:
 .ring span{font-size:9px;font-weight:800;color:var(--nile)}
 .boardline{flex:none;width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font-size:13px;text-align:left;overflow:hidden;white-space:nowrap}
 .boardline #blt{display:flex;gap:12px;overflow:hidden}
-.boardline .me{color:var(--nile);font-weight:700}
+.boardline .isme{color:var(--nile);font-weight:700}
 .boardline b{color:var(--gold)}
 /* Onglet Situations */
 .tab-h h2{font-family:'Marcellus',Georgia,serif;font-weight:400;font-size:21px;color:var(--nile)}
@@ -491,7 +491,7 @@ main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:au
 .deb .shell.q .card.q .ar{font-size:16px}
 .deb .shell.q .card.q .src{font-size:23px}
 .lec .shell.q:not(.answered) .card.q .lat{display:none}
-.lec .shell.q .card.q > .ar-row .ar,.lec .shell.q .card.q .ar-row:first-of-type .ar{font-size:28px}
+.lec .shell.q .card.q > .ar-row .ar{font-size:28px}
 
 /* ---------- Thème choisi dans les réglages (clair / sombre), en plus du mode automatique ---------- */
 html[data-theme=dark]{
@@ -795,3 +795,57 @@ html[data-theme=dark] .saga{background:linear-gradient(135deg,#4A3A15,#3A2C0E);c
 .ladder li.done{opacity:.6} .ladder li.done span{color:var(--ok)}
 .ladder li.cur{background:color-mix(in srgb,var(--gold) 30%,var(--card));outline:2px solid var(--gold)}
 .lvl-next em{font-style:normal}
+/* Phonétique seule : aucune écriture arabe (sauf le logo et les tableaux de lettres) */
+.noar .ar:not(.calli),.noar .ar-s,.noar .ar-row .ar,.noar .dif b[dir=rtl]{display:none !important}
+.noar .mtable .ar-s{display:inline !important}
+/* Fin de série sans défilement : boutons en bas, feuilleton et erreurs dans une feuille */
+.endbar{flex:none;padding:8px 14px max(10px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.endbar .actions{margin:0 0 6px;gap:8px} .endbar .actions:last-child{margin-bottom:0}
+.endbar .btn{min-height:42px;padding:8px 10px;font-size:15px}
+.card.end{margin:8px 0;padding:12px}
+.card.end .endring{width:96px;height:96px;margin:0 auto}
+.card.end .endnum b{font-size:24px}
+.card.end .lead{margin:6px 0 2px;font-size:15px;line-height:1.3}
+.card.end .duel{margin:2px 0 4px;font-size:13px}
+.card.end .bigstars{font-size:28px;letter-spacing:4px}
+.card.end .estats{margin:6px 0}
+.card.end .xpwin{margin:4px 0}
+.endx{display:flex;gap:8px;margin-top:6px}
+.endx .btn{flex:1;min-height:40px;margin:0;font-size:14px}
+.saga-b{display:flex;flex-direction:column;align-items:center;background:linear-gradient(135deg,#FFF3D1,#F9E2A6);color:#3B2A0C;border:0;line-height:1.2;animation:pulse2 2s ease-in-out 3}
+.saga-b small{font-size:11px;font-weight:700;color:#8A6A2A}
+@keyframes pulse2{50%{transform:scale(1.03)}}
+html[data-theme=dark] .saga-b{background:linear-gradient(135deg,#4A3A15,#3A2C0E);color:#FBE8B8}
+.sheet .saga p{font-size:16px}
+.sheet .rev{max-height:none}
+.endbar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.endbar .actions{display:contents}
+.endbar .btn{min-height:38px;padding:6px 8px;font-size:14px;line-height:1.15}
+.endbar .actions:first-child .btn:only-child{grid-column:span 2}
+.card.end .bigstars{font-size:24px}
+.card.end > p{margin:2px 0;font-size:14px;line-height:1.3}
+.endx .btn{min-height:38px;padding:4px 8px}
+.saga-b b{font-size:14px} .saga-b small{font-size:10px}
+/* « Qui es-tu ? » sans défilement */
+.welcomeb .hero{padding:0}
+.welcomeb .hero .arch{padding:10px 8px 8px}
+.welcomeb .hero .calli{font-size:44px}
+.welcomeb .hero h1{font-size:26px;margin-top:2px}
+.welcomeb .hero .orn{display:none}
+.welcomeb .intro{padding:10px 12px;margin:8px 0}
+.welcomeb .intro h2{font-size:18px;margin:0 0 4px}
+.welcomeb .intro p{font-size:13px;line-height:1.35;margin:0}
+.welcomeb .intro p.muted{display:none}
+.welcomeb .sec{margin:6px 0}
+.welcomeb .who{min-height:96px;padding:10px 8px}
+.welcomeb #other{margin-top:8px}
+/* Panneau « Pourquoi ? » plus compact */
+.fbpane .pbody{font-size:14px;line-height:1.4}
+.fbpane .pbody .label{margin-top:6px}
+.fbpane .pbody .mtable td,.fbpane .pbody .mtable th{padding:3px 5px;font-size:13px}
+.fbpane .pbody .rule{padding:8px 10px;margin:6px 0}
+.fbpane .pbody .gloss .g{padding:4px 6px}
+/* Thème sombre : texte foncé sur le bandeau du verdict (contraste) */
+html[data-theme=dark] .band{color:#15130F}
+html[data-theme=dark] .band .gain{color:#3B2A0C}
+@media (prefers-color-scheme: dark){html:not([data-theme=light]) .band{color:#15130F} html:not([data-theme=light]) .band .gain{color:#3B2A0C}}

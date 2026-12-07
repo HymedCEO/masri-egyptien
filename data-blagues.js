@@ -315,7 +315,7 @@ window.BLAGUES = {
       `Série difficile ! Mais tu es encore là, et c'est la qualité numéro 1 d'un chauffeur de taxi.`,
       `Pas grave ! Les meilleurs commencent tout en bas. Moi, j'ai commencé à vélo.`,
       `Ma3lech ! Tu as découvert plein de mots en te trompant dessus. C'est une méthode aussi.`,
-      `Ce n'est pas le score qui compte, c'est le voyage ! Et le voyage, c'est fin décembre : on a le temps.`,
+      `Ce n'est pas le score qui compte, c'est le voyage ! Et le voyage, il se prépare une série à la fois.`,
       `Ma3lech ! Même le Nil a ses jours de basses eaux. Et puis la crue revient.`,
       `On recommence ! Les felouques n'ont pas de moteur, et elles finissent toujours par arriver.`,
       `Ma3lech ! {rival} ne saura rien. Sauf si tu fais cette tête-là au dîner.`

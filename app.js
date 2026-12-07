@@ -299,6 +299,8 @@
   const PAYS = l => l === 'ma' ? 'le Maroc' : 'l\'Algérie';
   function fillJ(t) {
     const me = P() || {}, r = rival();
+    const AU = l => l === 'ma' ? 'au Maroc' : 'à l\'Algérie', DU = l => l === 'ma' ? 'du Maroc' : 'de l\'Algérie', ol = me.lang === 'ma' ? 'dz' : 'ma';
+    t = String(t).replace(/\bà \{pays\}/g, AU(me.lang)).replace(/\bde \{pays\}/g, DU(me.lang)).replace(/\bà \{paysRival\}/g, AU(ol)).replace(/\bde \{paysRival\}/g, DU(ol));
     return String(t).replace(/\{rival\}/g, RIV()).replace(/\{moi\}/g, me.name || 'toi').replace(/\{e\}/g, G('', 'e'))
       .replace(/\{paysRival\}/g, PAYS(me.lang === 'ma' ? 'dz' : 'ma')).replace(/\{pays\}/g, PAYS(me.lang));
   }
@@ -451,7 +453,7 @@
     const presets = PRESETS.map(pr => card(pr.id, pr.name, pr.lang, DB.profiles[pr.id])).join('');
     const others = Object.values(DB.profiles).filter(p => !PRESETS.some(pr => pr.id === p.id)).map(p => card(p.id, p.name, p.lang, p)).join('');
     app.className = 'shell';
-    app.innerHTML = `<div class="body">` + hero + `
+    app.innerHTML = `<div class="body welcomeb">` + hero + `
       <section class="card intro">
         <h2>Ahlan wa sahlan !</h2>
         <p>Masri t'apprend à parler comme au Caire en partant de <b>ta</b> langue, l'algérien ou le marocain. Tu suis un parcours en dix étapes, tu gagnes des points, des étoiles et des badges, et après chaque réponse tu as l'explication de grammaire.</p>
@@ -650,7 +652,7 @@
     if (t === 'auto') h.removeAttribute('data-theme'); else h.setAttribute('data-theme', t);
     const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#15130F' : '#1F4E5F';
-    const b = document.body.classList; b.toggle('deb', DB.display === 'deb'); b.toggle('lec', DB.display === 'lec'); b.toggle('leg', !!DB.legend); }
+    const b = document.body.classList; b.toggle('deb', DB.display === 'deb'); b.toggle('lec', DB.display === 'lec' && DB.arabic !== false); b.toggle('noar', DB.arabic === false); b.toggle('leg', !!DB.legend); }
   // Objectif du jour : nombre de séries terminées aujourd'hui
   function dailyDone(p) { return p.daily && p.daily.day === dayN() ? p.daily.n : 0; }
   // ================= Accueil : 4 onglets, sans défilement =================
@@ -861,7 +863,7 @@
   async function drawBoardLine() {
     const r = remote || await pull(); const el = document.getElementById('blt'); if (!el) return;
     const list = boardList(r);
-    el.innerHTML = !r ? 'Classement hors connexion' : !list.length ? 'Personne n\'a encore joué' : list.slice(0, 3).map((x, i) => `<span class="${x.id === DB.active ? 'me' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)} <b>${+x.xp || 0}</b></span>`).join('');
+    el.innerHTML = !r ? 'Classement hors connexion' : !list.length ? 'Personne n\'a encore joué' : list.slice(0, 3).map((x, i) => `<span class="${x.id === DB.active ? 'isme' : ''}">${['🥇', '🥈', '🥉'][i]} ${esc(x.name)} <b>${+x.xp || 0}</b></span>`).join('');
   }
   async function drawBoard() {
     const el = document.getElementById('board'); if (!el) return;
@@ -870,7 +872,7 @@
     if (!r) { el2.innerHTML = '<p class="muted">Classement indisponible hors connexion. Tes scores seront envoyés dès que tu auras du réseau.</p>'; return; }
     const list = boardList(r);
     if (!list.length) { el2.innerHTML = '<p class="muted">Personne n\'a encore joué. À toi de commencer !</p>'; return; }
-    el2.innerHTML = list.slice(0, 4).map((x, i) => `<div class="rank ${x.id === DB.active ? 'me' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || i + 1}</span>
+    el2.innerHTML = list.slice(0, 4).map((x, i) => `<div class="rank ${x.id === DB.active ? 'isme' : ''}"><span class="pos">${['🥇', '🥈', '🥉'][i] || i + 1}</span>
       <span class="who2"><b>${esc(x.name)} ${LANGS[x.lang] ? LANGS[x.lang].flag : ''}</b><small>Niv. ${+x.level || 1} · ${esc(x.title || '')}</small></span>
       <span class="pts"><b>${+x.xp || 0} XP</b><small>⭐ ${+x.stars || 0} · 🔥 ${+x.days || 0}</small></span></div>`).join('');
   }
@@ -973,7 +975,7 @@
       const v = numIn(inp.value);
       if (!skip && isNaN(v)) return toast('Tape un nombre (ou « Je ne sais pas »).');
       S.answered = true; inp.blur(); inp.disabled = true;
-      const ok = !skip && Math.abs(v - cfg.exact) <= cfg.exact * 0.12;
+      const ok = !skip && (Math.abs(v - cfg.exact) <= Math.max(cfg.exact * 0.12, 0.05) || Math.round(v * 10) === Math.round(cfg.exact * 10));
       const g = answer('conv', ok, true); priceRun(ok);
       if (!ok) S.mistakes.push(cfg.mistake);
       inp.classList.add(ok ? 'good' : 'bad');
@@ -1248,7 +1250,7 @@
     }
     const full = q.answer.map(w => w.ar).join(' ');
     const sentence = q.answer.map(w => w.eg).join(' ');
-    const gloss = `<div class="gloss">${q.answer.map(w => `<div class="g"><span class="eg">${esc(w.eg)}</span>${DB.arabic ? `<span class="ar-s" dir="rtl" lang="ar">${esc(w.ar)}</span>` : ''}<span class="gl">${esc(w.gloss)}${(q.optional || []).includes(w.eg) ? ' · facultatif' : ''}</span>${spk(w.ar, 'ar-EG')}</div>`).join('')}</div>`;
+    const gloss = `<div class="gloss">${q.answer.map(w => `<div class="g"><span class="eg">${esc(w.eg)}</span>${DB.arabic ? `<span class="ar-s" dir="rtl" lang="ar">${esc(w.ar)}</span>` : ''}<span class="gl">${esc(w.gloss)}${(q.optional || []).includes(w.eg) && !/facultatif/.test(w.gloss) ? ' · facultatif' : ''}</span>${spk(w.ar, 'ar-EG')}</div>`).join('')}</div>`;
     const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Juste !' : 'Pas encore.'} ${gainHtml(g)}</div>${detail}
         <div class="label">${ok ? 'Mot à mot' : 'La bonne phrase'}</div>${gloss}${pronLine(sentence)}${S.optNote || ''}
         <button class="btn ghost listen">🔊 Écouter la phrase</button></div>
@@ -1259,7 +1261,7 @@
     bindSpeak(fb);
     fb.querySelector('.listen').onclick = () => speak(full, 'ar-EG');
     if (ok) speak(full, 'ar-EG', true);
-    if (!ok) document.getElementById('retry').onclick = () => { S.answered = false; S.built = []; fb.innerHTML = ''; fb.classList.remove('open'); draw(); };
+    if (!ok) document.getElementById('retry').onclick = () => { S.answered = false; S.built = []; fb.innerHTML = ''; fb.classList.remove('open', 'full'); app.classList.remove('answered'); draw(); };
     nextBtn();
   }
 
@@ -1307,7 +1309,7 @@
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">Les prix · comprendre</div>
         <div class="label">Le vendeur annonce son prix. Combien ça fait ?</div>
         <div class="hearbox"><button class="spk big" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button>
-          <div><div class="src">${esc(s.lat)}</div>${DB.arabic ? `<div class="ar" dir="rtl">${esc(s.ar)}</div>` : ''}</div></div>
+          <div><div class="src lat">${esc(s.lat)}</div>${DB.arabic ? `<div class="ar" dir="rtl">${esc(s.ar)}</div>` : ''}</div></div>
         <input class="numin" id="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Tape le prix en chiffres" autocomplete="off">${voiceOn() ? '<p class="muted numhint">⌨️ Ici, tu écoutes et tu tapes le prix entendu en chiffres.</p>' : ''}
         <button class="btn primary" id="check">Vérifier</button></section></div><div id="fb"></div>`;
     setTimeout(() => speakTokens(s.tokens, true), 300);
@@ -1497,7 +1499,7 @@
     const others = shuffle(Object.keys(PERS).filter(p => p !== person && v.conj[t][p].l !== f.l)).slice(0, 3).map(p => v.conj[t][p]);
     quick({
       id: `${v.id}-${t}-${person}`, tag: 'Conjugaison · ' + TENSES[t], seconds: 20, mistake: { kind: 7, id: v.id, tense: t, person },
-      prompt: `<div class="label">Le verbe</div><div class="src">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div><div class="fr">« ${esc(v.fr)} »</div>
+      prompt: `<div class="label">Le verbe</div><div class="src lat">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${DB.arabic && v.eg.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div></div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>
         <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
       ask: 'Quelle forme ?',
       options: [{ ok: true, html: `<div class="eg">${esc(f.l)}</div>${pronLine(f.l)}` }].concat(others.map(x => ({ ok: false, html: `<div class="eg">${esc(x.l)}</div>${pronLine(x.l)}` }))),
@@ -2004,7 +2006,7 @@
     const f = v.conj[t][person];
     write({
       id: `${v.id}-${t}-${person}`, tag: 'Conjugaison · ' + TENSES[t], mistake: { kind: 7, id: v.id, tense: t, person },
-      prompt: `<div class="label">Le verbe</div><div class="src">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div><div class="fr">« ${esc(v.fr)} »</div>
+      prompt: `<div class="label">Le verbe</div><div class="src lat">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${DB.arabic && v.eg.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div></div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>
         <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
       ask: 'Écris la forme du Caire',
       fields: [{ answer: f.l, judge: conjJudge(v, t, person), ph: t === 'pres' ? 'ex. bitiktib' : t === 'fut' ? 'ex. 7aktib' : 'ex. katabt' }],
@@ -2059,7 +2061,7 @@
       fields: [{ answer: goods[0], judge: t => hasTrap(t, goods.concat(fems), q.traps.map(x => x.eg)) ? false : judgeLong(t, goods.concat(fems), q.traps.map(x => x.eg)), ph: 'La phrase en égyptien' }],
       voice: { targets: [full].concat(fem ? [full.replace(/عايز/g, 'عايزة')] : []), traps: q.traps.map(x => x.ar).filter(Boolean) },
       say: () => speak(full, 'ar-EG', true),
-      feedback: () => `<div class="label">La bonne phrase</div><div class="gloss">${q.answer.map(w => `<div class="g"><span class="eg">${esc(w.eg)}</span>${DB.arabic ? `<span class="ar-s" dir="rtl" lang="ar">${esc(w.ar)}</span>` : ''}<span class="gl">${esc(w.gloss)}${(q.optional || []).includes(w.eg) ? ' · facultatif' : ''}</span>${spk(w.ar, 'ar-EG')}</div>`).join('')}</div>${pronLine(goods[0])}`,
+      feedback: () => `<div class="label">La bonne phrase</div><div class="gloss">${q.answer.map(w => `<div class="g"><span class="eg">${esc(w.eg)}</span>${DB.arabic ? `<span class="ar-s" dir="rtl" lang="ar">${esc(w.ar)}</span>` : ''}<span class="gl">${esc(w.gloss)}${(q.optional || []).includes(w.eg) && !/facultatif/.test(w.gloss) ? ' · facultatif' : ''}</span>${spk(w.ar, 'ar-EG')}</div>`).join('')}</div>${pronLine(goods[0])}`,
       after: () => `<div class="rule"><div class="label">La règle</div><p>${esc(q.rule)}</p>${q.tip ? `<p class="tip">💡 ${esc(q.tip)}</p>` : ''}</div>`
     });
   }
@@ -2166,11 +2168,22 @@
   const AR2L = { 'ا': "'", 'أ': "'", 'إ': "'", 'آ': "'", 'ء': "'", 'ؤ': "'", 'ئ': "'", 'ب': 'b', 'ت': 't', 'ة': 't', 'ث': 'th', 'ج': 'j', 'ح': '7', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'ch', 'ص': 'ṣ', 'ض': 'ḍ', 'ط': 'ṭ', 'ظ': 'ẓ', 'ع': '3', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y', 'ى': 'y', 'ڨ': 'g', 'ڤ': 'v' };
   const toLat = a => a.split(/\s?[-–]\s?/).map(c => AR2L[c] || c).join('-');
   const ROOT_RE = /[\u0621-\u064A\u06A8\u06A4](?:\s?[-–]\s?[\u0621-\u064A\u06A8\u06A4]){2,3}|(?<![\u0600-\u06FF])[\u0621-\u064A\u06A8\u06A4](?![\u0600-\u06FF])/g;
+  // Phonétique seule : on retire les mots arabes glissés dans les textes en français (« gnéh (جنيه, la livre) » → « gnéh (la livre) »)
+  const AR_RUN = /[\u0621-\u064A\u0640\u064B-\u065F\u0670](?:[\u0621-\u064A\u0640\u064B-\u065F\u0670]|[ \u00A0-](?=[\u0621-\u064A]))*/g;
+  function stripArabic(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+      if (!/[\u0621-\u064A]/.test(n.nodeValue)) return 3;
+      const el = n.parentNode; return !el || !el.closest || el.closest('.calli, .mtable, input, textarea, select, svg') ? 3 : 1;
+    } });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes) n.nodeValue = n.nodeValue.replace(AR_RUN, '').replace(/\(\s*[,·:]?\s*\)/g, '').replace(/\(\s*[,·:]\s*/g, '(').replace(/\s*[,·]\s*\)/g, ')').replace(/ {2,}/g, ' ').replace(/ ([,.;)])/g, '$1');
+  }
   function levelScript(root) {
+    if (DB.arabic === false) return stripArabic(root);
     const mode = DB.display || 'int';
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
       if (!/[\u0621-\u064A]/.test(n.nodeValue)) return 3;
-      const el = n.parentNode; if (!el || !el.closest || el.closest('.ar, .ar-s, .calli, .tst, .tst-exp, .rt, [dir=rtl], input, textarea, select, svg')) return 3;
+      const el = n.parentNode; if (!el || !el.closest || el.closest('.ar, .ar-s, .calli, .tst, .tst-exp, .rt, .mtable, [dir=rtl], input, textarea, select, svg')) return 3;
       ROOT_RE.lastIndex = 0; return ROOT_RE.test(n.nodeValue) ? 1 : 3;
     } });
     const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
@@ -2194,7 +2207,7 @@
   function duelLine(p) {
     const r = rival(); if (!r) return '';
     const d = p.xp - r.xp, me = p.lang === 'ma' ? 'le Maroc' : 'l\'Algérie';
-    const t = d > 0 ? `🏆 Tu mènes de ${d} XP sur ${r.name}. Le couscous appartient à ${me}… jusqu'à la prochaine série.`
+    const t = d > 0 ? `🏆 Tu mènes de ${d} XP sur ${r.name}. Le couscous appartient ${p.lang === 'ma' ? 'au Maroc' : 'à l\'Algérie'}… jusqu'à la prochaine série.`
       : d < 0 ? `😤 ${r.name} te devance de ${-d} XP. Le couscous est en danger : une série de plus ?`
       : `🤝 Égalité parfaite avec ${r.name}. Le couscous est partagé. Pour l'instant.`;
     return `<p class="duel">${esc(t)}</p>`;
@@ -2210,7 +2223,7 @@
       p.path[S.step] = { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, Math.round(ratio * 100)) };
       starsMsg = stars ? `<div class="bigstars">${[0, 1, 2].map(i => `<span class="${stars > i ? 'on' : ''}">★</span>`).join('')}</div>
         <p>${S.step + 1 < PATH.length && !prev.stars ? `Étape validée : l'étape ${S.step + 2} « ${esc(PATH[S.step + 1].t)} » est débloquée !` : 'Étape validée.'}</p>`
-        : `<div class="bigstars"><span>★</span><span>★</span><span>★</span></div><p>Il faut ${Math.round(PASS * 100)} % de bonnes réponses pour valider l'étape. Tu y es presque, recommence !</p>`;
+        : `<div class="bigstars"><span>★</span><span>★</span><span>★</span></div><p>Il faut ${Math.round(PASS * 100)} % pour valider l'étape. ${ratio >= 0.5 ? 'Tu y es presque, recommence !' : 'Refais tes erreurs, puis retente-la.'}</p>`;
     }
     const perfect = ratio === 1 ? 15 : 0;
     addBy(p, 'xp', bonus + perfect); S.xp += bonus + perfect; addBy(p, 'sessions', 1);
@@ -2243,15 +2256,17 @@
         <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
           <div class="endnum"><b data-count="${S.score}">0</b><small>/ ${n}</small><span>${pct} %</span></div></div>
         <p class="lead">${esc(msg)}</p>${duelLine(p)}
-        ${saga ? `<details class="saga"><summary>📺 La guerre du couscous · épisode ${(ep % SAGA.length) + 1}</summary><p>${esc(saga.replace(/^Épisode \d+ · /, ''))}</p><small>🚕 Raconté par 3am̌ Sayed · la suite à la prochaine série</small></details>` : ''}
         <div class="xpwin">+<span data-count="${S.xp}">0</span> XP${bonus ? ` <small>(dont ${bonus} pour les étoiles)</small>` : ''}${perfect ? ` <small>(+15 sans faute)</small>` : ''}</div>
-        <div class="estats">${stats.map(([i, v, t]) => `<div><span>${i}</span><b>${v}</b><small>${t}</small></div>`).join('')}</div>
+        <div class="estats">${stats.filter((x, k) => [0, 1, 3].includes(k)).map(([i, v, t]) => `<div><span>${i}</span><b>${v}</b><small>${t}</small></div>`).join('')}</div>
         ${savedHtml}
         ${lvUp ? `<div class="levelup">🎉 Niveau ${levelOf(p.xp) + 1} : tu es maintenant « ${esc(title(p))} » ! ${esc(lol(pool('lvl')))}</div>` : ''}
         ${got.length ? `<div class="newb">${got.map(id => `<span>${BADGES[id].i} ${esc(BADGES[id].t)}</span>`).join('')}</div>` : ''}
-        ${mistakes.length ? `<details class="revd"><summary>À revoir (${mistakes.length})</summary><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul></details>` : ''}
-        <div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Tout refaire</button></div>
-        <div class="actions"><button class="btn ghost" id="home">← Accueil</button><button class="btn gold" id="share">Défier quelqu'un</button></div></section></div>`;
+        <div class="endx">${saga ? `<button class="btn saga-b" id="saga"><b>📺 Épisode ${(ep % SAGA.length) + 1}</b><small>La guerre du couscous</small></button>` : ''}${mistakes.length ? `<button class="btn ghost" id="revb">📝 À revoir (${mistakes.length})</button>` : ''}</div>
+        </section></div>
+        <div class="endbar"><div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Tout refaire</button></div>
+        <div class="actions"><button class="btn ghost" id="home">← Accueil</button><button class="btn gold" id="share">Défier quelqu'un</button></div></div>`;
+    const sb = document.getElementById('saga'); if (sb) sb.onclick = () => sheet(`<h2>📺 La guerre du couscous</h2><div class="saga"><b>${esc((saga.match(/^Épisode \d+ · ([^—]+)/) || [, ''])[1].trim() || 'Épisode ' + ((ep % SAGA.length) + 1))}</b><p>${esc(saga.replace(/^Épisode \d+ · [^—]*— ?/, ''))}</p><small>🚕 Raconté par 3am̌ Sayed · épisode ${(ep % SAGA.length) + 1} sur ${SAGA.length} · la suite à la prochaine série</small></div><button class="btn primary" id="sgok">Vivement la suite !</button>`, o => { o.querySelector('#sgok').onclick = closeSheet; });
+    const rb = document.getElementById('revb'); if (rb) rb.onclick = () => sheet(`<h2>📝 À revoir</h2><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul><button class="btn primary" id="rvok">OK</button>`, o => { o.querySelector('#rvok').onclick = closeSheet; });
     // Les compteurs défilent de 0 à leur valeur
     app.querySelectorAll('[data-count]').forEach((el, k) => { const to = +el.dataset.count, t0 = performance.now() + 300 + k * 250, d = 1300;
       const step = now => { const x = Math.min(1, Math.max(0, (now - t0) / d)); el.textContent = Math.round(to * (1 - Math.pow(1 - x, 3))); if (x < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
