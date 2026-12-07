@@ -775,11 +775,11 @@ html[data-theme=dark] .lore{background:linear-gradient(135deg,#4A3A15,#3A2C0E);c
 .saga small{color:#8A6A2A;font-weight:700;font-size:11px}
 html[data-theme=dark] .saga{background:linear-gradient(135deg,#4A3A15,#3A2C0E);color:#FBE8B8}
 /* Bulle d'accueil de 3amm Sayed */
-.hello{position:absolute;left:10px;right:10px;bottom:84px;z-index:6;cursor:pointer;animation:helloIn .5s cubic-bezier(.2,1.3,.4,1) both}
-.hello .bubble{margin:0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.hello.out{animation:helloOut .3s ease forwards}
+.sayhi{position:absolute;left:10px;right:10px;bottom:84px;z-index:6;cursor:pointer;animation:helloIn .5s cubic-bezier(.2,1.3,.4,1) both}
+.sayhi .bubble{margin:0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sayhi.out{animation:helloOut .3s ease forwards}
 @keyframes helloIn{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 @keyframes helloOut{to{transform:translateY(20px);opacity:0}}
-.hello .bubble{white-space:normal;font:700 16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.hello .sayed{font:700 11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.hello .bubble::after{display:none}
+.sayhi .bubble{white-space:normal;font:700 16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sayhi .sayed{font:700 11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sayhi .bubble::after{display:none}

@@ -2277,7 +2277,7 @@
     if (list.length < 3) list.push(...HELLO.retour);
     const rp = r ? Object.values(DB.profiles).find(x => x.name === r.name) : null, rfem = rp ? rp.g === 'f' : p.g !== 'f';
     const t = lol(list).replace(/\{j\}/g, days).replace(/\{ep\}/g, (p.saga || 0) + 1).replace(/\{x\}/g, rfem ? 'e' : '').replace(/\{pr\}/g, rfem ? 'elle' : 'il');
-    const el = document.createElement('div'); el.id = 'hello'; el.className = 'hello';
+    const el = document.createElement('div'); el.id = 'hello'; el.className = 'sayhi';
     el.innerHTML = `<div class="bubble ok">${esc(t)}<div class="sayed">🚕 3amm Sayed · touche pour fermer</div></div>`;
     el.onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
     save(); app.appendChild(el); clearTimeout(helloT); helloT = setTimeout(() => el.onclick && el.onclick(), 9000);
