@@ -1,0 +1,18 @@
+name: Lire les scores (diagnostic)
+on:
+  workflow_dispatch:
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Résumé des joueurs
+        run: |
+          curl -s https://api.npoint.io/0fe8cb868486a4b0ca0b > /tmp/s.json
+          python3 - <<'PY'
+          import json
+          d=json.load(open('/tmp/s.json'))
+          for pid,p in d.get('players',{}).items():
+              f=p.get('full',{})
+              print('=== JOUEUR', pid, json.dumps({k:p.get(k) for k in ['name','lang','xp','level','title','stars','badges','days']},ensure_ascii=False))
+              print('FULL', json.dumps(f, ensure_ascii=False))
+          PY
