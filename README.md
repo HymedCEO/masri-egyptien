@@ -2,6 +2,10 @@
 
 Petite application web (PWA) pour s'entraîner à l'arabe égyptien du Caire quand on parle déjà le darija algérien ou marocain. Elle fonctionne hors ligne une fois installée, sur Android comme sur iPhone.
 
+## Le parcours d'accueil
+
+Au premier lancement (et depuis Réglages) : une ouverture animée, la méthode en 3 idées, des objectifs à cocher (souk, oral, parler, lire, conjugaison), la date de départ et le temps par jour, puis un test de lecture sur des mots de ta langue maternelle (6 en phonétique, 5 en écriture arabe). Le résultat règle l'app : affichage débutant (phonétique d'abord, racines en latin), intermédiaire (les deux) ou lecteur (question en arabe seul, racines en arabe), légende des signes, programme du jour et compte à rebours avant le départ. Photos : Wikimedia Commons (F. Schulenburg CC BY-SA, R. Liberato CC BY-SA 2.0, V. Argenberg CC BY 4.0), téléchargées par l'action « Photos de l'accueil ».
+
 ## L'interface
 
 Une vraie app sans défilement : 4 onglets en bas (Accueil, Situations, Scores, Profil). L'accueil est un tableau de bord avec le niveau, la série de jours, un bouton « Continuer » qui propose l'exercice suivant selon la méthode, et 4 tuiles (mots, verbes, conjugaison, prix). Chaque tuile a une courte description et un bouton ⓘ pour l'explication complète ; les réglages s'ouvrent dans un panneau du bas. Pendant un exercice, la correction s'affiche dans un panneau du bas avec le bouton « Continuer » toujours visible.

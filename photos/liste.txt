@@ -1,0 +1,5 @@
+# fichier-cible | nom exact du fichier sur Wikimedia Commons | crédit affiché
+caire.jpg|Late evening in Cairo.jpg|Frank Schulenburg · CC BY-SA
+pyramides.jpg|All Gizah Pyramids.jpg|Ricardo Liberato · CC BY-SA 2.0
+louxor.jpg|Luxor Temple at night, Luxor, Egypt.jpg|Vyacheslav Argenberg · CC BY 4.0
+felouque.jpg|Aswan, Kitchener's Island, felucca wharf, Egypt, Oct 2004.jpg|Vyacheslav Argenberg · CC BY 4.0

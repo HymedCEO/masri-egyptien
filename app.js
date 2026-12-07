@@ -248,7 +248,7 @@
     app.querySelectorAll('.who').forEach(b => b.onclick = () => {
       const id = b.dataset.id;
       if (!DB.profiles[id]) { const pr = PRESETS.find(x => x.id === id); DB.profiles[id] = newProfile(id, pr.name, pr.lang, pr.g); }
-      DB.active = id; save(); home(); push();
+      DB.active = id; save(); (P().onb ? home() : onboarding(-1)); push();
     });
     document.getElementById('other').onclick = () => {
       document.getElementById('newp').innerHTML = `<section class="card">
@@ -261,13 +261,155 @@
         if (!name) return toast('Écris ton prénom.');
         const id = 'p' + name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 12) + Date.now().toString(36).slice(-3);
         DB.profiles[id] = newProfile(id, name, document.getElementById('np-lang').value, document.getElementById('np-g').value);
-        DB.active = id; save(); home(); push();
+        DB.active = id; save(); onboarding(-1); push();
       };
     };
   }
 
+  // ================= Parcours d'accueil (onboarding) =================
+  const GOALS = [
+    ['souk', '💰', 'Payer, négocier au souk'], ['oral', '👂', 'Comprendre ce qu\'on me dit'],
+    ['parler', '💬', 'Parler, faire des phrases'], ['lire', '🔤', 'Lire l\'écriture arabe'], ['conj', '🧩', 'Maîtriser la conjugaison']
+  ];
+  const DISP = { deb: 'Débutant : la phonétique en grand, l\'arabe en petit', int: 'Intermédiaire : phonétique et arabe', lec: 'Lecteur : la question en arabe seul, la phonétique avec la correction' };
+  let OB = null;
+  const dots = k => `<div class="dots">${[0, 1, 2, 3].map(i => `<span class="${i === k ? 'on' : i < k ? 'done' : ''}"></span>`).join('')}</div>`;
+  // Mots de TA langue maternelle : partie A en phonétique (un mot par signe : 3, 7, kh, ch, q, ', ˇ, gh), partie B en écriture arabe
+  function readingTest(lang) {
+    const ok = w => w[lang] && w[lang].l && w[lang].ar && !/[()]/.test(w.fr) && w.fr.length <= 22 && w[lang].l.length <= 12;
+    const pool = shuffle(VOC().filter(ok)), used = new Set(), A = [];
+    for (const re of [/3/, /7/, /kh/, /ch/, /q/, /'/, /̌/, /gh/]) {
+      if (A.length >= 6) break;
+      const w = pool.find(x => !used.has(x.id) && re.test(x[lang].l)); if (w) { used.add(w.id); A.push(w); }
+    }
+    const B = pool.filter(x => !used.has(x.id) && x[lang].ar.replace(/\s/g, '').length >= 3).sort((a, b) => a[lang].ar.length - b[lang].ar.length);
+    const pickB = [0.05, 0.25, 0.5, 0.75, 0.95].map(f => B[Math.floor(f * (B.length - 1))]).filter((x, i, a) => x && a.indexOf(x) === i);
+    const mk = (w, mode) => ({ id: w.id, mode, show: mode === 'phon' ? w[lang].l : w[lang].ar, good: w.fr, opts: shuffle([w.fr].concat(shuffle(VOC().filter(x => x.fr !== w.fr && x.cat !== w.cat && !/[()]/.test(x.fr) && x.fr.length <= 22)).slice(0, 3).map(x => x.fr))) });
+    return A.map(w => mk(w, 'phon')).concat(pickB.map(w => mk(w, 'ar')));
+  }
+  // ---- Décor de l'accueil : photos du Caire, de Gizeh, de Louxor et d'Assouan en fondu lent (effet Ken Burns), poussière d'or
+  const PHOTOS = [
+    ['caire.jpg', 'Le Caire au coucher du soleil', 'Frank Schulenburg · CC BY-SA', 'https://commons.wikimedia.org/wiki/File:Late_evening_in_Cairo.jpg'],
+    ['pyramides.jpg', 'Les pyramides de Gizeh', 'Ricardo Liberato · CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg'],
+    ['louxor.jpg', 'Le temple de Louxor la nuit', 'Vyacheslav Argenberg · CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Luxor_Temple_at_night,_Luxor,_Egypt.jpg'],
+    ['felouque.jpg', 'Felouques à Assouan', 'Vyacheslav Argenberg · CC BY 4.0', "https://commons.wikimedia.org/wiki/File:Aswan,_Kitchener's_Island,_felucca_wharf,_Egypt,_Oct_2004.jpg"]
+  ];
+  function obBg(i) {
+    let bg = document.getElementById('obbg');
+    if (!bg) {
+      bg = document.createElement('div'); bg.id = 'obbg';
+      bg.innerHTML = '<div class="obveil"></div><div class="obdust">' + Array.from({ length: 16 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${-(k * 1.7) % 18}s;animation-duration:${16 + (k * 5) % 12}s;--s:${2 + (k % 3)}px"></i>`).join('') + '</div><a id="obcredit" target="_blank" rel="noopener"></a>';
+      document.body.appendChild(bg); document.body.classList.add('obmode');
+    }
+    const ph = PHOTOS[i % PHOTOS.length];
+    if (bg.dataset.ph === ph[0]) return; bg.dataset.ph = ph[0];
+    const old = [...bg.querySelectorAll('.obl')];
+    const img = new Image(), layer = document.createElement('div'); layer.className = 'obl';
+    img.onload = () => { layer.style.backgroundImage = `url(img/${ph[0]})`; bg.insertBefore(layer, bg.querySelector('.obveil')); requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('in'))); setTimeout(() => old.forEach(o => o.remove()), 2200);
+      const c = document.getElementById('obcredit'); c.textContent = `📷 ${ph[1]} · ${ph[2]}`; c.href = ph[3]; };
+    img.src = 'img/' + ph[0];
+  }
+  function obEnd(then) {
+    const bg = document.getElementById('obbg');
+    app.classList.add('obout'); if (bg) bg.classList.add('out');
+    setTimeout(() => { if (bg) bg.remove(); document.body.classList.remove('obmode'); then(); }, 900);
+  }
+  // Le 8 étoiles (rosace) dessiné en or, puis qui tourne très lentement
+  function rosette() {
+    const pts = (n, r1, r2, rot) => Array.from({ length: n * 2 }, (_, k) => { const r = k % 2 ? r2 : r1, a = Math.PI * k / n + rot; return `${(100 + r * Math.cos(a)).toFixed(1)},${(100 + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+    return `<svg class="rosette" viewBox="0 0 200 200" aria-hidden="true"><g>
+      <circle cx="100" cy="100" r="92" pathLength="1"/><circle cx="100" cy="100" r="84" pathLength="1"/>
+      <polygon points="${pts(8, 80, 52, -Math.PI / 2)}" pathLength="1"/><polygon points="${pts(8, 80, 52, -Math.PI / 2 + Math.PI / 8)}" pathLength="1"/>
+      <polygon points="${pts(8, 46, 30, -Math.PI / 2)}" pathLength="1"/><circle cx="100" cy="100" r="22" pathLength="1"/></g></svg>`;
+  }
+  function onboarding(step) {
+    const p = P(); if (!p) return welcome();
+    if (!OB || step <= 0) OB = { goals: (p.onb && p.onb.goals) || ['souk', 'oral'], dep: (p.onb && p.onb.dep) || '', min: (p.onb && p.onb.min) || 10, test: null, i: 0, sc: { phon: 0, ar: 0 }, skipAr: false };
+    S = null; app.className = 'shell onb';
+    const go = k => onboarding(k);
+    obBg(Math.max(0, step));
+    if (step === -1) {
+      app.innerHTML = `<div class="body wow"><div class="wow-hero">${rosette()}<div class="calli wow-calli" lang="ar" dir="rtl">مصري</div>
+          <div class="wow-title">Masri</div><div class="wow-sub">L'arabe du Caire, depuis ${L().name === 'marocain' ? 'le marocain' : 'l\'algérien'}</div></div>
+          <p class="wow-hello">Ahlan wa sahlan, ${esc(p.name)}</p></div>
+        <div class="obar wow-go"><button class="btn primary" id="n">Découvrir la méthode</button></div>`;
+      document.getElementById('n').onclick = () => go(0);
+      return;
+    }
+    if (step === 0) {
+      app.innerHTML = `<div class="body rise">${dots(0)}<section class="card"><h2>Ahlan ${esc(p.name)} ! Masri en 3 idées</h2>
+        <div class="idea"><span>1</span><p><b>Les mots d'abord</b>, puis les verbes et la conjugaison, puis les phrases. On construit sur ce qu'on sait déjà.</p></div>
+        <div class="idea"><span>2</span><p><b>On écrit, on ne coche pas.</b> Retrouver le mot et le taper, c'est ce qui le fixe dans la mémoire. L'orthographe est souple.</p></div>
+        <div class="idea"><span>3</span><p><b>Chaque mot revient au bon moment</b> : le lendemain, puis à 3, 7, 14 et 30 jours. Le bouton « Révisions du jour » s'en occupe.</p></div>
+        <p class="muted">Deux minutes pour régler l'app : tes objectifs, un petit test de lecture, et ton programme.</p></section></div>
+        <div class="obar"><button class="btn ghost" id="skip">Passer</button><button class="btn primary" id="n">C'est parti →</button></div>`;
+      document.getElementById('n').onclick = () => go(1);
+      document.getElementById('skip').onclick = () => { p.onb = Object.assign({ goals: [], min: 10, per: 2 }, p.onb || {}, { done: Date.now(), skipped: true }); save(); push(); OB = null; obEnd(() => home('dash')); };
+    } else if (step === 1) {
+      app.innerHTML = `<div class="body rise">${dots(1)}<section class="card"><h2>Tes objectifs</h2><p class="muted">Coche ce qui compte pour toi.</p>
+        <div class="goals">${GOALS.map(([id, i, t]) => `<label class="goal"><input type="checkbox" value="${id}" ${OB.goals.includes(id) ? 'checked' : ''}><span>${i}</span>${esc(t)}</label>`).join('')}</div>
+        <label class="field">Départ le <input type="date" id="dep" value="${esc(OB.dep)}"></label>
+        <div class="field">Temps par jour</div><div class="segs">${[5, 10, 20].map(m => `<button class="seg-b ${OB.min === m ? 'on' : ''}" data-m="${m}">${m} min</button>`).join('')}</div></section></div>
+        <div class="obar"><button class="btn ghost" id="b">←</button><button class="btn primary" id="n">Suivant →</button></div>`;
+      app.querySelectorAll('.seg-b').forEach(b => b.onclick = () => { OB.min = +b.dataset.m; app.querySelectorAll('.seg-b').forEach(x => x.classList.toggle('on', x === b)); });
+      document.getElementById('b').onclick = () => go(0);
+      document.getElementById('n').onclick = () => { OB.goals = [...app.querySelectorAll('.goal input:checked')].map(x => x.value); OB.dep = document.getElementById('dep').value; OB.test = readingTest(lk()); OB.i = 0; OB.sc = { phon: 0, ar: 0 }; OB.skipAr = false; go(2); };
+    } else if (step === 2) {
+      const T = OB.test, q = T[OB.i];
+      if (!q) return go(3);
+      const nA = T.filter(x => x.mode === 'phon').length, isAr = q.mode === 'ar';
+      app.innerHTML = `<div class="body${OB.i ? '' : ' rise'}">${dots(2)}<section class="card q"><div class="tag">Test de lecture · ${isAr ? 'B · l\'écriture arabe' : 'A · la phonétique'} · ${OB.i + 1}/${T.length}</div>
+        <p class="muted">${isAr ? `Un mot ${L().name} écrit en arabe. Que veut-il dire ?` : `Un mot ${L().name} écrit avec la phonétique de Masri. Que veut-il dire ?`}</p>
+        <div class="${isAr ? 'ar tst' : 'src tst'}" ${isAr ? 'dir="rtl" lang="ar"' : ''}>${esc(q.show)}</div>
+        <div class="opts g2">${q.opts.map((o, k) => `<div class="opt" role="button" data-k="${k}"><span class="eg">${esc(o)}</span></div>`).join('')}</div>
+        ${isAr ? '<button class="btn ghost idk" id="noar">Je ne lis pas l\'arabe</button>' : `<p class="muted whint">${esc(LEGEND)}</p>`}</section></div>`;
+      app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        if (b.classList.contains('done')) return;
+        const o = q.opts[+b.dataset.k], ok = o === q.good;
+        app.querySelectorAll('.opt').forEach((el, k) => { el.classList.add('done'); if (q.opts[k] === q.good) el.classList.add('good'); else if (el === b) el.classList.add('bad'); });
+        if (ok) OB.sc[q.mode]++;
+        setTimeout(() => { OB.i++; go(2); }, 700);
+      });
+      const na = document.getElementById('noar'); if (na) na.onclick = () => { OB.skipAr = true; OB.i = T.length; go(3); };
+      void nA;
+    } else {
+      const T = OB.test || [], nA = T.filter(x => x.mode === 'phon').length || 1, nB = T.filter(x => x.mode === 'ar').length || 1;
+      const phon = OB.sc.phon / nA, arr = OB.skipAr ? 0 : OB.sc.ar / nB;
+      let disp = arr >= 0.8 ? 'lec' : arr >= 0.4 ? 'int' : 'deb';
+      if (OB.goals.includes('lire') && disp === 'int') disp = 'lec';
+      const legend = phon < 0.7, per = Math.max(1, Math.round(OB.min / 5));
+      const days = OB.dep ? Math.ceil((new Date(OB.dep + 'T12:00') - new Date()) / 864e5) : null;
+      const plan = ['📅 Révisions du jour'].concat(OB.goals.includes('souk') ? ['💱 Prix et conversions (repères 1)'] : [], OB.goals.includes('oral') ? ['👂 Comprendre un prix à l\'oral'] : [], OB.goals.includes('conj') ? ['🧩 Une série de conjugaison'] : [], OB.goals.includes('parler') ? ['💬 Les phrases dès 30 mots connus'] : []).slice(0, per + 1);
+      app.innerHTML = `<div class="body rise">${dots(3)}<section class="card"><h2>Ton programme</h2>
+        <div class="scores"><div><b>${OB.sc.phon}/${nA}</b><span>phonétique</span></div><div><b>${OB.skipAr ? '—' : OB.sc.ar + '/' + nB}</b><span>arabe</span></div>${days != null && days >= 0 ? `<div><b>J-${days}</b><span>départ</span></div>` : ''}</div>
+        <label class="field">Affichage <select id="disp">${Object.entries(DISP).map(([k, t]) => `<option value="${k}" ${k === disp ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="switch"><input type="checkbox" id="o-w" checked> ✍️ Écrire mes réponses</label>
+        <label class="switch"><input type="checkbox" id="o-l" ${legend ? 'checked' : ''}> 🔤 Légende 3, 7, kh… sous les questions</label>
+        <label class="switch"><input type="checkbox" id="o-c"> ⏱️ Chronomètre (plus tard)</label>
+        <div class="label">Chaque jour · ${OB.min} min · ${per} série${per > 1 ? 's' : ''}</div><p class="plan">${plan.map(esc).join('<br>')}</p>
+        ${legend ? '<p class="muted">La phonétique t\'a posé problème : lis « La règle d\'écriture » (Réglages), deux minutes suffisent.</p>' : ''}</section></div>
+        <div class="obar"><button class="btn ghost" id="b">←</button><button class="btn primary" id="n">C'est parti !</button></div>`;
+      document.getElementById('b').onclick = () => go(1);
+      document.getElementById('n').onclick = () => {
+        DB.display = document.getElementById('disp').value; DB.write = document.getElementById('o-w').checked;
+        DB.legend = document.getElementById('o-l').checked; DB.chrono = document.getElementById('o-c').checked; DB.arabic = true;
+        if (OB.goals.includes('souk')) DB.convLevel = DB.convLevel || 1;
+        p.onb = { done: Date.now(), goals: OB.goals, dep: OB.dep, min: OB.min, per, read: { phon: OB.sc.phon, ar: OB.skipAr ? null : OB.sc.ar }, disp: DB.display };
+        p.updated = Date.now(); save(); push(); applyDisplay(); OB = null; obEnd(() => home('dash'));
+      };
+    }
+  }
+  const LEGEND = '3 = ع · 7 = ح · kh = خ · ch = ش · gh = غ · q = ق (dit \') · \' = ء · ˇ = lettre doublée · é comme « été »';
+  function applyDisplay() {
+    const t = DB.theme || 'auto', h = document.documentElement;
+    if (t === 'auto') h.removeAttribute('data-theme'); else h.setAttribute('data-theme', t);
+    const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#15130F' : '#1F4E5F';
+    const b = document.body.classList; b.toggle('deb', DB.display === 'deb'); b.toggle('lec', DB.display === 'lec'); b.toggle('leg', !!DB.legend); }
+  // Objectif du jour : nombre de séries terminées aujourd'hui
+  function dailyDone(p) { return p.daily && p.daily.day === dayN() ? p.daily.n : 0; }
   // ================= Accueil : 4 onglets, sans défilement =================
-  const TABS = [['dash', '🏠', 'Accueil'], ['sit', '🧭', 'Situations'], ['scores', '🏆', 'Scores'], ['me', '👤', 'Profil']];
+  const TABS = [['dash', '🏠', 'Accueil'], ['sit', '🧭', 'Situations'], ['scores', '🏆', 'Scores'], ['me', '⚙️', 'Réglages']];
   const tabbar = cur => `<nav class="tabbar">${TABS.map(([id, i, t]) => `<button class="tab ${id === cur ? 'on' : ''}" data-tab="${id}"><i>${i}</i>${t}</button>`).join('')}</nav>`;
   const hasResume = p => DB.session && DB.session.pid === p.id && DB.session.i < DB.session.items.length;
   const conjMastered = () => Object.keys(P().progress).filter(k => /-(pres|past|fut)-/.test(k) && isMastered(k)).length;
@@ -308,7 +450,8 @@
       { k: 'voc', ok: true, t: 'De nouveaux mots', s: 'Des mots que tu n\'as jamais vus', go: () => { mark('voc'); start(reviewItems(), null); } },
       { k: 'verb', ok: mv >= 15, t: 'Les verbes', s: '12 verbes', go: GO.verb },
       { k: 'conj', ok: mb >= 8, t: 'La conjugaison', s: '12 formes', go: () => GO.conj('') },
-      { k: 'sit', ok: mv >= 60 && mb >= 15, t: 'Mise en situation', s: 'Les phrases du parcours', go: () => { const k = PATH.findIndex((s, i) => stepUnlocked(i) && !(p.path[i] && p.path[i].stars)); startStep(k < 0 ? 0 : k); } }
+      { k: 'prix', ok: !!(p.onb && p.onb.goals.includes('souk')), t: 'Les prix au souk', s: 'Convertir € ⇄ £E par repères', go: GO.conv },
+      { k: 'sit', ok: mv >= (p.onb && p.onb.goals.includes('parler') ? 30 : 60) && mb >= 15, t: 'Mise en situation', s: 'Les phrases du parcours', go: () => { const k = PATH.findIndex((s, i) => stepUnlocked(i) && !(p.path[i] && p.path[i].stars)); startStep(k < 0 ? 0 : k); } }
     ].filter(c => c.ok);
     cands.sort((a, b) => (last[a.k] || 0) - (last[b.k] || 0));
     const c = cands[0];
@@ -355,10 +498,13 @@
   function home(tab) {
     S = null; stopTimer && stopTimer();
     const p = P(); if (!p) return welcome();
+    if (!p.onb) return onboarding(-1);   // joueurs existants : le parcours d'accueil s'affiche une fois
     tab = tab || DB.tab || 'dash'; DB.tab = tab; save();
     const lv = levelOf(p.xp), next = LEVELS[lv + 1], cur = LEVELS[lv];
     const pct = next ? Math.round((p.xp - cur) / (next - cur) * 100) : 100;
-    const head = `<header class="mini"><div class="calli sm" lang="ar" dir="rtl">مصري</div>
+    const per = (p.onb && p.onb.per) || 2, dd = dailyDone(p), dep = p.onb && p.onb.dep ? Math.ceil((new Date(p.onb.dep + 'T12:00') - new Date()) / 864e5) : null;
+    const chip = `<div class="goalchip">${ring(Math.min(dd, per), per)}<small>${Math.min(dd, per)}/${per} séries<br>${dep != null && dep >= 0 ? `J-${dep}` : 'aujourd\'hui'}</small></div>`;
+    const head = `<header class="mini">${chip}<div class="calli sm" lang="ar" dir="rtl">مصري</div>
         <div class="mini-t"><div class="hello">Ahlan, ${esc(p.name)} ${L().flag}</div><div class="ttl">${esc(title(p))}</div></div></header>`;
     let body = '';
     if (tab === 'dash') {
@@ -385,16 +531,16 @@
       body = `<section class="card me"><span class="me-f">${L().flag}</span><div><b>${esc(p.name)}</b><small>Niveau ${lv + 1} · ${esc(title(p))}${next ? ` · encore ${next - p.xp} XP` : ''}</small></div></section>
         <section class="card list">
           <label class="switch"><input type="checkbox" id="arw" ${DB.arabic ? 'checked' : ''}> Afficher l'écriture arabe</label>
+          <div class="switch theme">🎨 Thème <span class="tseg">${[['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, t]) => `<button data-th="${k}" class="${(DB.theme || 'auto') === k ? 'on' : ''}">${t}</button>`).join('')}</span></div>
           <label class="switch"><input type="checkbox" id="wrt" ${DB.write !== false ? 'checked' : ''}> ✍️ Écrire mes réponses (pas de QCM)</label>
           <label class="switch"><input type="checkbox" id="chrono" ${DB.chrono !== false ? 'checked' : ''}> Chronomètre dans les QCM</label>
         </section>
         <section class="card list">
           <button class="li" id="rules">📖 La règle d'écriture <span>3, 7, kh, q, ', ˇ</span></button>
           <button class="li" id="course">📘 Le cours de conjugaison</button>
-          <button class="li" id="tables">📋 Les tableaux de conjugaison</button>
           <button class="li" id="money">💷 L'argent en Égypte</button>
           <button class="li" id="voices">⬇️ Les voix hors connexion</button>
-          <button class="li" id="share">📣 Défier quelqu'un avec mon score</button>
+          <button class="li" id="onb">🧭 Refaire le parcours d'accueil et le test</button>
           <button class="li" id="switch">🔄 Changer de joueur</button>
         </section>`;
     }
@@ -416,11 +562,11 @@
       document.getElementById('chrono').onchange = e => { DB.chrono = e.target.checked; save(); };
       document.getElementById('wrt').onchange = e => { DB.write = e.target.checked; save(); };
       document.getElementById('rules').onclick = writingRules;
-      document.getElementById('tables').onclick = conjTables;
       document.getElementById('course').onclick = conjCourse;
       document.getElementById('money').onclick = moneyInfo;
       document.getElementById('voices').onclick = downloadVoices;
-      document.getElementById('share').onclick = shareScore;
+      document.getElementById('onb').onclick = () => onboarding(-1);
+      app.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { DB.theme = b.dataset.th; save(); applyDisplay(); app.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
       document.getElementById('switch').onclick = () => { DB.active = null; DB.tab = 'dash'; save(); welcome(); };
     }
   }
@@ -659,7 +805,7 @@
   function feedback(content, actions) {
     const fb = document.getElementById('fb');
     fb.innerHTML = `<div class="fbs">${content}</div><div class="fba">${actions}</div>`;
-    fb.classList.add('open'); return fb;
+    fb.classList.add('open'); app.classList.add('answered'); return fb;
   }
   const nextLabel = () => S.i + 1 < S.items.length ? 'Continuer' : 'Voir mon résultat';
 
@@ -668,7 +814,7 @@
     S.answered = false;
     const opts = shuffle(q.options);
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${esc(q.theme)}</div>
-        <div class="label">En ${L().name}</div><div class="src">${esc(q.dz)}</div>${ar(q.dzAr, L().voice)}
+        <div class="label">En ${L().name}</div><div class="src lat">${esc(q.dz)}</div>${ar(q.dzAr, L().voice)}
         <div class="fr">« ${esc(q.fr)} »</div><div class="label">Comment le dirait un Égyptien ?</div>
         <div class="opts">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}"><span class="eg">${esc(o.eg)}</span>${ar(o.egAr, 'ar-EG')}</div>`).join('')}</div>
         </section></div><div id="fb"></div>`;
@@ -923,7 +1069,7 @@
     if (S.fast >= 10) addBadge(P(), 'eclair');
     return Math.round(left / S.tsec * 5);
   }
-  const wordBlock = (x, lang, big) => `<div class="${big ? 'src' : 'eg'}">${esc(x.l)}</div>${pronLine(lang === 'ar-EG' ? x.l : '')}${x.ar ? ar(x.ar, lang) : ''}`;
+  const wordBlock = (x, lang, big) => `<div class="${big ? 'src lat' : 'eg'}">${esc(x.l)}</div>${pronLine(lang === 'ar-EG' ? x.l : '')}${x.ar ? ar(x.ar, lang) : ''}`;
   // QCM rapide générique
   function quick(cfg) {
     S.answered = false;
@@ -933,7 +1079,7 @@
       ${cfg.prompt}
       <div class="label">${esc(cfg.ask)}</div>
       <div class="opts g2">${opts.map((o, k) => `<div class="opt" role="button" tabindex="0" data-k="${k}">${o.html}</div>`).join('')}</div>
-      <button class="btn ghost idk" id="idk">Je ne sais pas</button>
+      <button class="btn ghost idk" id="idk">Je ne sais pas</button>${DB.legend ? `<p class="muted whint">${esc(LEGEND)}</p>` : ''}
       </section></div><div id="fb"></div>`;
     const done = (k, idk) => {
       if (S.answered) return; S.answered = true; stopTimer();
@@ -966,13 +1112,13 @@
     });
   }
   const verbLine = (x, lang) => `<div class="eg">${esc(x.past)} · ${esc(x.pres)}</div>${pronLine(lang === 'ar-EG' ? x.past + ' · ' + x.pres : '')}${DB.arabic && x.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl" lang="ar">${esc(x.pastAr)} · ${esc(x.presAr)}</div>${spk(x.pastAr, lang)}</div>` : ''}`;
-  function fos7aBlock(v) { const f = v.fos7a; return f ? `<div class="rule"><div class="label">En fos7a</div><p><b>${esc(f.past)} · ${esc(f.pres)}</b> ${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(f.pastAr)} · ${esc(f.presAr)}</span>` : ''}</p>${f.root ? `<p>Racine : <b dir="rtl">${esc(f.root)}</b></p>` : ''}</div>` : ''; }
+  function fos7aBlock(v) { const f = v.fos7a; return f ? `<div class="rule"><div class="label">En fos7a</div><p><b>${esc(f.past)} · ${esc(f.pres)}</b> ${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(f.pastAr)} · ${esc(f.presAr)}</span>` : ''}</p>${f.root ? `<p>Racine : <b>${esc(f.root)}</b></p>` : ''}</div>` : ''; }
   function renderVerb(v) {
     const lang = lk(), src = v[lang] || v.dz;
     const distract = shuffle(VERB().filter(x => x.id !== v.id && x.eg.past !== v.eg.past)).slice(0, 3);
     quick({
       id: v.id, srs: v.id, tag: 'Verbes · ' + (v.cat || ''), seconds: 20, mistake: { kind: 6, id: v.id },
-      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src">${esc(src.past)} · ${esc(src.pres)}</div>${DB.arabic && src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
+      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src lat">${esc(src.past)} · ${esc(src.pres)}</div>${DB.arabic && src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
       ask: 'Le verbe au Caire ?',
       options: [{ ok: true, html: verbLine(v.eg, 'ar-EG') }].concat(distract.map(x => ({ ok: false, html: verbLine(x.eg, 'ar-EG') }))),
       say: () => speak(v.eg.pastAr, 'ar-EG', true),
@@ -1051,7 +1197,7 @@
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${esc(cfg.tag)}</div>${cfg.prompt}
       <div class="label">${esc(cfg.ask)}</div>
       ${cfg.fields.map((f, i) => `<label class="wfield">${f.label ? `<span>${esc(f.label)}</span>` : ''}<input class="numin win" id="w${i}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${i + 1 < cfg.fields.length ? 'next' : 'done'}" placeholder="${esc(f.ph || 'Écris en lettres latines')}"></label>`).join('')}
-      <p class="muted whint">3 = ع, 7 = ح, kh, gh, ch… L'orthographe est souple : les accents, la chadda et les voyelles longues sont facultatifs.</p>
+      <p class="muted whint">${DB.legend ? esc(LEGEND) + '. ' : ''}L'orthographe est souple : accents, chadda et voyelles longues facultatifs.</p>
       <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn primary" id="check">Vérifier</button></div>
       </section></div><div id="fb"></div>`;
     const ins = cfg.fields.map((f, i) => document.getElementById('w' + i));
@@ -1093,7 +1239,7 @@
     const lang = lk(), src = v[lang] || v.dz;
     write({
       id: v.id + ':w', srs: v.id, tag: 'Écrire · verbes', mistake: { kind: 9, id: v.id },
-      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src">${esc(src.past)} · ${esc(src.pres)}</div><div class="fr">« ${esc(v.fr)} »</div>`,
+      prompt: `<div class="label">En ${L().name} (passé · présent)</div><div class="src lat">${esc(src.past)} · ${esc(src.pres)}</div>${src.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(src.pastAr)} · ${esc(src.presAr)}</div>${spk(src.pastAr, L().voice)}</div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>`,
       ask: 'Le verbe au Caire',
       fields: [{ label: 'Passé (il a…)', answer: v.eg.past, ph: 'ex. katab' }, { label: 'Présent (il…)', answer: v.eg.pres, ph: 'ex. yiktib' }],
       say: () => speak(v.eg.pastAr, 'ar-EG', true),
@@ -1157,7 +1303,7 @@
     const good = q.options.find(o => o.ok), bads = q.options.filter(o => !o.ok);
     write({
       id: q.id, tag: q.theme, mistake: { kind: 1, id: q.id },
-      prompt: `<div class="label">En ${L().name}</div><div class="src">${esc(q.dz)}</div>${ar(q.dzAr, L().voice)}<div class="fr">« ${esc(q.fr)} »</div>`,
+      prompt: `<div class="label">En ${L().name}</div><div class="src lat">${esc(q.dz)}</div>${ar(q.dzAr, L().voice)}<div class="fr">« ${esc(q.fr)} »</div>`,
       ask: 'Écris-la comme un Égyptien',
       fields: [{ answer: good.eg, judge: t => judgeLong(t, [good.eg], bads.map(o => o.eg)), ph: 'La phrase en égyptien' }],
       say: () => speak(good.egAr, 'ar-EG', true),
@@ -1274,7 +1420,33 @@
       n.parentNode.replaceChild(frag, n);
     }
   }
-  new MutationObserver(() => decorate(app)).observe(app, { childList: true, subtree: true, characterData: false });
+  // Racines et lettres arabes dans les textes en français : latin (débutant), les deux (intermédiaire) ou arabe (lecteur)
+  const AR2L = { 'ا': "'", 'أ': "'", 'إ': "'", 'آ': "'", 'ء': "'", 'ؤ': "'", 'ئ': "'", 'ب': 'b', 'ت': 't', 'ة': 't', 'ث': 'th', 'ج': 'j', 'ح': '7', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'ch', 'ص': 'ṣ', 'ض': 'ḍ', 'ط': 'ṭ', 'ظ': 'ẓ', 'ع': '3', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'و': 'w', 'ي': 'y', 'ى': 'y', 'ڨ': 'g', 'ڤ': 'v' };
+  const toLat = a => a.split(/\s?[-–]\s?/).map(c => AR2L[c] || c).join('-');
+  const ROOT_RE = /[\u0621-\u064A\u06A8\u06A4](?:\s?[-–]\s?[\u0621-\u064A\u06A8\u06A4]){2,3}|(?<![\u0600-\u06FF])[\u0621-\u064A\u06A8\u06A4](?![\u0600-\u06FF])/g;
+  function levelScript(root) {
+    const mode = DB.display || 'int';
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+      if (!/[\u0621-\u064A]/.test(n.nodeValue)) return 3;
+      const el = n.parentNode; if (!el || !el.closest || el.closest('.ar, .ar-s, .calli, .tst, .rt, [dir=rtl], input, textarea, select, svg')) return 3;
+      ROOT_RE.lastIndex = 0; return ROOT_RE.test(n.nodeValue) ? 1 : 3;
+    } });
+    const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes) {
+      const frag = document.createDocumentFragment(); let last = 0; const t = n.nodeValue; ROOT_RE.lastIndex = 0;
+      for (const m of t.matchAll(ROOT_RE)) {
+        if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+        const sp = document.createElement('span'); sp.className = 'rt'; const lat = toLat(m[0]);
+        if (mode === 'deb') sp.textContent = lat;
+        else if (mode === 'lec') { sp.textContent = m[0]; sp.className = 'rt ra'; }
+        else { const a = document.createElement('span'); a.className = 'ra'; a.textContent = m[0]; sp.appendChild(a); sp.appendChild(document.createTextNode(' (' + lat + ')')); }
+        frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    }
+  }
+  new MutationObserver(() => { decorate(app); levelScript(app); }).observe(app, { childList: true, subtree: true, characterData: false });
 
   // ================= Fin de série =================
   function finish() {
@@ -1300,6 +1472,7 @@
     const mm = VOC().filter(w => isMastered(w.id)).length;
     if (mm >= 50) addBadge(p, 'mots50', got); if (mm >= 150) addBadge(p, 'mots150', got);
     if (VERB().filter(v => isMastered(v.id)).length >= 20) addBadge(p, 'verbes20', got);
+    if (!p.daily || p.daily.day !== dayN()) p.daily = { day: dayN(), n: 0 }; p.daily.n++;
     p.updated = Date.now(); DB.session = null; save(); push();
     const lvUp = levelOf(p.xp) > before;
     const msg = ratio === 1 ? 'Parfait, tu parles comme au Caire.' : ratio >= 0.7 ? 'Très bien, encore quelques réflexes à prendre.' : ratio >= 0.4 ? 'Ça vient. Tes erreurs reviendront plus souvent pour les fixer.' : `Normal au début : les réflexes ${L().adj} sont tenaces.`;
@@ -1338,7 +1511,7 @@
     const r = document.documentElement.style;
     r.setProperty('--z', z.toFixed(4)); r.setProperty('--appH', (H / z).toFixed(1) + 'px');
   }
-  fit(); addEventListener('resize', fit); addEventListener('focusout', () => setTimeout(fit, 300));
+  applyDisplay(); fit(); addEventListener('resize', fit); addEventListener('focusout', () => setTimeout(fit, 300));
 
   // ================= Tirer vers le bas pour actualiser (l'écran est fixe, le geste natif ne marche plus) =================
   (function pullToRefresh() {

@@ -1,7 +1,7 @@
 // Service worker : met l'application en cache pour qu'elle marche hors ligne.
 // Changer VERSION à chaque mise à jour pour forcer le rafraîchissement.
-const VERSION = 'masri-v20';
-const AUDIO = 'masri-audio';
+const VERSION = 'masri-v21';
+const AUDIO = 'masri-audio', IMG = 'masri-img';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'numbers.js', 'data-ex1.js', 'data-ex2.js', 'data-ex1-ma.js', 'data-ex2-ma.js', 'data-vocab.js', 'data-verbes.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 
@@ -9,7 +9,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AUDIO).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AUDIO && k !== IMG).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -18,6 +18,11 @@ self.addEventListener('fetch', e => {
   // Fichiers audio : cache d'abord (ils ne changent jamais), puis réseau
   if (url.origin === location.origin && /\/audio\/[0-9a-f]{8}\.mp3$/.test(url.pathname)) {
     e.respondWith(caches.open(AUDIO).then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
+    return;
+  }
+  // Photos de l'accueil : cache d'abord
+  if (url.origin === location.origin && /\/img\/[a-z-]+\.jpg$/.test(url.pathname)) {
+    e.respondWith(caches.open(IMG).then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }))));
     return;
   }
   // Le reste : réseau d'abord (toujours la dernière version), cache si pas de réseau

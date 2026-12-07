@@ -1,0 +1,36 @@
+name: Photos de l'accueil
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['photos/liste.txt', '.github/workflows/photos.yml']
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger les photos (Wikimedia Commons, licences libres) et les alléger
+        run: |
+          mkdir -p img
+          grep -v '^#' photos/liste.txt | while IFS='|' read -r cible nom credit; do
+            [ -z "$cible" ] && continue
+            url="https://commons.wikimedia.org/wiki/Special:FilePath/$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$nom")?width=1600"
+            if curl -sfL -A "MasriApp/1.0 (https://github.com/HymedCEO/masri-egyptien)" "$url" -o /tmp/p.jpg && file /tmp/p.jpg | grep -qi jpeg; then
+              convert /tmp/p.jpg -resize 1280x1280\> -strip -interlace Plane -quality 70 "img/$cible"
+              echo "OK $cible $(du -k img/$cible | cut -f1) Ko"
+            else
+              echo "ÉCHEC $cible ($nom)"
+            fi
+          done
+          ls -la img
+      - name: Enregistrer
+        run: |
+          git config user.name "masri-bot"
+          git config user.email "masri-bot@users.noreply.github.com"
+          git add img
+          git diff --cached --quiet || (git commit -m "Photos de l'accueil" && git pull --rebase && git push)
+      - name: Republier le site
+        run: |
+          curl -s -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/${{ github.repository }}/pages/builds || true
