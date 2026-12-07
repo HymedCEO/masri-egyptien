@@ -1,5 +1,7 @@
 // Exercice 2 : « Construire une phrase en égyptien »
 // Locuteur : un homme (formes masculines), arabe du Caire courant.
+// Écriture latine : 3 = ع, 7 = ح, 5 = خ, 9 = ق (prononcé 2 au Caire), 2 = hamza.
+// optional : mots que l'application accepte avec ou sans (pronom sujet devant un verbe conjugué).
 window.EX2 = [
   // ============================ NIVEAU 1 ============================
   {
@@ -16,7 +18,7 @@ window.EX2 = [
       { eg: "bezzaf", ar: "بزاف", why: "Bezzaf est l'algérien pour « beaucoup » ; un Égyptien ne l'emploie jamais et ne le comprend pas toujours." },
       { eg: "jazīlan", ar: "جزيلا", why: "C'est la prononciation du fos7a ou du Maghreb : au Caire, le ج se prononce toujours g dur, donc gazīlan." }
     ],
-    rule: "La formule est figée : chukran (« merci », racine ch-k-r, « remercier ») suivi de l'adverbe gazīlan, qui vient du fos7a jazīlan (« abondamment »). L'adverbe se place toujours après chukran. En égyptien, le ج du fos7a devient g partout : gazīlan, gamīl, gamʿa.",
+    rule: "La formule est figée : chukran (« merci », racine ch-k-r, « remercier ») suivi de l'adverbe gazīlan, qui vient du fos7a jazīlan (« abondamment »). L'adverbe se place toujours après chukran. En égyptien, le ج du fos7a devient g partout : gazīlan, gamīl, gam3a.",
     tip: "Retenez la règle du g : chaque fois que vous pensez « j » en fos7a, dites « g » au Caire."
   },
   {
@@ -25,17 +27,17 @@ window.EX2 = [
     theme: "Restaurant et café",
     fr: "Je veux un café, s'il te plaît.",
     answer: [
-      { eg: "ʿāyiz", ar: "عايز", gloss: "je veux (un homme parle)" },
-      { eg: "ʾahwa", ar: "قهوة", gloss: "café" },
+      { eg: "3āyiz", ar: "عايز", gloss: "je veux (un homme parle)" },
+      { eg: "9ahwa", ar: "قهوة", gloss: "café" },
       { eg: "min faḍlak", ar: "من فضلك", gloss: "s'il te plaît (à un homme)" }
     ],
-    alternatives: [["min faḍlak", "ʿāyiz", "ʾahwa"]],
+    alternatives: [["min faḍlak", "3āyiz", "9ahwa"]],
     traps: [
-      { eg: "nḥabb", ar: "نحب", why: "Nḥabb signifie « je veux » en algérien ; en Égypte, ḥabb veut dire « aimer » et n- marque « nous », donc on dit ʿāyiz." },
-      { eg: "qahwa", ar: "قهوة", why: "C'est la prononciation maghrébine : au Caire, le ق devient un coup de glotte, donc on dit ʾahwa." }
+      { eg: "n7abb", ar: "نحب", why: "N7abb signifie « je veux » en algérien ; en Égypte, 7abb veut dire « aimer » et le préfixe n- y marque « nous » (ni7ibb, « nous aimons »), donc on dit 3āyiz." },
+      { eg: "3ayza", ar: "عايزة", why: "3ayza est la forme féminine du participe ; un homme qui parle dit 3āyiz." }
     ],
-    rule: "« Vouloir » se dit avec le participe ʿāyiz (racine ʿ-w-z, « avoir besoin »), qui s'accorde avec celui qui parle : ʿāyiz pour un homme, ʿayza pour une femme, ʿayzīn pour un groupe. Ce participe ne se conjugue pas comme un verbe et le pronom ana est facultatif. Le complément suit directement, sans article ni « un ». Min faḍlak se dit à un homme et min faḍlik à une femme.",
-    tip: "Au café, on dit souvent simplement « wāḥid ʾahwa » (« un café ») en levant le doigt."
+    rule: "« Vouloir » se dit avec le participe 3āyiz (racine 3-w-z, « avoir besoin »), qui s'accorde en genre et en nombre avec celui qui parle : 3āyiz pour un homme, 3ayza pour une femme, 3ayzīn pour un groupe. Ce participe ne se conjugue pas comme un verbe ; ana peut le précéder pour insister, mais la phrase s'en passe très bien. Le complément suit directement, sans article ni « un ». Min faḍlak se dit à un homme et min faḍlik à une femme. Le ق (9) de 9ahwa se prononce comme un coup de glotte (2) au Caire.",
+    tip: "Au café, on dit souvent simplement « wā7id 9ahwa » (« un café ») en levant le doigt."
   },
   {
     id: "e2-03",
@@ -48,7 +50,7 @@ window.EX2 = [
     ],
     alternatives: [["bi-kām", "da"]],
     traps: [
-      { eg: "bechḥāl", ar: "بشحال", why: "Bechḥāl est l'algérien pour « combien » ; au Caire, on demande un prix avec bi-kām." },
+      { eg: "bech7āl", ar: "بشحال", why: "Bech7āl est l'algérien pour « combien » ; au Caire, on demande un prix avec bi-kām." },
       { eg: "hādha", ar: "هذا", why: "Hādha est le démonstratif du fos7a ; il sonne livresque au souk, où l'on dit da (masculin) ou di (féminin)." }
     ],
     rule: "La question de prix associe la préposition bi- (« à, pour ») et kām (« combien »), donc bi-kām signifie littéralement « à combien ». Le démonstratif égyptien se place avant ou après : da bi-kām ? et bi-kām da ? sont tous deux corrects. Da s'emploie pour un objet masculin et di pour un objet féminin (di bi-kām ? pour une gallabiyya).",
@@ -62,15 +64,15 @@ window.EX2 = [
     answer: [
       { eg: "da", ar: "ده", gloss: "ceci (masculin)" },
       { eg: "ghāli", ar: "غالي", gloss: "cher" },
-      { eg: "ʾawi", ar: "قوي", gloss: "très" }
+      { eg: "9awi", ar: "قوي", gloss: "très" }
     ],
     alternatives: [],
     traps: [
-      { eg: "bezzaf", ar: "بزاف", why: "Bezzaf est algérien ; en Égypte, l'intensif « très » se dit ʾawi et se place après l'adjectif." },
+      { eg: "bezzaf", ar: "بزاف", why: "Bezzaf est algérien ; en Égypte, l'intensif « très » se dit 9awi et se place après l'adjectif." },
       { eg: "ghālya", ar: "غالية", why: "Ghālya est la forme féminine ; elle ne s'accorde pas avec da, qui est masculin (on dirait di ghālya pour un objet féminin)." }
     ],
-    rule: "La phrase nominale n'a pas de verbe « être » au présent : da (sujet) + ghāli (attribut) suffit. L'adjectif s'accorde avec le démonstratif : da ghāli, di ghālya. L'intensif ʾawi (du fos7a qawiyy, « fort », avec le ق devenu coup de glotte) se place toujours après l'adjectif, alors que l'algérien met bezzaf.",
-    tip: "Dites « ghāli ʾawi » avec un petit soupir : c'est le premier coup de marchandage attendu."
+    rule: "La phrase nominale n'a pas de verbe « être » au présent : da (sujet) + ghāli (attribut) suffit. L'adjectif s'accorde avec le démonstratif : da ghāli, di ghālya. L'intensif 9awi (du fos7a 9awiyy, « fort ») se place toujours après l'adjectif, alors que l'algérien met bezzaf. Le ق (9) se prononce comme un coup de glotte (2) au Caire.",
+    tip: "Dites « ghāli 9awi » avec un petit soupir : c'est le premier coup de marchandage attendu."
   },
   {
     id: "e2-05",
@@ -78,17 +80,17 @@ window.EX2 = [
     theme: "Transport",
     fr: "Arrête-toi ici, s'il te plaît.",
     answer: [
-      { eg: "ʾuf", ar: "اقف", gloss: "arrête-toi (à un homme)" },
+      { eg: "u9af", ar: "اقف", gloss: "arrête-toi (à un homme)" },
       { eg: "hina", ar: "هنا", gloss: "ici" },
-      { eg: "law samaḥt", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" }
+      { eg: "law sama7t", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" }
     ],
-    alternatives: [["law samaḥt", "ʾuf", "hina"]],
+    alternatives: [["law sama7t", "u9af", "hina"]],
     traps: [
-      { eg: "ḥbes", ar: "حبس", why: "Ḥbes est l'algérien pour « arrête » ; un chauffeur cairote attend ʾuf (de waʾaf, « s'arrêter »)." },
+      { eg: "7bes", ar: "حبس", why: "7bes est l'algérien pour « arrête » ; un chauffeur cairote attend u9af (de wi9if, « s'arrêter »)." },
       { eg: "hna", ar: "هنا", why: "Hna est la prononciation algérienne ; en égyptien, on garde la voyelle : hina." }
     ],
-    rule: "ʾuf est l'impératif masculin de waʾaf (fos7a waqafa, racine w-q-f), avec le ق prononcé comme un coup de glotte ; on dit ʾufi à une femme. L'adverbe de lieu hina suit directement le verbe. Law samaḥt (« si tu permets ») est la formule de politesse la plus courante au Caire et peut ouvrir ou fermer la phrase.",
-    tip: "Préparez « ʾuf hina » une rue à l'avance : les taxis cairotes s'arrêtent vite mais pas instantanément."
+    rule: "U9af est l'impératif masculin de wi9if (« s'arrêter », fos7a wa9afa, racine w-9-f) ; on dit u9afi à une femme. Le ق (9) se prononce comme un coup de glotte (2) au Caire. L'adverbe de lieu hina suit directement le verbe. Law sama7t (« si tu permets ») est la formule de politesse la plus courante au Caire et peut ouvrir ou fermer la phrase.",
+    tip: "Préparez « u9af hina » une rue à l'avance : les taxis cairotes s'arrêtent vite mais pas instantanément."
   },
   {
     id: "e2-06",
@@ -96,17 +98,17 @@ window.EX2 = [
     theme: "Transport",
     fr: "Tourne à droite ici.",
     answer: [
-      { eg: "ḥawwid", ar: "حوّد", gloss: "tourne (à un homme)" },
+      { eg: "7awwid", ar: "حوّد", gloss: "tourne (à un homme)" },
       { eg: "yimīn", ar: "يمين", gloss: "à droite" },
       { eg: "hina", ar: "هنا", gloss: "ici" }
     ],
     alternatives: [],
     traps: [
-      { eg: "limīn", ar: "ليمين", why: "Limīn est la forme algérienne (ʿla limīn) ; en Égypte, on dit yimīn, sans préposition." },
+      { eg: "limīn", ar: "ليمين", why: "Limīn est la forme algérienne (3la limīn) ; en Égypte, on dit yimīn, sans préposition." },
       { eg: "yamīn", ar: "يمين", why: "Yamīn est la prononciation du fos7a ; au Caire, la première voyelle devient i : yimīn." }
     ],
-    rule: "Ḥawwid est l'impératif masculin du verbe ḥawwid (« bifurquer »), très employé avec les chauffeurs ; on dit ḥawwidi à une femme. La direction suit le verbe sans préposition : ḥawwid yimīn, ḥawwid chimāl. Attention : en égyptien, chimāl veut dire « gauche » (et non « nord » comme en fos7a).",
-    tip: "Yimīn et chimāl se suivent comme un refrain : « ḥawwid yimīn… ḥawwid chimāl »."
+    rule: "7awwid est l'impératif masculin du verbe 7awwid (« bifurquer »), très employé avec les chauffeurs ; on dit 7awwidi à une femme. La direction suit le verbe sans préposition : 7awwid yimīn, 7awwid chimāl. Attention : en égyptien, chimāl veut dire « gauche » (et non « nord » comme en fos7a).",
+    tip: "Yimīn et chimāl se suivent comme un refrain : « 7awwid yimīn… 7awwid chimāl »."
   },
   {
     id: "e2-07",
@@ -133,15 +135,15 @@ window.EX2 = [
     fr: "Où sont les toilettes ?",
     answer: [
       { eg: "fēn", ar: "فين", gloss: "où" },
-      { eg: "il-ḥammām", ar: "الحمام", gloss: "les toilettes" }
+      { eg: "il-7ammām", ar: "الحمام", gloss: "les toilettes" }
     ],
-    alternatives: [["il-ḥammām", "fēn"]],
+    alternatives: [["il-7ammām", "fēn"]],
     traps: [
       { eg: "win", ar: "وين", why: "Win est la forme algérienne et levantine de « où » ; au Caire, on dit fēn." },
       { eg: "ayna", ar: "أين", why: "Ayna est le mot du fos7a ; il paraît très formel dans la rue égyptienne." }
     ],
-    rule: "Le mot interrogatif fēn peut se placer au début (fēn il-ḥammām ?) ou à la fin (il-ḥammām fēn ?), et l'égyptien aime beaucoup la seconde place. L'article il- correspond au al- du fos7a. Ḥammām désigne à la fois la salle de bain et les toilettes.",
-    tip: "« Il-ḥammām fēn ? » avec un sourire suffit dans n'importe quel café ou musée."
+    rule: "Le mot interrogatif fēn peut se placer au début (fēn il-7ammām ?) ou à la fin (il-7ammām fēn ?), et l'égyptien aime beaucoup la seconde place. L'article il- correspond au al- du fos7a. 7ammām désigne à la fois la salle de bain et les toilettes.",
+    tip: "« Il-7ammām fēn ? » avec un sourire suffit dans n'importe quel café ou musée."
   },
   {
     id: "e2-09",
@@ -157,7 +159,7 @@ window.EX2 = [
       { eg: "wach", ar: "واش", why: "Wach est l'algérien pour « quoi » ; en Égypte, « quoi » se dit ēh et se place en fin de question." },
       { eg: "smītek", ar: "سميتك", why: "Smītek est l'algérien pour « ton nom » ; en égyptien, on dit ism + suffixe, donc ismak." }
     ],
-    rule: "L'égyptien laisse le mot interrogatif à la place de la réponse, c'est-à-dire à la fin : ismak ēh ? (« ton nom [est] quoi ? »). Le suffixe -ak marque « ton » pour un homme et -ik pour une femme (ismik ēh ?). Pour vouvoyer une personne âgée, on dit ism ḥaḍritak ēh ?",
+    rule: "L'égyptien laisse le mot interrogatif à la place de la réponse, c'est-à-dire à la fin : ismak ēh ? (« ton nom [est] quoi ? »). Le suffixe -ak marque « ton » pour un homme et -ik pour une femme (ismik ēh ?). Pour vouvoyer une personne âgée, on dit ism 7aḍritak ēh ?",
     tip: "La réponse a la même forme : « ismi Hymed » remplace simplement ēh par votre nom."
   },
   {
@@ -175,7 +177,7 @@ window.EX2 = [
       { eg: "rāni", ar: "راني", why: "Rāni (« je suis ») est typiquement algérien ; l'égyptien n'a pas de verbe « être » au présent, donc ana min faransa suffit." },
       { eg: "fransa", ar: "فرانسا", why: "Fransa est la prononciation maghrébine, sans voyelle après le f ; au Caire, on dit faransa." }
     ],
-    rule: "C'est une phrase nominale : sujet ana + complément min faransa, sans verbe « être » au présent. L'algérien ajoute volontiers rāni, mais l'égyptien ne le fait jamais. L'adjectif de nationalité est faransāwi (« français »), formé avec le suffixe égyptien -āwi.",
+    rule: "C'est une phrase nominale : sujet ana + complément min faransa, sans verbe « être » au présent. Comme il n'y a pas de verbe pour porter la personne, ana est ici obligatoire. L'algérien ajoute volontiers rāni, mais l'égyptien ne le fait jamais. L'adjectif de nationalité est faransāwi (« français »), formé avec le suffixe égyptien -āwi.",
     tip: "Les Égyptiens répondront souvent « ahlan wa sahlan ! » : répondez « ahlan bīk »."
   },
   {
@@ -189,7 +191,7 @@ window.EX2 = [
     ],
     alternatives: [],
     traps: [
-      { eg: "makāch", ar: "ماكانش", why: "Makāch est la négation algérienne de « il y a » ; en Égypte, on dit mafīch." },
+      { eg: "makāch", ar: "ماكاش", why: "Makāch est la négation algérienne de « il y a » ; en Égypte, on dit mafīch." },
       { eg: "lā", ar: "لا", why: "Lā muchkila est une tournure du fos7a ou du Levant ; un Cairote dit naturellement mafīch muchkila." }
     ],
     rule: "Mafīch est la négation de fī (« il y a ») : ma- + fī + -ch, sur le modèle égyptien ma…ch qui encadre le mot. Le nom suit sans article quand il est indéfini. Muchkila vient de la racine ch-k-l (« forme, complication »), la même qu'en fos7a.",
@@ -202,16 +204,16 @@ window.EX2 = [
     fr: "Je suis très fatigué.",
     answer: [
       { eg: "ana", ar: "أنا", gloss: "je, moi" },
-      { eg: "taʿbān", ar: "تعبان", gloss: "fatigué (masculin)" },
-      { eg: "ʾawi", ar: "قوي", gloss: "très" }
+      { eg: "ta3bān", ar: "تعبان", gloss: "fatigué (masculin)" },
+      { eg: "9awi", ar: "قوي", gloss: "très" }
     ],
     alternatives: [],
     traps: [
-      { eg: "ʿayyān", ar: "عيان", why: "C'est un faux ami : en algérien, ʿayyān veut dire « fatigué », mais en Égypte il veut dire « malade », ce qui inquiéterait votre interlocuteur." },
-      { eg: "taʿbāna", ar: "تعبانة", why: "Taʿbāna est la forme féminine ; un homme dit taʿbān." }
+      { eg: "3ayyān", ar: "عيان", why: "C'est un faux ami : en algérien, 3ayyān veut dire « fatigué », mais en Égypte il veut dire « malade », ce qui inquiéterait votre interlocuteur." },
+      { eg: "ta3bāna", ar: "تعبانة", why: "Ta3bāna est la forme féminine ; un homme dit ta3bān." }
     ],
-    rule: "Phrase nominale sans verbe : ana + l'adjectif taʿbān (racine t-ʿ-b, « fatigue »), qui s'accorde avec le locuteur (taʿbān, taʿbāna, taʿbānīn). L'intensif ʾawi suit l'adjectif. Attention : en égyptien, taʿbān peut aussi vouloir dire « pas bien, souffrant », selon le ton.",
-    tip: "Gardez ʿayyān pour la pharmacie : « ana ʿayyān » veut dire « je suis malade »."
+    rule: "Phrase nominale sans verbe : ana + l'adjectif ta3bān (racine t-3-b, « fatigue »), qui s'accorde avec le locuteur (ta3bān, ta3bāna, ta3bānīn). Sans verbe pour porter la personne, ana est obligatoire. L'intensif 9awi suit l'adjectif. Attention : en égyptien, ta3bān peut aussi vouloir dire « pas bien, souffrant », selon le ton.",
+    tip: "Gardez 3ayyān pour la pharmacie : « ana 3ayyān » veut dire « je suis malade »."
   },
   {
     id: "e2-13",
@@ -219,16 +221,16 @@ window.EX2 = [
     theme: "Restaurant et café",
     fr: "L'addition, s'il vous plaît (au serveur).",
     answer: [
-      { eg: "il-ḥisāb", ar: "الحساب", gloss: "l'addition, le compte" },
-      { eg: "law samaḥt", ar: "لو سمحت", gloss: "s'il vous plaît (à un homme)" }
+      { eg: "il-7isāb", ar: "الحساب", gloss: "l'addition, le compte" },
+      { eg: "law sama7t", ar: "لو سمحت", gloss: "s'il vous plaît (à un homme)" }
     ],
-    alternatives: [["law samaḥt", "il-ḥisāb"]],
+    alternatives: [["law sama7t", "il-7isāb"]],
     traps: [
-      { eg: "ʿayshek", ar: "عيشك", why: "ʿAyshek est une formule algérienne de remerciement ; un serveur égyptien ne la comprend pas." },
-      { eg: "min faḍlik", ar: "من فضلك", why: "Min faḍlik avec -ik s'adresse à une femme ; au serveur, on dit min faḍlak ou law samaḥt." }
+      { eg: "3aychek", ar: "عيشك", why: "3aychek est une formule algérienne de remerciement ou de prière ; un serveur égyptien ne la comprend pas." },
+      { eg: "min faḍlik", ar: "من فضلك", why: "Min faḍlik avec -ik s'adresse à une femme ; au serveur, on dit min faḍlak ou law sama7t." }
     ],
-    rule: "Il suffit de nommer la chose demandée avec l'article : il-ḥisāb (racine ḥ-s-b, « compter »). La formule de politesse peut précéder ou suivre. Law samaḥt s'adresse à un homme, law samaḥti à une femme, et law samaḥtu à un groupe.",
-    tip: "Un geste d'écriture dans l'air accompagné de « il-ḥisāb » marche dans tous les cafés."
+    rule: "Il suffit de nommer la chose demandée avec l'article : il-7isāb (racine 7-s-b, « compter »). La formule de politesse peut précéder ou suivre. Law sama7t s'adresse à un homme, law sama7ti à une femme, et law sama7tu à un groupe.",
+    tip: "Un geste d'écriture dans l'air accompagné de « il-7isāb » marche dans tous les cafés."
   },
   {
     id: "e2-14",
@@ -242,11 +244,11 @@ window.EX2 = [
     ],
     alternatives: [],
     traps: [
-      { eg: "nṣawwar", ar: "نصوّر", why: "En algérien, n- marque « je », mais en égyptien ni- veut dire « nous » ; pour « je », il faut le préfixe a- : aṣawwar." },
-      { eg: "yemken", ar: "يمكن", why: "Yemken (fos7a yumkin) veut dire « peut-être » en Égypte ; pour demander une permission, on dit mumkin." }
+      { eg: "nṣawwar", ar: "نصوّر", why: "En algérien, n- marque « je », mais en égyptien n-/ni- veut dire « nous » ; pour « je », il faut le préfixe a- : aṣawwar." },
+      { eg: "yemken", ar: "يمكن", why: "Yemken (fos7a yumkin) se dit yimkin en Égypte et veut dire « peut-être » ; pour demander une permission, on dit mumkin." }
     ],
-    rule: "Mumkin (« possible ») introduit une demande polie et est suivi du verbe à l'inaccompli sans bi- : mumkin aṣawwar ? Le préfixe a- marque « je » (aṣawwar), ni- marque « nous » (niṣawwar). Le verbe ṣawwar (« photographier ») vient de ṣūra, « image ».",
-    tip: "Dans les tombeaux, la réponse est souvent « mamnūʿ » (« interdit ») ou un ticket photo à acheter à l'entrée."
+    rule: "Mumkin (« possible ») introduit une demande polie et est suivi du verbe à l'inaccompli sans bi- : mumkin aṣawwar ? Le préfixe a- marque « je » (aṣawwar), ni- marque « nous » (niṣawwar) ; il dit déjà la personne, donc pas besoin de ana. Le verbe ṣawwar (« photographier ») vient de ṣūra, « image ».",
+    tip: "Dans les tombeaux, la réponse est souvent « mamnū3 » (« interdit ») ou un ticket photo à acheter à l'entrée."
   },
 
   // ============================ NIVEAU 2 ============================
@@ -258,17 +260,17 @@ window.EX2 = [
     answer: [
       { eg: "da", ar: "ده", gloss: "ceci (masculin)" },
       { eg: "ghāli", ar: "غالي", gloss: "cher" },
-      { eg: "ʾawi", ar: "قوي", gloss: "très" },
-      { eg: "ʾallil", ar: "قلّل", gloss: "baisse, réduis (à un homme)" },
+      { eg: "9awi", ar: "قوي", gloss: "très" },
+      { eg: "9allil", ar: "قلّل", gloss: "baisse, réduis (à un homme)" },
       { eg: "chwayya", ar: "شوية", gloss: "un peu" }
     ],
     alternatives: [],
     traps: [
-      { eg: "ṭayyaḥ", ar: "طيّح", why: "Ṭayyaḥ est l'algérien pour « baisse (le prix) » ; au souk du Caire, on dit ʾallil." },
+      { eg: "ṭayya7", ar: "طيّح", why: "Ṭayya7 est l'algérien pour « baisse (le prix) » ; au souk du Caire, on dit 9allil." },
       { eg: "chwiya", ar: "شوية", why: "Chwiya est la prononciation algérienne ; en égyptien, on dit chwayya." }
     ],
-    rule: "La première partie est une phrase nominale (da ghāli ʾawi), la seconde un impératif masculin. ʾAllil vient de la racine q-l-l (« peu ») avec le ق prononcé comme un coup de glotte : c'est « rendre moins ». On dit ʾallili à une vendeuse. Chwayya (« un peu ») se place après le verbe.",
-    tip: "Au souk, ce duo « ghāli ʾawi… ʾallil chwayya » ouvre toujours la négociation, jamais la conclut."
+    rule: "La première partie est une phrase nominale (da ghāli 9awi), la seconde un impératif masculin. 9allil vient de la racine 9-l-l (« peu ») : c'est « rendre moins ». Le ق (9) se prononce comme un coup de glotte (2) au Caire. On dit 9allili à une vendeuse. Chwayya (« un peu ») se place après le verbe.",
+    tip: "Au souk, ce duo « ghāli 9awi… 9allil chwayya » ouvre toujours la négociation, jamais la conclut."
   },
   {
     id: "e2-16",
@@ -276,18 +278,18 @@ window.EX2 = [
     theme: "Souk et prix",
     fr: "Je te donnerai cent livres, dernier prix.",
     answer: [
-      { eg: "ḥaddīk", ar: "حدّيك", gloss: "je te donnerai (ḥa- + addīk)" },
+      { eg: "7addīk", ar: "حدّيك", gloss: "je te donnerai (7a- + addīk)" },
       { eg: "miyya", ar: "مية", gloss: "cent" },
       { eg: "gnēh", ar: "جنيه", gloss: "livre (égyptienne)" },
-      { eg: "ākhir kalām", ar: "آخر كلام", gloss: "dernier mot, dernier prix" }
+      { eg: "ā5ir kalām", ar: "آخر كلام", gloss: "dernier mot, dernier prix" }
     ],
-    alternatives: [["ākhir kalām", "ḥaddīk", "miyya", "gnēh"]],
+    alternatives: [["ā5ir kalām", "7addīk", "miyya", "gnēh"]],
     traps: [
-      { eg: "nʿaṭīk", ar: "نعطيك", why: "Nʿaṭīk est la forme algérienne (n- pour « je » et le verbe ʿṭa) ; en égyptien, « donner » est idda et « je te donnerai » se dit ḥaddīk." },
+      { eg: "n3aṭīk", ar: "نعطيك", why: "N3aṭīk est la forme algérienne (n- pour « je » et le verbe 3ṭa) ; en égyptien, « donner » est idda, yiddi, et « je te donnerai » se dit 7addīk." },
       { eg: "junayh", ar: "جنيه", why: "Junayh est la prononciation du fos7a ; au Caire, on dit gnēh, avec le g dur." }
     ],
-    rule: "Le futur se forme avec le préfixe ḥa- devant l'inaccompli : ḥa + addīk (« je te donne ») donne ḥaddīk, car a- marque « je ». Après miyya (« cent »), le nom reste au singulier : miyya gnēh. Ākhir kalām (« dernier mot ») annonce votre ultime offre.",
-    tip: "Dites « ākhir kalām » en commençant à partir : c'est souvent là que le vendeur accepte."
+    rule: "Le futur se forme avec le préfixe 7a- devant l'inaccompli : 7a + addīk (« je te donne ») donne 7addīk, car a- marque déjà « je » (inutile d'ajouter ana). Après miyya (« cent »), le nom reste au singulier : miyya gnēh. Ā5ir kalām (« dernier mot ») annonce votre ultime offre.",
+    tip: "Dites « ā5ir kalām » en commençant à partir : c'est souvent là que le vendeur accepte."
   },
   {
     id: "e2-17",
@@ -295,17 +297,17 @@ window.EX2 = [
     theme: "Restaurant et café",
     fr: "Nous voulons une table pour quatre, s'il vous plaît.",
     answer: [
-      { eg: "ʿayzīn", ar: "عايزين", gloss: "nous voulons" },
+      { eg: "3ayzīn", ar: "عايزين", gloss: "nous voulons" },
       { eg: "ṭarabēza", ar: "ترابيزة", gloss: "table" },
-      { eg: "l-arbaʿa", ar: "لأربعة", gloss: "pour quatre" },
-      { eg: "law samaḥt", ar: "لو سمحت", gloss: "s'il vous plaît (à un homme)" }
+      { eg: "l-arba3a", ar: "لأربعة", gloss: "pour quatre" },
+      { eg: "law sama7t", ar: "لو سمحت", gloss: "s'il vous plaît (à un homme)" }
     ],
-    alternatives: [["law samaḥt", "ʿayzīn", "ṭarabēza", "l-arbaʿa"]],
+    alternatives: [["law sama7t", "3ayzīn", "ṭarabēza", "l-arba3a"]],
     traps: [
-      { eg: "nḥabbu", ar: "نحبوا", why: "Nḥabbu est l'algérien pour « nous voulons » ; en égyptien, on dit ʿayzīn, le pluriel de ʿāyiz." },
+      { eg: "n7abbu", ar: "نحبوا", why: "N7abbu est l'algérien pour « nous voulons » ; en égyptien, on dit 3ayzīn, le pluriel de 3āyiz." },
       { eg: "ṭawla", ar: "طاولة", why: "C'est un faux ami : en Égypte, ṭawla désigne le jeu de backgammon des cafés ; une table se dit ṭarabēza." }
     ],
-    rule: "Le participe ʿāyiz prend la marque du pluriel -īn quand on parle pour un groupe : ʿayzīn. La préposition li- (« pour ») se colle au nombre : l-arbaʿa. Ṭarabēza vient de l'italien et du grec trapeza, comme beaucoup de mots du quotidien égyptien.",
+    rule: "Le participe 3āyiz prend la marque du pluriel -īn quand on parle pour un groupe : 3ayzīn. La préposition li- (« pour ») se colle au nombre : l-arba3a. Ṭarabēza vient de l'italien et du grec trapeza, comme beaucoup de mots du quotidien égyptien.",
     tip: "Au café, demandez aussi une partie de ṭawla : vous verrez que c'est bien le backgammon."
   },
   {
@@ -314,18 +316,18 @@ window.EX2 = [
     theme: "Restaurant et café",
     fr: "Un thé à la menthe, s'il te plaît.",
     answer: [
-      { eg: "wāḥid", ar: "واحد", gloss: "un" },
+      { eg: "wā7id", ar: "واحد", gloss: "un" },
       { eg: "chāy", ar: "شاي", gloss: "thé" },
-      { eg: "bi-nnaʿnāʿ", ar: "بالنعناع", gloss: "à la menthe" },
-      { eg: "law samaḥt", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" }
+      { eg: "bi-nna3nā3", ar: "بالنعناع", gloss: "à la menthe" },
+      { eg: "law sama7t", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" }
     ],
-    alternatives: [["law samaḥt", "wāḥid", "chāy", "bi-nnaʿnāʿ"]],
+    alternatives: [["law sama7t", "wā7id", "chāy", "bi-nna3nā3"]],
     traps: [
       { eg: "tāy", ar: "تاي", why: "Tāy est la forme algérienne ; en Égypte, le thé se dit chāy." },
-      { eg: "wāḥda", ar: "واحدة", why: "Wāḥda est féminin ; chāy est masculin, donc on dit wāḥid chāy." }
+      { eg: "wā7da", ar: "واحدة", why: "Wā7da est féminin ; chāy est masculin, donc on dit wā7id chāy." }
     ],
-    rule: "Pour commander, l'égyptien met le nombre avant le nom : wāḥid chāy, itnēn chāy. Le nombre s'accorde avec le nom (wāḥid chāy, mais wāḥda bīra). La préposition bi- (« avec ») se fond dans l'article : bi + in-naʿnāʿ donne bi-nnaʿnāʿ.",
-    tip: "Précisez « sukkar khafīf » si vous voulez peu de sucre : le thé égyptien est très sucré par défaut."
+    rule: "Pour commander, l'égyptien met le nombre avant le nom : wā7id chāy, itnēn chāy. Le nombre s'accorde avec le nom (wā7id chāy, mais wā7da bīra). La préposition bi- (« avec ») se fond dans l'article : bi + in-na3nā3 donne bi-nna3nā3.",
+    tip: "Précisez « sukkar 5afīf » si vous voulez peu de sucre : le thé égyptien est très sucré par défaut."
   },
   {
     id: "e2-19",
@@ -333,18 +335,18 @@ window.EX2 = [
     theme: "Transport",
     fr: "Je veux aller à Gizeh, au compteur.",
     answer: [
-      { eg: "ʿāyiz", ar: "عايز", gloss: "je veux (un homme parle)" },
-      { eg: "arūḥ", ar: "أروح", gloss: "que j'aille" },
+      { eg: "3āyiz", ar: "عايز", gloss: "je veux (un homme parle)" },
+      { eg: "arū7", ar: "أروح", gloss: "que j'aille" },
       { eg: "il-gīza", ar: "الجيزة", gloss: "Gizeh" },
-      { eg: "ʿala il-ʿaddād", ar: "على العداد", gloss: "au compteur" }
+      { eg: "3ala l-3addād", ar: "على العداد", gloss: "au compteur" }
     ],
     alternatives: [],
     traps: [
-      { eg: "nrūḥ", ar: "نروح", why: "En algérien, nrūḥ veut dire « je vais », mais en égyptien ni-/n- marque « nous » ; « que j'aille » se dit arūḥ." },
+      { eg: "nrū7", ar: "نروح", why: "En algérien, nrū7 veut dire « je vais », mais en égyptien n-/ni- marque « nous » ; « que j'aille » se dit arū7." },
       { eg: "il-jīza", ar: "الجيزة", why: "Il-jīza est la prononciation du fos7a ; au Caire, on dit il-gīza, avec le g dur." }
     ],
-    rule: "Après ʿāyiz, le second verbe se met à l'inaccompli sans bi- : ʿāyiz arūḥ (« je veux que j'aille »), comme après mumkin. Le préfixe a- marque « je ». Le verbe rāḥ (« aller ») n'a pas besoin de préposition devant le lieu : arūḥ il-gīza.",
-    tip: "Dites « ʿala il-ʿaddād » avant de monter : si le chauffeur refuse, fixez le prix avant le départ."
+    rule: "Après 3āyiz, le second verbe se met à l'inaccompli sans bi- : 3āyiz arū7 (« je veux que j'aille »), comme après mumkin. Le préfixe a- marque « je ». Le verbe rā7, yirū7 (« aller ») n'a pas besoin de préposition devant le lieu : arū7 il-gīza.",
+    tip: "Dites « 3ala l-3addād » avant de monter : si le chauffeur refuse, fixez le prix avant le départ."
   },
   {
     id: "e2-20",
@@ -352,19 +354,19 @@ window.EX2 = [
     theme: "Hôtel",
     fr: "Vous avez une chambre libre ce soir ?",
     answer: [
-      { eg: "ʿandoku", ar: "عندكو", gloss: "vous avez" },
-      { eg: "ūḍa", ar: "أوضة", gloss: "chambre" },
+      { eg: "3andoku", ar: "عندكو", gloss: "vous avez" },
+      { eg: "ōḍa", ar: "أوضة", gloss: "chambre" },
       { eg: "fāḍya", ar: "فاضية", gloss: "libre, vide (féminin)" },
       { eg: "il-lēla", ar: "الليلة", gloss: "la nuit" },
       { eg: "di", ar: "دي", gloss: "cette (féminin)" }
     ],
     alternatives: [],
     traps: [
-      { eg: "bīt", ar: "بيت", why: "En algérien, bīt veut dire « chambre », mais en Égypte bēt veut dire « maison » ; une chambre d'hôtel se dit ūḍa." },
-      { eg: "ghurfa", ar: "غرفة", why: "Ghurfa est le mot du fos7a, qu'on lit sur les panneaux ; à l'oral, un Égyptien dit ūḍa." }
+      { eg: "bīt", ar: "بيت", why: "En algérien, bīt veut dire « chambre », mais en Égypte bēt veut dire « maison » ; une chambre d'hôtel se dit ōḍa." },
+      { eg: "ghurfa", ar: "غرفة", why: "Ghurfa est le mot du fos7a, qu'on lit sur les panneaux ; à l'oral, un Égyptien dit ōḍa." }
     ],
-    rule: "La possession se dit avec ʿand + suffixe : ʿandi (« j'ai »), ʿandak (« tu as »), ʿandoku (« vous avez »). Ūḍa (du turc oda) est féminin, donc l'adjectif prend -a : fāḍya. Le démonstratif égyptien se place après le nom défini : il-lēla di (« cette nuit »).",
-    tip: "Retenez le duo ūḍa fāḍya : fāḍi (« libre, vide ») sert aussi pour une table ou une place."
+    rule: "La possession se dit avec 3and + suffixe : 3andi (« j'ai »), 3andak (« tu as »), 3andoku (« vous avez »). Ōḍa (du turc oda) est féminin, donc l'adjectif prend -a : fāḍya. Le démonstratif égyptien se place après le nom défini : il-lēla di (« cette nuit »).",
+    tip: "Retenez le duo ōḍa fāḍya : fāḍi (« libre, vide ») sert aussi pour une table ou une place."
   },
   {
     id: "e2-21",
@@ -375,12 +377,12 @@ window.EX2 = [
       { eg: "il-wāy-fāy", ar: "الواي فاي", gloss: "le wifi" },
       { eg: "mich", ar: "مش", gloss: "ne… pas (devant un nom ou un adjectif)" },
       { eg: "chaghghāl", ar: "شغّال", gloss: "qui fonctionne" },
-      { eg: "fi-l-ūḍa", ar: "في الأوضة", gloss: "dans la chambre" }
+      { eg: "fi-l-ōḍa", ar: "في الأوضة", gloss: "dans la chambre" }
     ],
     alternatives: [],
     traps: [
       { eg: "māchi", ar: "ماشي", why: "C'est un faux ami : en algérien, māchi veut dire « ne pas », mais en Égypte māchi veut dire « d'accord » ou « qui marche à pied »." },
-      { eg: "khaddām", ar: "خدّام", why: "En algérien, khaddām veut dire « qui fonctionne » ; en Égypte, khaddām veut dire « domestique », donc on dit chaghghāl." }
+      { eg: "5addām", ar: "خدّام", why: "En algérien, 5addām veut dire « qui fonctionne » ; en Égypte, 5addām veut dire « domestique », donc on dit chaghghāl." }
     ],
     rule: "Chaghghāl est un participe (racine ch-gh-l, « travail ») et non un verbe conjugué : on le nie donc avec mich, et non avec ma…ch. Retenez la règle : mich devant un nom, un adjectif ou un participe, ma…ch autour d'un verbe conjugué. Le sujet il-wāy-fāy se place en tête de phrase.",
     tip: "La même phrase marche pour tout : « it-takyīf mich chaghghāl » (la clim), « id-duch mich chaghghāl » (la douche)."
@@ -391,18 +393,18 @@ window.EX2 = [
     theme: "Directions",
     fr: "Le musée est loin d'ici ?",
     answer: [
-      { eg: "il-matḥaf", ar: "المتحف", gloss: "le musée" },
-      { eg: "biʿīd", ar: "بعيد", gloss: "loin" },
+      { eg: "il-mat7af", ar: "المتحف", gloss: "le musée" },
+      { eg: "bi3īd", ar: "بعيد", gloss: "loin" },
       { eg: "min", ar: "من", gloss: "de" },
       { eg: "hina", ar: "هنا", gloss: "ici" }
     ],
     alternatives: [],
     traps: [
       { eg: "hna", ar: "هنا", why: "Hna est la prononciation algérienne ; en égyptien, on garde la voyelle : hina." },
-      { eg: "baʿīd", ar: "بعيد", why: "Baʿīd est la prononciation du fos7a ; au Caire, la première voyelle devient i : biʿīd." }
+      { eg: "ba3īd", ar: "بعيد", why: "Ba3īd est la prononciation du fos7a ; au Caire, la première voyelle devient i : bi3īd." }
     ],
-    rule: "Phrase nominale sans verbe : sujet il-matḥaf + attribut biʿīd, et la question ne se marque que par l'intonation. L'adjectif s'accorde avec le sujet : il-matḥaf biʿīd, mais il-maḥaṭṭa biʿīda. Son contraire est ʾurayyib (« tout près »), un diminutif de ʾarīb.",
-    tip: "Si on vous répond « ʾurayyib », comptez quand même dix minutes : le « tout près » égyptien est généreux."
+    rule: "Phrase nominale sans verbe : sujet il-mat7af + attribut bi3īd, et la question ne se marque que par l'intonation. L'adjectif s'accorde avec le sujet : il-mat7af bi3īd, mais il-ma7aṭṭa bi3īda. Son contraire est 9urayyib (« tout près »), diminutif de 9arīb (« proche ») ; le ق (9) se prononce comme un coup de glotte (2) au Caire.",
+    tip: "Si on vous répond « 9urayyib », comptez quand même dix minutes : le « tout près » égyptien est généreux."
   },
   {
     id: "e2-23",
@@ -411,18 +413,18 @@ window.EX2 = [
     fr: "Va tout droit, puis tourne à gauche.",
     answer: [
       { eg: "imchi", ar: "امشي", gloss: "va, marche (à un homme)" },
-      { eg: "ʿala ṭūl", ar: "على طول", gloss: "tout droit" },
-      { eg: "baʿdēn", ar: "بعدين", gloss: "ensuite" },
-      { eg: "ḥawwid", ar: "حوّد", gloss: "tourne (à un homme)" },
+      { eg: "3ala ṭūl", ar: "على طول", gloss: "tout droit" },
+      { eg: "ba3dēn", ar: "بعدين", gloss: "ensuite" },
+      { eg: "7awwid", ar: "حوّد", gloss: "tourne (à un homme)" },
       { eg: "chimāl", ar: "شمال", gloss: "à gauche" }
     ],
     alternatives: [],
     traps: [
-      { eg: "nīchān", ar: "نيشان", why: "Nīchān est l'algérien pour « tout droit » ; en Égypte, on dit ʿala ṭūl." },
+      { eg: "nīchān", ar: "نيشان", why: "Nīchān est l'algérien pour « tout droit » ; en Égypte, on dit 3ala ṭūl." },
       { eg: "yasār", ar: "يسار", why: "Yasār est le mot du fos7a ; à l'oral, un Égyptien dit chimāl pour « gauche »." }
     ],
-    rule: "Deux impératifs masculins s'enchaînent avec baʿdēn (« ensuite »). Imchi vient de macha (« marcher ») et ḥawwid de ḥawwid (« bifurquer ») ; au féminin, on dit imchi et ḥawwidi. ʿAla ṭūl signifie « tout droit » mais aussi « tout de suite » selon le contexte.",
-    tip: "Quand quelqu'un vous indique le chemin, guettez ces trois mots : ʿala ṭūl, yimīn, chimāl."
+    rule: "Deux impératifs masculins s'enchaînent avec ba3dēn (« ensuite »). Imchi vient de machā (« marcher ») et 7awwid de 7awwid (« bifurquer ») ; au féminin, on dit imchi (même forme) et 7awwidi. 3ala ṭūl signifie « tout droit » mais aussi « tout de suite » selon le contexte.",
+    tip: "Quand quelqu'un vous indique le chemin, guettez ces trois mots : 3ala ṭūl, yimīn, chimāl."
   },
   {
     id: "e2-24",
@@ -430,17 +432,17 @@ window.EX2 = [
     theme: "Visites",
     fr: "Le billet pour la Grande Pyramide, c'est combien ?",
     answer: [
-      { eg: "tazkarat", ar: "تذكرة", gloss: "billet de (forme d'annexion)" },
+      { eg: "tazkarit", ar: "تذكرة", gloss: "billet de (forme d'annexion)" },
       { eg: "il-haram", ar: "الهرم", gloss: "la pyramide" },
       { eg: "il-akbar", ar: "الأكبر", gloss: "la plus grande" },
       { eg: "bi-kām", ar: "بكام", gloss: "à combien" }
     ],
-    alternatives: [["bi-kām", "tazkarat", "il-haram", "il-akbar"]],
+    alternatives: [["bi-kām", "tazkarit", "il-haram", "il-akbar"]],
     traps: [
-      { eg: "tazkara", ar: "تذكرة", why: "Tazkara est la forme isolée ; quand le billet est « billet de quelque chose », il faut la forme d'annexion tazkarat, comme en fos7a." },
-      { eg: "bechḥāl", ar: "بشحال", why: "Bechḥāl est l'algérien pour « combien » ; en Égypte, on dit bi-kām." }
+      { eg: "tazkara", ar: "تذكرة", why: "Tazkara est la forme isolée ; quand le billet est « billet de quelque chose », il faut la forme d'annexion tazkarit (fos7a tadhkirat)." },
+      { eg: "bech7āl", ar: "بشحال", why: "Bech7āl est l'algérien pour « combien » ; en Égypte, on dit bi-kām." }
     ],
-    rule: "C'est une annexion (iḍāfa) comme en fos7a : le premier nom perd son article et le -a final devient -at, donc tazkarat il-haram (« le billet de la pyramide »). L'adjectif il-akbar s'accorde avec il-haram et porte l'article. Bi-kām se place au début ou à la fin.",
+    rule: "C'est une annexion (iḍāfa) comme en fos7a : le premier nom perd son article et le -a final devient -it au Caire (-at en fos7a), donc tazkarit il-haram (« le billet de la pyramide »). L'adjectif il-akbar s'accorde avec il-haram et porte l'article. Bi-kām se place au début ou à la fin.",
     tip: "Les Égyptiens appellent la pyramide de Khéops simplement « il-haram il-akbar »."
   },
   {
@@ -450,16 +452,16 @@ window.EX2 = [
     fr: "On peut entrer à l'intérieur de la pyramide ?",
     answer: [
       { eg: "mumkin", ar: "ممكن", gloss: "possible, est-ce qu'on peut" },
-      { eg: "nidkhul", ar: "ندخل", gloss: "que nous entrions" },
+      { eg: "nid5ul", ar: "ندخل", gloss: "que nous entrions" },
       { eg: "guwwa", ar: "جوّه", gloss: "dedans, à l'intérieur de" },
       { eg: "il-haram", ar: "الهرم", gloss: "la pyramide" }
     ],
     alternatives: [],
     traps: [
-      { eg: "ndakhlu", ar: "ندخلو", why: "Ndakhlu est la forme algérienne de « nous entrons » (n-…-u) ; en égyptien, « nous » se marque seulement par ni-, donc nidkhul." },
-      { eg: "l-dākhel", ar: "للداخل", why: "L-dākhel est la tournure algérienne pour « à l'intérieur » ; au Caire, on dit guwwa." }
+      { eg: "nda5lu", ar: "ندخلو", why: "Nda5lu est la forme algérienne de « nous entrons » (n-…-u) ; en égyptien, « nous » se marque seulement par ni-, sans -u : nid5ul." },
+      { eg: "l-dā5el", ar: "للداخل", why: "L-dā5el est la tournure algérienne pour « à l'intérieur » ; au Caire, on dit guwwa." }
     ],
-    rule: "Après mumkin, le verbe se met à l'inaccompli sans bi- : mumkin nidkhul ? Le préfixe ni- marque « nous » en égyptien, alors qu'en algérien n- marque « je » et n-…-u marque « nous ». Guwwa (« dedans ») se place directement devant le nom, sans préposition.",
+    rule: "Après mumkin, le verbe se met à l'inaccompli sans bi- : mumkin nid5ul ? Le préfixe ni- marque « nous » en égyptien, alors qu'en algérien n- marque « je » et n-…-u marque « nous ». Le préfixe porte déjà la personne : pas besoin de i7na. Guwwa (« dedans ») se place directement devant le nom, sans préposition.",
     tip: "« Guwwa » et son contraire « barra » (« dehors ») servent aussi au restaurant pour choisir sa table."
   },
   {
@@ -468,17 +470,17 @@ window.EX2 = [
     theme: "Santé et imprévus",
     fr: "S'il te plaît, où est la pharmacie la plus proche ?",
     answer: [
-      { eg: "law samaḥt", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" },
+      { eg: "law sama7t", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" },
       { eg: "fēn", ar: "فين", gloss: "où" },
-      { eg: "aʾrab", ar: "أقرب", gloss: "la plus proche" },
-      { eg: "agzakhāna", ar: "أجزخانة", gloss: "pharmacie" }
+      { eg: "a9rab", ar: "أقرب", gloss: "la plus proche" },
+      { eg: "agza5āna", ar: "أجزخانة", gloss: "pharmacie" }
     ],
-    alternatives: [["fēn", "aʾrab", "agzakhāna", "law samaḥt"]],
+    alternatives: [["fēn", "a9rab", "agza5āna", "law sama7t"]],
     traps: [
-      { eg: "aqrab", ar: "أقرب", why: "Aqrab est la prononciation maghrébine ou du fos7a ; au Caire, le ق devient un coup de glotte : aʾrab." },
+      { eg: "il-a9rab", ar: "الأقرب", why: "Devant un nom indéfini, le superlatif ne prend pas d'article : a9rab agza5āna. Il-a9rab ne s'emploie qu'après un nom défini (il-agza5āna il-a9rab)." },
       { eg: "win", ar: "وين", why: "Win est la forme algérienne de « où » ; au Caire, on dit fēn." }
     ],
-    rule: "Le superlatif se forme comme en fos7a avec le schème afʿal placé avant le nom indéfini : aʾrab agzakhāna (« la plus proche pharmacie »). Aʾrab vient de la racine q-r-b avec le ق prononcé comme un coup de glotte. Agzakhāna est un mot d'origine turque ; on voit aussi « صيدلية » sur les enseignes.",
+    rule: "Le superlatif se forme comme en fos7a avec le schème af3al placé avant le nom indéfini, sans article : a9rab agza5āna (« la plus proche pharmacie »). A9rab vient de la racine 9-r-b ; le ق (9) se prononce comme un coup de glotte (2) au Caire. Agza5āna est un mot d'origine turque ; on voit aussi « صيدلية » sur les enseignes.",
     tip: "Les pharmacies égyptiennes ont souvent un service de livraison et ouvrent très tard."
   },
   {
@@ -488,17 +490,17 @@ window.EX2 = [
     fr: "J'ai mal au ventre depuis hier.",
     answer: [
       { eg: "baṭni", ar: "بطني", gloss: "mon ventre" },
-      { eg: "wagʿāni", ar: "واجعاني", gloss: "me fait mal" },
+      { eg: "wag3āni", ar: "واجعاني", gloss: "me fait mal" },
       { eg: "min", ar: "من", gloss: "depuis" },
-      { eg: "imbāriḥ", ar: "امبارح", gloss: "hier" }
+      { eg: "imbāri7", ar: "امبارح", gloss: "hier" }
     ],
     alternatives: [],
     traps: [
       { eg: "kerchi", ar: "كرشي", why: "Kerchi est l'algérien pour « mon ventre » ; en Égypte, kerch désigne plutôt une grosse panse, et on dit baṭni chez le médecin." },
-      { eg: "il-bāraḥ", ar: "البارح", why: "Il-bāraḥ est la forme algérienne de « hier » ; au Caire, on dit imbāriḥ." }
+      { eg: "il-bāre7", ar: "البارح", why: "Il-bāre7 est la forme algérienne de « hier » ; au Caire, on dit imbāri7." }
     ],
-    rule: "L'égyptien dit « mon ventre me fait mal » : sujet baṭni + wagʿāni (« qui me fait mal »), formé sur la racine w-g-ʿ (« douleur », fos7a w-j-ʿ) avec le suffixe -ni (« me »). C'est une phrase nominale sans verbe conjugué, et wagʿāni s'emploie tel quel pour toutes les parties du corps. Min suivi d'un moment veut dire « depuis ».",
-    tip: "La même formule sert pour la tête : « rāsi wagʿāni » (j'ai mal à la tête)."
+    rule: "L'égyptien dit « mon ventre me fait mal » : sujet baṭni + wag3āni (« qui me fait mal »), participe de la racine w-g-3 (« douleur », fos7a w-j-3) avec le suffixe -ni (« me »). C'est une phrase nominale sans verbe conjugué, et wag3āni s'emploie tel quel avec toutes les parties du corps masculines (rāsi, baṭni). Min suivi d'un moment veut dire « depuis ».",
+    tip: "La même formule sert pour la tête : « rāsi wag3āni » (j'ai mal à la tête)."
   },
   {
     id: "e2-28",
@@ -507,7 +509,7 @@ window.EX2 = [
     fr: "Je suis d'origine algérienne, mais j'habite en France.",
     answer: [
       { eg: "aṣli", ar: "أصلي", gloss: "mon origine" },
-      { eg: "gazāʾiri", ar: "جزايري", gloss: "algérien" },
+      { eg: "gazā2iri", ar: "جزايري", gloss: "algérien" },
       { eg: "bass", ar: "بس", gloss: "mais" },
       { eg: "ana", ar: "أنا", gloss: "je, moi" },
       { eg: "sākin", ar: "ساكن", gloss: "habitant (participe masculin)" },
@@ -515,10 +517,10 @@ window.EX2 = [
     ],
     alternatives: [],
     traps: [
-      { eg: "nskun", ar: "نسكن", why: "Nskun est la forme algérienne de « j'habite » ; en égyptien, on emploie le participe sākin (ou baskun, avec a- pour « je »)." },
-      { eg: "jazāʾiri", ar: "جزائري", why: "Jazāʾiri est la prononciation du fos7a ou de l'Algérie ; au Caire, on dit gazāʾiri." }
+      { eg: "nskun", ar: "نسكن", why: "Nskun est la forme algérienne de « j'habite » ; en égyptien, on emploie le participe sākin (ou baskun, avec ba- pour « je »)." },
+      { eg: "jazā2iri", ar: "جزائري", why: "Jazā2iri est la prononciation du fos7a ou de l'Algérie ; au Caire, on dit gazā2iri, avec le g dur." }
     ],
-    rule: "Aṣli gazāʾiri est une phrase nominale (« mon origine [est] algérienne »). Bass est le « mais » égyptien courant (il veut aussi dire « seulement » et « assez »). Pour un état durable, l'égyptien préfère le participe sākin, accordé avec le locuteur (sākin, sakna, saknīn), plutôt que le verbe conjugué.",
+    rule: "Aṣli gazā2iri est une phrase nominale (« mon origine [est] algérienne »). Bass est le « mais » égyptien courant (il veut aussi dire « seulement » et « assez »). Pour un état durable, l'égyptien préfère le participe sākin, accordé en genre et en nombre (sākin, sakna, saknīn) mais pas en personne : c'est pourquoi ana est ici nécessaire, alors qu'il serait facultatif devant un verbe conjugué comme baskun.",
     tip: "Les Égyptiens adorent les Algériens qui parlent égyptien : attendez-vous à parler foot et films."
   },
 
@@ -530,19 +532,19 @@ window.EX2 = [
     fr: "Si tu me fais un bon prix, j'en prends deux.",
     answer: [
       { eg: "law", ar: "لو", gloss: "si" },
-      { eg: "ʿamaltili", ar: "عملتلي", gloss: "tu m'as fait (tu me fais)" },
-      { eg: "siʿr", ar: "سعر", gloss: "prix" },
+      { eg: "3amaltili", ar: "عملتلي", gloss: "tu m'as fait (tu me fais)" },
+      { eg: "si3r", ar: "سعر", gloss: "prix" },
       { eg: "kwayyis", ar: "كويس", gloss: "bon" },
-      { eg: "ḥākhud", ar: "حاخد", gloss: "je prendrai" },
+      { eg: "7ā5ud", ar: "حاخد", gloss: "je prendrai" },
       { eg: "itnēn", ar: "اتنين", gloss: "deux" }
     ],
-    alternatives: [["ḥākhud", "itnēn", "law", "ʿamaltili", "siʿr", "kwayyis"]],
+    alternatives: [["7ā5ud", "itnēn", "law", "3amaltili", "si3r", "kwayyis"]],
     traps: [
       { eg: "zūj", ar: "زوج", why: "Zūj est l'algérien pour « deux » ; en Égypte, on dit itnēn." },
-      { eg: "mlīḥ", ar: "مليح", why: "Mlīḥ est le mot algérien pour « bon » ; en égyptien, on dit kwayyis." },
-      { eg: "nchrī", ar: "نشري", why: "Nchrī est la forme algérienne de « j'achète » (n- pour « je ») ; en égyptien, n- signifierait « nous »." }
+      { eg: "mlī7", ar: "مليح", why: "Mlī7 est le mot algérien pour « bon » ; en égyptien, on dit kwayyis." },
+      { eg: "nchrī", ar: "نشري", why: "Nchrī est la forme algérienne de « j'achète » (n- pour « je ») ; en égyptien, n- signifierait « nous », et « j'achète » se dit achtiri." }
     ],
-    rule: "Après law (« si »), l'égyptien met le verbe à l'accompli même pour une condition future : law ʿamaltili (« si tu me fais »). Le suffixe -li (« pour moi ») se colle au verbe : ʿamalt + li. La conséquence est au futur avec ḥa- : ḥa + ākhud donne ḥākhud (« je prendrai »). Les deux propositions peuvent s'inverser.",
+    rule: "Après law (« si »), l'égyptien met le verbe à l'accompli même pour une condition future : law 3amaltili (« si tu me fais »). Le suffixe -li (« pour moi ») se colle au verbe : 3amalt + li. La conséquence est au futur avec 7a- : 7a + ā5ud donne 7ā5ud (« je prendrai »), le a- disant déjà « je ». Les deux propositions peuvent s'inverser.",
     tip: "Proposer d'acheter deux pièces est l'argument le plus efficace pour faire baisser le prix au Khan el-Khalili."
   },
   {
@@ -553,18 +555,18 @@ window.EX2 = [
     answer: [
       { eg: "il-akl", ar: "الأكل", gloss: "la nourriture" },
       { eg: "kān", ar: "كان", gloss: "était (masculin)" },
-      { eg: "ḥilw", ar: "حلو", gloss: "bon, délicieux" },
-      { eg: "ʾawi", ar: "قوي", gloss: "très" },
-      { eg: "tislam", ar: "تسلم", gloss: "que soient préservées" },
-      { eg: "īdak", ar: "إيدك", gloss: "tes mains (à un homme)" }
+      { eg: "7ilw", ar: "حلو", gloss: "bon, délicieux" },
+      { eg: "9awi", ar: "قوي", gloss: "très" },
+      { eg: "tislam", ar: "تسلم", gloss: "que soit préservée" },
+      { eg: "īdak", ar: "إيدك", gloss: "ta main (à un homme)" }
     ],
     alternatives: [],
     traps: [
       { eg: "kānit", ar: "كانت", why: "Kānit est la forme féminine ; il-akl est masculin, donc il faut kān." },
-      { eg: "bnīn", ar: "بنين", why: "Bnīn est l'algérien pour « délicieux » ; en Égypte, un plat bon est ḥilw ou gamīl." },
-      { eg: "yaʿṭīk", ar: "يعطيك", why: "Yaʿṭīk (de yaʿṭīk iṣ-ṣaḥḥa) est une formule maghrébine ; la formule égyptienne pour un cuisinier est tislam īdak." }
+      { eg: "bnīn", ar: "بنين", why: "Bnīn est l'algérien pour « délicieux » ; en Égypte, un plat bon est 7ilw ou gamīl." },
+      { eg: "ya3ṭīk", ar: "يعطيك", why: "Ya3ṭīk (de ya3ṭīk iṣ-ṣa77a) est une formule maghrébine ; la formule égyptienne pour un cuisinier est tislam īdak." }
     ],
-    rule: "Au passé, la phrase nominale prend le verbe kān (« était »), qui s'accorde avec le sujet : il-akl kān, il-akla kānit. Ḥilw veut dire « doux, beau, bon » et s'emploie pour tout ce qui plaît. Tislam īdak est un souhait au subjonctif : « que tes mains soient préservées » ; on dit tislam īdik à une femme.",
+    rule: "Au passé, la phrase nominale prend le verbe kān (« était »), qui s'accorde avec le sujet : il-akl kān, il-akla kānit. 7ilw veut dire « doux, beau, bon » et s'emploie pour tout ce qui plaît. Tislam īdak est un souhait à l'inaccompli : « que ta main soit préservée » ; on dit tislam īdik à une femme.",
     tip: "Tislam īdak fait toujours sourire : c'est le plus beau compliment à faire à un cuisinier."
   },
   {
@@ -573,20 +575,21 @@ window.EX2 = [
     theme: "Transport",
     fr: "Demain, je vais à l'aéroport à six heures du matin.",
     answer: [
-      { eg: "ana", ar: "أنا", gloss: "je, moi" },
-      { eg: "ḥarūḥ", ar: "حروح", gloss: "j'irai" },
+      { eg: "ana", ar: "أنا", gloss: "je, moi (facultatif)" },
+      { eg: "7arū7", ar: "حروح", gloss: "j'irai" },
       { eg: "il-maṭār", ar: "المطار", gloss: "l'aéroport" },
       { eg: "bukra", ar: "بكرة", gloss: "demain" },
-      { eg: "is-sāʿa sitta", ar: "الساعة ستة", gloss: "à six heures" },
-      { eg: "iṣ-ṣubḥ", ar: "الصبح", gloss: "le matin" }
+      { eg: "is-sā3a sitta", ar: "الساعة ستة", gloss: "à six heures" },
+      { eg: "iṣ-ṣub7", ar: "الصبح", gloss: "le matin" }
     ],
-    alternatives: [["bukra", "ana", "ḥarūḥ", "il-maṭār", "is-sāʿa sitta", "iṣ-ṣubḥ"]],
+    optional: ["ana"],
+    alternatives: [["bukra", "ana", "7arū7", "il-maṭār", "is-sā3a sitta", "iṣ-ṣub7"]],
     traps: [
       { eg: "ghudwa", ar: "غدوة", why: "Ghudwa est l'algérien pour « demain » ; au Caire, on dit bukra." },
-      { eg: "nrūḥ", ar: "نروح", why: "En algérien, nrūḥ veut dire « je vais », mais en égyptien n- marque « nous » ; « j'irai » se dit ḥarūḥ." },
-      { eg: "ṣbāḥ", ar: "صباح", why: "Ṣbāḥ est la forme algérienne pour « le matin » ; en égyptien, on dit iṣ-ṣubḥ." }
+      { eg: "nrū7", ar: "نروح", why: "En algérien, nrū7 veut dire « je vais », mais en égyptien n- marque « nous » ; « j'irai » se dit 7arū7." },
+      { eg: "ṣbā7", ar: "صباح", why: "Ṣbā7 est la forme algérienne pour « le matin » ; en égyptien, on dit iṣ-ṣub7." }
     ],
-    rule: "Le futur égyptien se forme avec ḥa- devant l'inaccompli : ḥa + arūḥ donne ḥarūḥ (« j'irai »), le a- marquant « je ». Le verbe rāḥ se construit sans préposition devant le lieu. L'heure se dit is-sāʿa + nombre (is-sāʿa sitta), suivie de iṣ-ṣubḥ ou bil-lēl pour préciser.",
+    rule: "Le futur égyptien se forme avec 7a- devant l'inaccompli : 7a + arū7 donne 7arū7 (« j'irai »). Le a- dit déjà « je » : ana est facultatif et ne sert qu'à insister (bukra 7arū7 il-maṭār suffit). Le verbe rā7 se construit sans préposition devant le lieu. L'heure se dit is-sā3a + nombre (is-sā3a sitta), suivie de iṣ-ṣub7 ou bil-lēl pour préciser.",
     tip: "Dites-le la veille à la réception pour réserver le taxi : ils ajouteront souvent un petit-déjeuner à emporter."
   },
   {
@@ -596,19 +599,19 @@ window.EX2 = [
     fr: "Chauffeur, on va au Khan el-Khalili, la course c'est combien ?",
     answer: [
       { eg: "ya usṭa", ar: "يا أسطى", gloss: "chauffeur ! (appel)" },
-      { eg: "iḥna", ar: "إحنا", gloss: "nous" },
-      { eg: "rayḥīn", ar: "رايحين", gloss: "allant (participe pluriel)" },
-      { eg: "khān il-khalīli", ar: "خان الخليلي", gloss: "Khan el-Khalili" },
+      { eg: "i7na", ar: "إحنا", gloss: "nous" },
+      { eg: "ray7īn", ar: "رايحين", gloss: "allant (participe pluriel)" },
+      { eg: "5ān il-5alīli", ar: "خان الخليلي", gloss: "le souk Khan el-Khalili" },
       { eg: "il-mechwār", ar: "المشوار", gloss: "la course, le trajet" },
       { eg: "bi-kām", ar: "بكام", gloss: "à combien" }
     ],
     alternatives: [],
     traps: [
-      { eg: "naḥnu", ar: "نحن", why: "Naḥnu est le pronom du fos7a ; un Égyptien dit iḥna." },
+      { eg: "na7nu", ar: "نحن", why: "Na7nu est le pronom du fos7a ; un Égyptien dit i7na." },
       { eg: "il-kūrsa", ar: "الكورسة", why: "Il-kūrsa est l'emprunt algérien au français « la course » ; un chauffeur égyptien parle d'il-mechwār." },
-      { eg: "bechḥāl", ar: "بشحال", why: "Bechḥāl est l'algérien pour « combien » ; en Égypte, on dit bi-kām." }
+      { eg: "bech7āl", ar: "بشحال", why: "Bech7āl est l'algérien pour « combien » ; en Égypte, on dit bi-kām." }
     ],
-    rule: "Pour un déplacement en cours ou imminent, l'égyptien emploie le participe rāyiḥ (« allant »), au pluriel rayḥīn, plutôt que le verbe conjugué. Ya usṭa (« maître, patron ») est l'appel normal d'un chauffeur ou d'un artisan. Il-mechwār bi-kām ? est une seconde phrase nominale, avec bi-kām à la fin.",
+    rule: "Pour un déplacement en cours ou imminent, l'égyptien emploie le participe rāyi7 (« allant »), au pluriel ray7īn, plutôt que le verbe conjugué. Ce participe s'accorde en nombre mais ne dit pas la personne (ray7īn vaut pour nous, vous ou ils) : i7na précise donc qui part. Ya usṭa (« maître, patron ») est l'appel normal d'un chauffeur ou d'un artisan. Il-mechwār bi-kām ? est une seconde phrase nominale, avec bi-kām à la fin.",
     tip: "Avec un taxi sans compteur, faites toujours dire le prix du mechwār avant de monter."
   },
   {
@@ -617,8 +620,8 @@ window.EX2 = [
     theme: "Hôtel",
     fr: "Nous voudrions une chambre double pour deux nuits, avec le petit-déjeuner.",
     answer: [
-      { eg: "ʿayzīn", ar: "عايزين", gloss: "nous voulons" },
-      { eg: "ūḍa", ar: "أوضة", gloss: "chambre" },
+      { eg: "3ayzīn", ar: "عايزين", gloss: "nous voulons" },
+      { eg: "ōḍa", ar: "أوضة", gloss: "chambre" },
       { eg: "dabl", ar: "دبل", gloss: "double" },
       { eg: "li-mudda", ar: "لمدة", gloss: "pour une durée de" },
       { eg: "lēltēn", ar: "ليلتين", gloss: "deux nuits" },
@@ -630,8 +633,8 @@ window.EX2 = [
       { eg: "zūj lyāli", ar: "زوج ليالي", why: "Zūj lyāli est la tournure algérienne ; l'égyptien emploie le duel lēltēn." },
       { eg: "il-fṭūr", ar: "الفطور", why: "Il-fṭūr est le mot algérien pour le petit-déjeuner ; à l'hôtel égyptien, on dit il-fiṭār." }
     ],
-    rule: "Le participe ʿāyiz prend le pluriel ʿayzīn parce qu'on parle à deux. Pour « deux » choses, l'égyptien garde le duel en -ēn (lēla donne lēltēn) au lieu de dire itnēn + pluriel. Li-mudda (« pour une durée de ») introduit la durée, et bi- (« avec ») se fond dans l'article : bi-l-fiṭār.",
-    tip: "Le duel en -ēn revient partout : yomēn (deux jours), tazkartēn (deux billets), chāyēn (deux thés)."
+    rule: "Le participe 3āyiz prend le pluriel 3ayzīn parce qu'on parle à deux. Pour « deux » choses, l'égyptien garde le duel en -ēn (lēla donne lēltēn) au lieu de dire itnēn + pluriel. Li-mudda (« pour une durée de ») introduit la durée, et bi- (« avec ») se fond dans l'article : bi-l-fiṭār.",
+    tip: "Le duel en -ēn revient partout : yomēn (deux jours), tazkartēn (deux billets), sā3tēn (deux heures)."
   },
   {
     id: "e2-34",
@@ -640,20 +643,20 @@ window.EX2 = [
     fr: "La clim de ma chambre ne marche pas, vous pouvez envoyer quelqu'un ?",
     answer: [
       { eg: "it-takyīf", ar: "التكييف", gloss: "la climatisation" },
-      { eg: "fi ūḍti", ar: "في أوضتي", gloss: "dans ma chambre" },
+      { eg: "fi ōḍti", ar: "في أوضتي", gloss: "dans ma chambre" },
       { eg: "mich", ar: "مش", gloss: "ne… pas (devant un participe)" },
       { eg: "chaghghāl", ar: "شغّال", gloss: "qui fonctionne" },
       { eg: "mumkin", ar: "ممكن", gloss: "est-ce que vous pouvez" },
-      { eg: "tibʿat", ar: "تبعت", gloss: "que tu envoies" },
-      { eg: "ḥadd", ar: "حد", gloss: "quelqu'un" }
+      { eg: "tib3at", ar: "تبعت", gloss: "que tu envoies (au réceptionniste)" },
+      { eg: "7add", ar: "حد", gloss: "quelqu'un" }
     ],
     alternatives: [],
     traps: [
       { eg: "il-klimatizūr", ar: "الكليماتيزور", why: "Il-klimatizūr est l'emprunt algérien au français ; en Égypte, la climatisation se dit it-takyīf." },
-      { eg: "tabʿath", ar: "تبعث", why: "Tabʿath garde le ث du fos7a ; en égyptien, ce son devient t : tibʿat." },
-      { eg: "khaddām", ar: "خدّام", why: "En Égypte, khaddām veut dire « domestique » et non « qui fonctionne » ; on dit chaghghāl." }
+      { eg: "tab3ath", ar: "تبعث", why: "Tab3ath garde le ث du fos7a ; en égyptien, ce son devient t et la voyelle devient i : tib3at." },
+      { eg: "5addām", ar: "خدّام", why: "En Égypte, 5addām veut dire « domestique » et non « qui fonctionne » ; on dit chaghghāl." }
     ],
-    rule: "La première partie est nominale : sujet it-takyīf + négation mich + participe chaghghāl, car mich nie les participes. Ūḍa devient ūḍit- devant un suffixe, d'où ūḍti (« ma chambre »). Après mumkin, le verbe est à l'inaccompli sans bi- avec le préfixe ti- pour « tu » : tibʿat. Ḥadd (« quelqu'un ») donne aussi maḥaddich (« personne »).",
+    rule: "La première partie est nominale : sujet it-takyīf + négation mich + participe chaghghāl, car mich nie les participes. Ōḍa devient ōḍt- devant un suffixe, d'où ōḍti (« ma chambre »). Après mumkin, le verbe est à l'inaccompli sans bi- avec le préfixe ti- pour « tu » : tib3at. 7add (« quelqu'un ») donne aussi ma7addich (« personne »).",
     tip: "En été, cette phrase est la plus utile de l'hôtel : appelez la réception plutôt que de descendre."
   },
   {
@@ -662,21 +665,21 @@ window.EX2 = [
     theme: "Directions",
     fr: "Excusez-moi, comment je vais à la place Tahrir ? C'est tout près ?",
     answer: [
-      { eg: "law samaḥt", ar: "لو سمحت", gloss: "excusez-moi (à un homme)" },
-      { eg: "arūḥ", ar: "أروح", gloss: "je vais" },
-      { eg: "midān it-taḥrīr", ar: "ميدان التحرير", gloss: "la place Tahrir" },
+      { eg: "law sama7t", ar: "لو سمحت", gloss: "excusez-moi (à un homme)" },
+      { eg: "arū7", ar: "أروح", gloss: "je vais" },
+      { eg: "midān it-ta7rīr", ar: "ميدان التحرير", gloss: "la place Tahrir" },
       { eg: "izzāy", ar: "إزاي", gloss: "comment" },
       { eg: "huwwa", ar: "هو", gloss: "il, c'est" },
-      { eg: "ʾurayyib", ar: "قريّب", gloss: "tout près" }
+      { eg: "9urayyib", ar: "قريّب", gloss: "tout près" }
     ],
-    alternatives: [["law samaḥt", "izzāy", "arūḥ", "midān it-taḥrīr", "huwwa", "ʾurayyib"]],
+    alternatives: [["law sama7t", "izzāy", "arū7", "midān it-ta7rīr", "huwwa", "9urayyib"]],
     traps: [
       { eg: "kifāch", ar: "كيفاش", why: "Kifāch est l'algérien pour « comment » ; au Caire, on dit izzāy." },
-      { eg: "nrūḥ", ar: "نروح", why: "En algérien, nrūḥ veut dire « je vais », mais en égyptien n- marque « nous » ; « je vais » se dit arūḥ." },
-      { eg: "qrīb", ar: "قريب", why: "Qrīb est la prononciation algérienne ; en égyptien, on dit ʾarīb, ou le diminutif ʾurayyib pour « tout près »." }
+      { eg: "nrū7", ar: "نروح", why: "En algérien, nrū7 veut dire « je vais », mais en égyptien n- marque « nous » ; « je vais » se dit arū7." },
+      { eg: "9rīb", ar: "قريب", why: "9rīb est la prononciation algérienne, sans voyelle après le ق ; en égyptien, on dit 9arīb, ou le diminutif 9urayyib pour « tout près »." }
     ],
-    rule: "Le mot interrogatif izzāy peut rester à la fin (arūḥ midān it-taḥrīr izzāy ?) ou passer en tête, les deux sont naturels. Arūḥ est l'inaccompli sans bi-, car on demande un moyen et non une habitude. Huwwa reprend midān comme sujet de la seconde question. ʾUrayyib est le diminutif de ʾarīb (racine q-r-b).",
-    tip: "Remplacez simplement le lieu : « arūḥ il-matḥaf il-maṣri izzāy ? » fonctionne pour tout le Caire."
+    rule: "Le mot interrogatif izzāy peut rester à la fin (arū7 midān it-ta7rīr izzāy ?) ou passer en tête, les deux sont naturels. Arū7 est l'inaccompli sans bi-, car on demande un moyen et non une habitude ; son a- dit déjà « je ». Huwwa reprend midān comme sujet de la seconde question, qui est nominale. 9urayyib est le diminutif de 9arīb (racine 9-r-b) ; le ق (9) se prononce comme un coup de glotte (2) au Caire.",
+    tip: "Remplacez simplement le lieu : « arū7 il-mat7af il-maṣri izzāy ? » fonctionne pour tout le Caire."
   },
   {
     id: "e2-36",
@@ -684,20 +687,20 @@ window.EX2 = [
     theme: "Visites",
     fr: "S'il te plaît, demain le musée ouvrira à quelle heure ?",
     answer: [
-      { eg: "law samaḥt", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" },
-      { eg: "il-matḥaf", ar: "المتحف", gloss: "le musée" },
-      { eg: "ḥayiftaḥ", ar: "حيفتح", gloss: "ouvrira (il)" },
-      { eg: "is-sāʿa", ar: "الساعة", gloss: "l'heure" },
+      { eg: "law sama7t", ar: "لو سمحت", gloss: "s'il te plaît (à un homme)" },
+      { eg: "il-mat7af", ar: "المتحف", gloss: "le musée" },
+      { eg: "7ayifta7", ar: "حيفتح", gloss: "ouvrira (il)" },
+      { eg: "is-sā3a", ar: "الساعة", gloss: "l'heure" },
       { eg: "kām", ar: "كام", gloss: "combien, quelle" },
       { eg: "bukra", ar: "بكرة", gloss: "demain" }
     ],
-    alternatives: [["il-matḥaf", "ḥayiftaḥ", "is-sāʿa", "kām", "bukra", "law samaḥt"]],
+    alternatives: [["il-mat7af", "7ayifta7", "is-sā3a", "kām", "bukra", "law sama7t"]],
     traps: [
-      { eg: "yḥell", ar: "يحل", why: "Yḥell est le verbe algérien pour « ouvrir » ; en égyptien, on dit fataḥ, yiftaḥ." },
+      { eg: "y7ell", ar: "يحل", why: "Y7ell est le verbe algérien pour « ouvrir » ; en égyptien, on dit fata7, yifta7." },
       { eg: "ghudwa", ar: "غدوة", why: "Ghudwa est l'algérien pour « demain » ; au Caire, on dit bukra." }
     ],
-    rule: "Le futur se forme avec ḥa- + l'inaccompli de la 3e personne : ḥa + yiftaḥ donne ḥayiftaḥ (« il ouvrira »). « À quelle heure ? » se dit is-sāʿa kām ?, avec kām placé après le nom, à la place de la réponse. Le verbe fataḥ, yiftaḥ vient de la même racine f-t-ḥ qu'en fos7a.",
-    tip: "La réponse suit le même moule : « is-sāʿa tisʿa » (à neuf heures)."
+    rule: "Le futur se forme avec 7a- + l'inaccompli de la 3e personne : 7a + yifta7 donne 7ayifta7 (« il ouvrira »). « À quelle heure ? » se dit is-sā3a kām ?, avec kām placé après le nom, à la place de la réponse. Le verbe fata7, yifta7 vient de la même racine f-t-7 qu'en fos7a.",
+    tip: "La réponse suit le même moule : « is-sā3a tis3a » (à neuf heures)."
   },
   {
     id: "e2-37",
@@ -705,21 +708,21 @@ window.EX2 = [
     theme: "Visites",
     fr: "Je veux un guide qui parle français pour visiter les temples.",
     answer: [
-      { eg: "ʿāyiz", ar: "عايز", gloss: "je veux (un homme parle)" },
+      { eg: "3āyiz", ar: "عايز", gloss: "je veux (un homme parle)" },
       { eg: "murchid", ar: "مرشد", gloss: "guide" },
       { eg: "biyitkallim", ar: "بيتكلم", gloss: "qui parle" },
       { eg: "faransāwi", ar: "فرنساوي", gloss: "français" },
-      { eg: "ʿachān", ar: "عشان", gloss: "pour, afin de" },
+      { eg: "3achān", ar: "عشان", gloss: "pour, afin de" },
       { eg: "azūr", ar: "أزور", gloss: "que je visite" },
-      { eg: "il-maʿābid", ar: "المعابد", gloss: "les temples" }
+      { eg: "il-ma3ābid", ar: "المعابد", gloss: "les temples" }
     ],
     alternatives: [],
     traps: [
-      { eg: "bāch", ar: "باش", why: "Bāch est l'algérien pour « pour, afin de » ; en Égypte, on dit ʿachān." },
+      { eg: "bāch", ar: "باش", why: "Bāch est l'algérien pour « pour, afin de » ; en Égypte, on dit 3achān." },
       { eg: "yahdar", ar: "يهدر", why: "Yahdar est l'algérien pour « il parle » ; en égyptien, on dit yitkallim, et au présent biyitkallim." },
       { eg: "nzūr", ar: "نزور", why: "En algérien, nzūr veut dire « je visite », mais en égyptien n- marque « nous » ; « que je visite » se dit azūr." }
     ],
-    rule: "Biyitkallim est le présent habituel : bi- + yitkallim (« il parle »). Il qualifie directement murchid, car l'égyptien n'a pas besoin de relatif après un nom indéfini. ʿAchān (« pour que ») est suivi de l'inaccompli sans bi- : ʿachān azūr, avec a- pour « je ». Faransāwi prend le suffixe égyptien -āwi.",
+    rule: "Biyitkallim est le présent courant : bi- + yitkallim (« il parle »). Il qualifie directement murchid, car l'égyptien n'a pas besoin de relatif après un nom indéfini. 3achān (« pour que ») est suivi de l'inaccompli sans bi- : 3achān azūr, avec a- pour « je ». Faransāwi prend le suffixe égyptien -āwi.",
     tip: "À Louxor, les guides francophones existent : demandez-les la veille à l'hôtel."
   },
   {
@@ -728,21 +731,21 @@ window.EX2 = [
     theme: "Santé et imprévus",
     fr: "J'ai perdu mon passeport, où est le commissariat ?",
     answer: [
-      { eg: "ḍayyaʿt", ar: "ضيّعت", gloss: "j'ai perdu" },
+      { eg: "ḍayya3t", ar: "ضيّعت", gloss: "j'ai perdu" },
       { eg: "il-basbōr", ar: "الباسبور", gloss: "le passeport" },
-      { eg: "bitāʿi", ar: "بتاعي", gloss: "le mien, mon" },
+      { eg: "bitā3i", ar: "بتاعي", gloss: "le mien, mon" },
       { eg: "fēn", ar: "فين", gloss: "où" },
-      { eg: "ʾism", ar: "قسم", gloss: "le poste de (annexion)" },
-      { eg: "ech-churṭa", ar: "الشرطة", gloss: "la police" }
+      { eg: "9ism", ar: "قسم", gloss: "le poste de (annexion)" },
+      { eg: "ich-churṭa", ar: "الشرطة", gloss: "la police" }
     ],
     alternatives: [],
     traps: [
-      { eg: "ntāʿi", ar: "نتاعي", why: "Ntāʿi est le possessif algérien ; en égyptien, on dit bitāʿi." },
-      { eg: "tlaft", ar: "تلفت", why: "Tlaft est l'algérien pour « j'ai perdu » ; en Égypte, talaf veut dire « abîmer », donc on dit ḍayyaʿt." },
-      { eg: "il-kumīsāriya", ar: "الكوميسارية", why: "Il-kumīsāriya est l'emprunt algérien au français ; en Égypte, le commissariat se dit ʾism ech-churṭa ou simplement il-ʾism." }
+      { eg: "ntā3i", ar: "نتاعي", why: "Ntā3i est le possessif algérien ; en égyptien, on dit bitā3i." },
+      { eg: "tlaft", ar: "تلفت", why: "Tlaft est l'algérien pour « j'ai perdu » ; en Égypte, talaf veut dire « s'abîmer », donc on dit ḍayya3t." },
+      { eg: "il-kumīsāriya", ar: "الكوميسارية", why: "Il-kumīsāriya est l'emprunt algérien au français ; en Égypte, le commissariat se dit 9ism ich-churṭa ou simplement il-9ism." }
     ],
-    rule: "Ḍayyaʿt est l'accompli à la 1re personne (terminaison -t) du verbe ḍayyaʿ (« perdre »). La possession se dit avec bitāʿ placé après le nom défini : il-basbōr bitāʿi (« le passeport à moi »), comme ntāʿ en algérien. ʾIsm ech-churṭa est une annexion (« le poste de la police »), avec le ق prononcé comme un coup de glotte.",
-    tip: "Gardez une photo de votre passeport dans votre téléphone : le ʾism et le consulat la demanderont."
+    rule: "Ḍayya3t est l'accompli à la 1re personne du verbe ḍayya3 (« perdre ») : la terminaison -t dit déjà « je », sans ana. La possession se dit avec bitā3 placé après le nom défini : il-basbōr bitā3i (« le passeport à moi »), comme ntā3 en algérien. 9ism ich-churṭa est une annexion (« le poste de la police ») ; le ق (9) se prononce comme un coup de glotte (2) au Caire.",
+    tip: "Gardez une photo de votre passeport dans votre téléphone : le 9ism et le consulat la demanderont."
   },
   {
     id: "e2-39",
@@ -750,21 +753,22 @@ window.EX2 = [
     theme: "Rencontres",
     fr: "Je ne parle pas bien égyptien, mais je comprends un peu.",
     answer: [
-      { eg: "ana", ar: "أنا", gloss: "je, moi" },
-      { eg: "ma-batkallimch", ar: "مبتكلمش", gloss: "je ne parle pas" },
+      { eg: "ana", ar: "أنا", gloss: "je, moi (facultatif)" },
+      { eg: "ma batkallimch", ar: "مبتكلمش", gloss: "je ne parle pas" },
       { eg: "maṣri", ar: "مصري", gloss: "égyptien" },
       { eg: "kwayyis", ar: "كويس", gloss: "bien" },
       { eg: "bass", ar: "بس", gloss: "mais" },
       { eg: "bafham", ar: "بفهم", gloss: "je comprends" },
       { eg: "chwayya", ar: "شوية", gloss: "un peu" }
     ],
+    optional: ["ana"],
     alternatives: [],
     traps: [
       { eg: "nfham", ar: "نفهم", why: "En algérien, nfham veut dire « je comprends », mais en égyptien n- marque « nous » ; « je comprends » se dit bafham (bi- + a-)." },
-      { eg: "nahdar", ar: "نهدر", why: "Nahdar est l'algérien pour « je parle » ; en égyptien, le verbe est itkallim." },
-      { eg: "mlīḥ", ar: "مليح", why: "Mlīḥ est l'algérien pour « bien » ; en Égypte, on dit kwayyis." }
+      { eg: "nahdar", ar: "نهدر", why: "Nahdar est l'algérien pour « je parle » ; en égyptien, le verbe est itkallim (batkallim, « je parle »)." },
+      { eg: "mlī7", ar: "مليح", why: "Mlī7 est l'algérien pour « bien » ; en Égypte, on dit kwayyis." }
     ],
-    rule: "Le présent égyptien se forme avec bi- + a- pour « je », ce qui donne ba- : bafham, batkallim. La négation d'un verbe conjugué encadre le verbe avec ma-…-ch : ma-batkallimch. L'adverbe kwayyis (« bien ») se place après le complément, et bass (« mais ») relie les deux propositions.",
+    rule: "Le présent égyptien se forme avec bi- + a- pour « je », ce qui donne ba- : bafham, batkallim. Ce ba- dit déjà « je » : ana est facultatif et ne sert qu'à insister. La négation d'un verbe conjugué encadre le verbe avec ma…ch : ma batkallimch. L'adverbe kwayyis (« bien ») se place après le complément, et bass (« mais ») relie les deux propositions.",
     tip: "Cette phrase fait ralentir votre interlocuteur instantanément : dites-la dès le début d'une conversation."
   },
   {
@@ -773,20 +777,19 @@ window.EX2 = [
     theme: "Politesse",
     fr: "Pardon, je suis en retard parce que je n'ai pas trouvé de taxi.",
     answer: [
-      { eg: "ʾāsif", ar: "آسف", gloss: "désolé (un homme parle)" },
-      { eg: "ana", ar: "أنا", gloss: "je, moi" },
-      { eg: "itʾakhkhart", ar: "اتأخرت", gloss: "je me suis mis en retard" },
-      { eg: "ʿachān", ar: "عشان", gloss: "parce que" },
-      { eg: "ma-laʾētch", ar: "ملقيتش", gloss: "je n'ai pas trouvé" },
+      { eg: "āsif", ar: "آسف", gloss: "désolé (un homme parle)" },
+      { eg: "it2a55art", ar: "اتأخرت", gloss: "je me suis mis en retard" },
+      { eg: "3achān", ar: "عشان", gloss: "parce que" },
+      { eg: "ma la9itch", ar: "ملقيتش", gloss: "je n'ai pas trouvé" },
       { eg: "taksi", ar: "تاكسي", gloss: "taxi" }
     ],
     alternatives: [],
     traps: [
-      { eg: "smaḥli", ar: "سمحلي", why: "Smaḥli est l'algérien pour « pardon » ; en Égypte, on dit ʾāsif ou law samaḥt selon le contexte." },
-      { eg: "ʿla khāṭer", ar: "على خاطر", why: "ʿLa khāṭer est le « parce que » algérien ; en égyptien, il se dit ʿachān (ou ʿalachān)." },
-      { eg: "ma-lqītch", ar: "ملقيتش", why: "Ma-lqītch est la forme algérienne avec le ق prononcé q ; au Caire, le ق devient un coup de glotte : ma-laʾētch." }
+      { eg: "sma7li", ar: "سمحلي", why: "Sma7li est l'algérien pour « pardon » ; en Égypte, on dit āsif ou law sama7t selon le contexte." },
+      { eg: "3la 5āṭer", ar: "على خاطر", why: "3la 5āṭer est le « parce que » algérien ; en égyptien, il se dit 3achān (ou 3alachān)." },
+      { eg: "ma ṣebtch", ar: "ما صبتش", why: "Ma ṣebtch est l'algérien pour « je n'ai pas trouvé » (verbe ṣāb) ; au Caire, ce verbe n'existe pas et on dit ma la9itch, du verbe la9a, yil9a." }
     ],
-    rule: "ʾĀsif est un participe accordé avec le locuteur (ʾāsif pour un homme, ʾasfa pour une femme). Itʾakhkhart est l'accompli de itʾakhkhar (« se mettre en retard ») avec la terminaison -t de la 1re personne. Ma-laʾētch est la négation ma-…-ch autour de l'accompli laʾēt (« j'ai trouvé », racine l-q-y). ʿAchān sert à la fois de « pour » et de « parce que ».",
-    tip: "Au Caire, le retard est souvent excusé d'un « maʿlēch » : répondez-le aussi quand on vous fait attendre."
+    rule: "Āsif est un participe accordé avec le locuteur (āsif pour un homme, asfa pour une femme). It2a55art est l'accompli de it2a55ar (« être en retard », verbe réfléchi ou intransitif de forme V, it- au Caire et ta- en fos7a) : le -t final dit déjà « je », donc ana ne sert qu'à insister (āsif, ana it2a55art). Ma la9itch est la négation ma…ch autour de l'accompli la9ēt (« j'ai trouvé », racine l-9-y), dont le ē se raccourcit en i devant -ch ; le ق (9) se prononce comme un coup de glotte (2) au Caire. 3achān sert à la fois de « pour » et de « parce que ».",
+    tip: "Au Caire, le retard est souvent excusé d'un « ma3lēch » : répondez-le aussi quand on vous fait attendre."
   }
 ];

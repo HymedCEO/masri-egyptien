@@ -227,3 +227,29 @@ body{background-image:none}
 .fb{border-width:1px}
 .levelup{border-width:1px}
 .tile{border-bottom-width:1.5px}
+
+/* ---------- Prononciation, reprise, classement, prix ---------- */
+.pron{font-size:13px;color:var(--muted);margin-top:2px}
+.pron b{color:var(--terra);font-weight:700}
+.resume{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border-left:4px solid var(--gold) !important}
+.resume b{color:var(--nile);font-size:17px}
+.resume span{font-size:13px;color:var(--muted)}
+.board{padding:8px 12px}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.rank:last-child{border-bottom:0}
+.rank.me{background:var(--sand2);border-radius:12px;padding:10px 8px}
+.pos{width:28px;text-align:center;font-size:20px;font-weight:800;color:var(--muted)}
+.who2{flex:1;display:flex;flex-direction:column}
+.who2 small,.pts small{font-size:12px;color:var(--muted)}
+.pts{text-align:right;display:flex;flex-direction:column}
+.pts b{color:var(--gold)}
+.price{font-family:'Marcellus',Georgia,serif;font-size:54px;color:var(--nile);text-align:center;margin:8px 0 14px}
+.price small{font-size:24px;color:var(--muted)}
+.hearbox{display:flex;align-items:center;gap:14px;background:var(--sand2);border-radius:16px;padding:14px;margin:6px 0 12px}
+.spk.big{width:58px;height:58px;font-size:24px;background:var(--nile);color:#fff}
+.numin{display:block;width:100%;font:inherit;font-size:24px;text-align:center;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:6px}
+.numin:focus{outline:2px solid var(--gold);border-color:transparent}
+.mtable{width:100%;border-collapse:collapse;margin:10px 0}
+.mtable td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mtable td:last-child{text-align:right}
+.mtable .spk{display:inline-grid;margin-left:6px;vertical-align:middle}
