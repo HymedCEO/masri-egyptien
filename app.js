@@ -297,11 +297,27 @@
     let t;
     if (/Pas de souci/.test(content)) t = lol(pool('skip'));
     else if (ok && S.lastFirst && LOL.combo[S.combo]) t = LOL.combo[S.combo]();
+    else if ((t = topical(it, ok)) && Math.random() < 0.75) { /* blague liée au mot, à la phrase ou au chiffre */ }
     else if (ok && S.lastNew && Math.random() < 0.6) t = lol(pool('new'));
-    else if (ok && S.lastSpeed && S.lastSpeed.sb === 5 && Math.random() < 0.3) { const q = lol(LOL.fast); t = `⚡ Réponse éclair : ${q}. Les Cairotes n'ont même pas eu le temps de klaxonner.`; }
+    else if ((t = '') || (ok && S.lastSpeed && S.lastSpeed.sb === 5 && Math.random() < 0.3)) { const q = lol(LOL.fast); t = `⚡ Réponse éclair : ${q}. Les Cairotes n'ont même pas eu le temps de klaxonner.`; }
     else if (Math.random() < 0.3) t = lol(pool(((P() && P().lang) || 'dz') + (ok ? '.ok' : '.ko')).concat(Math.random() < 0.15 ? LOL.both : []));
     else t = lol(pool((ok ? 'ok.' : 'ko.') + ctx).concat(pool(ok ? 'ok' : 'ko')));
     return t ? esc(t) : '';
+  }
+  // Blague sur ce qu'on vient de travailler : le mot ou le verbe, la phrase, ou le prix (chiffre, tranche, négociation)
+  function topical(it, ok) {
+    const W = window.BLAGUES_MOTS || {}, PH = window.BLAGUES_PHRASES || {}, C = window.BLAGUES_CHIFFRES;
+    const id = it.id && String(it.id).replace(/:w$/, ''), side = ok ? 'ok' : 'ko';
+    const own = (W[id] || PH[id] || {})[side];
+    if (own && own.length) return lol(own);
+    if (it.num == null || !C) return '';
+    const n = +it.num, eurK = it.kind === 11, list = [].concat(C.exact && C.exact[String(n)] || [], C.exact && C.exact[String(n)] ? C.exact[String(n)] : []);
+    list.push(...(eurK ? C.euros || [] : n < 20 ? C.petit || [] : n < 200 ? C.moyen || [] : n < 1000 ? C.gros || [] : C.enorme || []));
+    if (n % 100 === 0 && n) list.push(...(C.rond || []));
+    if (it.kind === 10) list.push(...(C.euros || []));
+    list.push(...(C.negociation || []), ...(C[side] || []));
+    const lv = eurK ? n * 58.6 : n, eu = eurK ? n : n / 58.6;
+    return lol(list).replace(/\{n\}/g, n.toLocaleString('fr-FR')).replace(/\{eur\}/g, eu.toLocaleString('fr-FR', { maximumFractionDigits: eu < 10 ? 2 : 0 }) + ' €').replace(/\{lv\}/g, Math.round(lv).toLocaleString('fr-FR') + ' £E');
   }
   function addBadge(p, id, got) { if (!p.badges.includes(id)) { p.badges.push(id); got && got.push(id); } }
 
