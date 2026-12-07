@@ -860,6 +860,15 @@
     else { try { navigator.clipboard.writeText(txt + ' ' + url); toast('Message copié, colle-le dans WhatsApp.'); } catch (e) { toast(txt); } }
   }
 
+  // ================= Mise à l'échelle : l'interface est dessinée pour 375 × 740 et s'adapte à l'écran réel =================
+  function fit() {
+    const vv = window.visualViewport, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
+    const z = Math.max(0.7, Math.min(1.3, W / 375, H / 740));
+    const r = document.documentElement.style;
+    r.setProperty('--z', z.toFixed(4)); r.setProperty('--appH', (H / z).toFixed(1) + 'px');
+  }
+  fit(); addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+
   // ================= Démarrage =================
   pull().then(() => { if (!S && !document.getElementById('np-name')) (P() ? home() : welcome()); if (DB.dirty) push(); });
   P() ? home() : welcome();

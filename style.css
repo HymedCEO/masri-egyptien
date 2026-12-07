@@ -399,4 +399,12 @@ main#app.shell{height:100vh;height:100dvh;max-width:620px;margin:0 auto;display:
 .mtable.conj .ar-s{display:inline;margin-right:4px}
 .mtable.conj .spk{width:28px;height:28px;font-size:12px}
 .mtable.conj .pron{font-size:11px}
-@media (max-height:700px){.shell .mini{padding-bottom:4px}.shell .calli.sm{font-size:28px}.stats .kpis{display:none}.tab-dash .grid4{min-height:210px}}
+/* ---------- Plein écran : une seule variable d'échelle (--z) calculée sur la largeur ET la hauteur ---------- */
+html,body{height:100%;width:100%}
+main#app.shell{zoom:var(--z,1);height:var(--appH,100dvh);max-width:none;width:auto;margin:0;padding-top:10px}
+@media (min-width:700px){main#app.shell{max-width:620px;margin:0 auto}}
+.shell .tabbar{padding-bottom:8px}
+.act-t{white-space:nowrap;font-size:17px}
+.act-t .act-i{font-size:19px}
+.sheet{padding-bottom:18px}
+.fba{padding-bottom:12px}
