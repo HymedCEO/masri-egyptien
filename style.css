@@ -682,3 +682,6 @@ html[data-theme=dark] .segs .seg-b.on{color:#10222A}
 @media (prefers-reduced-motion: reduce){.mic.on{animation:none}}
 .list .switch{padding:6px 0}.li{padding:7px 0}
 .shell .hello{font-size:18px}
+.vact{margin:2px 0 4px}
+.vact #redo{flex:0 0 56px;font-size:20px}
+.vact #send:disabled{opacity:.45}

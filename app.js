@@ -1364,64 +1364,107 @@
   }
   const WHY = { personne: 'c\'est la forme d\'une autre personne', piège: 'c\'est le mot piège maghrébin', maghreb: 'c\'est le mot de chez toi, pas celui du Caire', 'autre mot': 'c\'est un autre mot', nombre: 'ce n\'est pas le bon nombre' };
   const bindQuit = () => { const q = document.getElementById('quit'); if (q) q.onclick = () => { stopTimer(); persist(); home(); }; };
+  // Enregistrement continu : le moteur peut s'arrêter pendant une pause, on le relance aussitôt et on garde ce qui a déjà été dit.
+  // C'est l'utilisateur qui envoie (bouton « Envoyer »), jamais le silence.
+  function record({ onUpdate, onFail, onStart }) {
+    if (!SR) { onFail('unsupported'); return null; }
+    if (navigator.onLine === false) { onFail('offline'); return null; }
+    const finals = [], t = {}; let live = [], r = null, stopped = false, fails = 0;
+    const text = () => [finals.map(f => f[0]).join(' '), (live[0] || '')].join(' ').trim();
+    const alts = () => { const base = finals.map(f => f[0]).join(' '); const last = live.length ? live : (finals.length ? finals[finals.length - 1] : []);
+      const prefix = live.length ? base : finals.slice(0, -1).map(f => f[0]).join(' ');
+      const out = (last.length ? last : ['']).map(a => (prefix + ' ' + a).trim()).filter(Boolean); return out.length ? out : (base ? [base] : []); };
+    const startOne = () => {
+      try { r = new SR(); } catch (e) { onFail('unsupported'); return; }
+      r.lang = 'ar-EG'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+      r.onaudiostart = () => { if (!t.start) { t.start = Date.now(); onStart && onStart(); } };
+      r.onresult = e => {
+        live = [];
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i], a = [...res].map(x => x.transcript.trim()).filter(Boolean);
+          if (res.isFinal) { if (a.length) finals.push(a); } else live = a;
+        }
+        t.last = Date.now(); fails = 0; onUpdate(text());
+      };
+      r.onerror = e => {
+        const err = e.error || 'error';
+        if (/not-allowed|service-not-allowed|audio-capture/.test(err)) { stopped = true; onFail(err); }
+        else if (err === 'network') { stopped = true; onFail('network'); }
+      };
+      r.onend = () => { if (live.length) { finals.push(live); live = []; } if (!stopped && fails++ < 8) setTimeout(() => { if (!stopped) startOne(); }, 150); };
+      try { r.start(); } catch (e) { if (!stopped) setTimeout(startOne, 300); }
+    };
+    startOne();
+    return {
+      send: () => { stopped = true; try { r && r.abort(); } catch (e) {} if (live.length) { finals.push(live); live = []; } return { alts: alts(), t }; },
+      reset: () => { finals.length = 0; live = []; onUpdate(''); },
+      cancel: () => { stopped = true; try { r && r.abort(); } catch (e) {} }
+    };
+  }
   function voice(cfg) {
     S.answered = false; S.vTry = 0;
     const V = cfg.voice;
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">🎙️ ${esc(cfg.tag.replace(/^Écrire/, 'Dire'))}</div>${cfg.prompt}
       <div class="label">${esc(cfg.ask.replace(/^Écris/, 'Dis'))}</div>
-      <div class="micw"><button class="mic" id="mic" aria-label="Parler">🎙️</button></div>
-      <div class="heard" id="heard">${IOS ? 'Touche le micro et parle.' : 'Parle quand le micro s\'allume.'}</div>
+      <div class="micw"><button class="mic" id="mic" aria-label="Enregistrer">🎙️</button></div>
+      <div class="heard" id="heard">${IOS ? 'Touche le micro, parle, puis envoie.' : 'Parle, prends ton temps, puis envoie.'}</div>
+      <div class="actions vact"><button class="btn ghost" id="redo" title="Effacer et recommencer">↻</button><button class="btn primary" id="send" disabled>Envoyer ✓</button></div>
       <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn ghost" id="kbd">⌨️ Clavier</button></div>
       </section></div><div id="fb"></div>`;
     bindQuit(); bindSpeak(app);
-    const mic = document.getElementById('mic'), heard = document.getElementById('heard');
-    let ctl = null;
+    const mic = document.getElementById('mic'), heard = document.getElementById('heard'), send = document.getElementById('send');
+    let rec = null, said = '';
     const done = (res, alts, t, skip) => {
-      if (S.answered) return; S.answered = true; if (ctl) ctl.stop();
-      mic.classList.remove('on'); mic.classList.add(res.r ? 'good' : 'bad');
-      if (t && t.start) { S.qStart = Math.min(S.qStart || t.start, t.start); S.qEnd = Math.max(t.end || t.last || Date.now(), S.qStart + 200); }
+      if (S.answered) return; S.answered = true; if (rec) rec.cancel();
+      mic.classList.remove('on'); mic.classList.add(res.r ? 'good' : 'bad'); send.disabled = true;
+      if (t && t.start) { S.qStart = Math.min(S.qStart || t.start, t.start); S.qEnd = Math.max(t.last || Date.now(), S.qStart + 200); }
       const ok = !!res.r;
       try { navigator.vibrate && navigator.vibrate(ok ? 25 : [30, 60, 30]); } catch (e) {}
       if (cfg.srs) srsUpdate(cfg.srs, 'write', ok);
       if (cfg.onDone) cfg.onDone(ok);
       const g = answer(cfg.id, ok, true); S.qEnd = null;
       if (!ok) S.mistakes.push(cfg.mistake);
-      const said = (alts || [])[0] || '';
+      const heardTxt = (alts || [])[0] || '';
       logHeard(cfg.id, V, alts, res.r);
       if (cfg.say) cfg.say();
       const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? (res.r === 'exact' ? 'Juste !' : 'C\'est bon !') : skip ? 'Pas de souci, voici la réponse.' : 'Pas tout à fait.'} ${gainHtml(g)}</div>
           ${cfg.srs ? srsLine(cfg.srs) : ''}
-          ${said ? `<div class="wres">J'ai entendu <b dir="rtl">${esc(said)}</b> ${ok ? '<span class="wok">✓</span>' : `<span class="wko">✗</span>${res.why ? ` <small>(${WHY[res.why]})</small>` : ''}`}</div>` : ''}
-          ${cfg.feedback(ok, [said], skip)}</div>${cfg.after ? cfg.after(ok, [said], skip) : ''}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
+          ${heardTxt ? `<div class="wres">J'ai entendu <b dir="rtl">${esc(heardTxt)}</b> ${ok ? '<span class="wok">✓</span>' : `<span class="wko">✗</span>${res.why ? ` <small>(${WHY[res.why]})</small>` : ''}`}</div>` : ''}
+          ${cfg.feedback(ok, [heardTxt], skip)}</div>${cfg.after ? cfg.after(ok, [heardTxt], skip) : ''}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     };
-    const go = () => {
-      if (S.answered || mic.classList.contains('on')) return;
-      stopAll(); mic.classList.add('on'); heard.textContent = 'J\'écoute…';
-      ctl = listen({
+    const fail = err => {
+      mic.classList.remove('on'); rec = null;
+      if (/not-allowed|service-not-allowed|audio-capture|unsupported/.test(err)) { DB.voiceOff = err; save(); toast('Micro indisponible : on passe au clavier. Tu peux réessayer dans Réglages.'); }
+      else toast('Pas de réseau pour la reconnaissance vocale : on passe au clavier.');
+      S.noVoice = true; write(Object.assign({}, cfg, { voice: null }));
+    };
+    const start = () => {
+      if (S.answered || rec) return;
+      stopAll(); said = ''; mic.classList.add('on'); heard.textContent = 'J\'écoute… envoie quand tu as fini.'; send.disabled = true;
+      rec = record({
         onStart: () => { if (!S.vStarted) { S.qStart = Date.now(); S.vStarted = true; } },
-        onInterim: (alts, t) => { heard.textContent = alts[0] || '…'; const r = voiceJudge(alts.slice(0, 1), V); if (r.r === 'exact' && arSkel(V.targets[0]).replace(/[اوي]/g, '').length >= 3) done(r, alts, t); },
-        onFinal: (alts, t) => {
-          const r = voiceJudge(alts, V);
-          if (r.r || r.why) return done(r, alts, t);
-          S.vTry++; mic.classList.remove('on');
-          if (S.vTry >= 2) return done(r, alts, t);
-          heard.innerHTML = `J'ai entendu <b dir="rtl">${esc(alts[0] || '…')}</b>. Réessaie (dernier essai).`;
-        },
-        onFail: err => {
-          mic.classList.remove('on');
-          if (err === 'aborted') return;
-          if (err === 'no-speech') { heard.textContent = 'Je n\'ai rien entendu. Touche le micro.'; return; }
-          if (/not-allowed|service-not-allowed|audio-capture|unsupported/.test(err)) { DB.voiceOff = err; save(); toast('Micro indisponible : on passe au clavier. Tu peux réessayer dans Réglages.'); }
-          else toast('Pas de réseau pour la reconnaissance vocale : on passe au clavier.');
-          S.noVoice = true; write(Object.assign({}, cfg, { voice: null }));
-        }
+        onUpdate: txt => { said = txt; heard.innerHTML = txt ? `<b dir="rtl">${esc(txt)}</b>` : 'J\'écoute… envoie quand tu as fini.'; send.disabled = !txt; },
+        onFail: fail
       });
     };
-    mic.onclick = go;
+    const submit = () => {
+      if (!rec || S.answered) return;
+      const { alts, t } = rec.send(); rec = null; mic.classList.remove('on');
+      if (!alts.length) { heard.textContent = 'Je n\'ai rien entendu. Touche le micro.'; send.disabled = true; return; }
+      const r = voiceJudge(alts, V);
+      if (r.r || r.why) return done(r, alts, t);
+      S.vTry++;
+      if (S.vTry >= 2) return done(r, alts, t);
+      heard.innerHTML = `J'ai entendu <b dir="rtl">${esc(alts[0])}</b>. Réessaie (dernier essai).`; send.disabled = true;
+      if (!IOS) setTimeout(start, 900);
+    };
+    mic.onclick = () => rec ? submit() : start();
+    send.onclick = submit;
+    document.getElementById('redo').onclick = () => { if (rec) rec.reset(); else start(); };
     document.getElementById('wskip').onclick = () => done({ r: false }, [], null, true);
-    document.getElementById('kbd').onclick = () => { if (ctl) ctl.stop(); write(Object.assign({}, cfg, { voice: null })); };
-    if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) go(); }, 350);
+    document.getElementById('kbd').onclick = () => { if (rec) rec.cancel(); rec = null; write(Object.assign({}, cfg, { voice: null })); };
+    if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 350);
   }
   // Journal local de ce que le moteur a entendu (pour régler les seuils avec de vraies voix)
   function logHeard(id, V, alts, r) {
