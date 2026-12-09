@@ -851,7 +851,7 @@
         </section>
         <div class="ctaw"><button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>${hasResume(p) ? '<button class="ctax" id="ctax" aria-label="Annuler la série en cours">✕</button>' : ''}</div>
         <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC()), fastOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB()), fastOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes', conjKnown(), conjFast()))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
-        <div class="minirow"><button class="mixbtn act" data-act="mix">🎲 <b>Tout mélangé</b></button><button class="boardline" id="bl">🏆 <span id="blt">Classement…</span></button></div>`;
+        <div class="minirow"><button class="mixbtn act" data-act="mix">🎲 <b>Tout mélangé</b></button>${warBar(p)}</div>`;
     } else if (tab === 'sit') {
       body = `<div class="tab-h"><h2>Mise en situation</h2><p class="muted">Quand tu connais les mots et les verbes, passe aux phrases.</p></div>
         <div class="steps">${PATH.map((s, k) => { const st = p.path[k], open = stepUnlocked(k);
@@ -890,7 +890,7 @@
     if (tab === 'dash') {
       document.getElementById('cta').onclick = () => nextUp(p).go();
       const cx = document.getElementById('ctax'); if (cx) cx.onclick = cancelSeries;
-      document.getElementById('bl').onclick = () => home('scores');
+      document.getElementById('war').onclick = warSheet;
       document.getElementById('lvlb').onclick = levelLadder;
       drawBoardLine();
     } else if (tab === 'sit') {
@@ -1178,7 +1178,8 @@
       p.speed[key] = sp;
       S.fastRun = ok && dt < 5 ? (S.fastRun || 0) + 1 : 0; if (S.fastRun >= 10) addBadge(p, 'eclair');
     }
-    S.xp += g; addBy(p, 'xp', g); if (firstTry) S.doneIdx = S.i;
+    const lb = levelOf(p.xp); S.xp += g; addBy(p, 'xp', g); if (firstTry) S.doneIdx = S.i;
+    if (levelOf(p.xp) > lb) S.lvPending = [lb, levelOf(p.xp)];
     const t = today(); if (p.lastDay !== t) { p.days = p.lastDay === yesterday() ? p.days + 1 : 1; p.lastDay = t; }
     if (S.best >= 5) addBadge(p, 'combo5'); if (S.best >= 10) addBadge(p, 'combo10');
     p.bestCombo = Math.max(p.bestCombo || 0, S.best); p.updated = Date.now();
@@ -1238,7 +1239,58 @@
     const bw = fb.querySelector('#bwhy'); if (bw) bw.onclick = () => { bw.classList.remove('pulse'); open('pwhy'); };
     fb.querySelector('#blore').onclick = () => open('plore');
     fb.querySelectorAll('.pback').forEach(x => x.onclick = close);
-    bindSpeak(fb); fb.classList.remove('full'); fb.classList.add('open'); app.classList.add('answered'); return fb;
+    bindSpeak(fb); fb.classList.remove('full'); fb.classList.add('open'); app.classList.add('answered'); fxAfter(ok); return fb;
+  }
+  // ---------- Effets : avatars, passage de niveau, guerre du couscous (fx.js) ----------
+  const FX = () => window.MASRI_FX;
+  const otherLang = l => l === 'ma' ? 'dz' : 'ma';
+  // les piques de l'autre quand tu rates (elle ou il entre en dansant)
+  const TAUNT = {
+    ma: ['Raté ! Je danse, c\'est plus fort que moi 💃', 'Le couscous change de camp… vers le Maroc 🥘', 'Ma3lech, ya Hymed. Enfin… pas ma3lech pour moi 😏', 'Un Algérien qui se trompe ? Je note.', 'Je ne me moque pas. Je danse. Nuance.'],
+    dz: ['Raté ! Je danse, c\'est la tradition 🕺', 'Le couscous rentre en Algérie 🥘', 'Ma3lech, ya Myriam. Enfin… pas pour moi 😏', 'Une Marocaine qui se trompe ? Je l\'encadre.', 'Je ne me moque pas. Je fête. Nuance.']
+  };
+  const PROUD = ['Combo ! Le couscous est à moi 🥘', 'Trois d\'affilée. Qui dit mieux ?', 'Imbattable aujourd\'hui 😎', 'Le Caire m\'attend !'];
+  const LVJIBE = {
+    ma: ['Mouais. Au Maroc, on passe ce niveau en dormant.', 'Bravo… Je fais semblant d\'être impressionnée.', 'Pas mal. Pour un Algérien.', 'Profite : je te rattrape après le thé.'],
+    dz: ['Mouais. En Algérie, on passe ce niveau en dormant.', 'Bravo… Je fais semblant d\'être impressionné.', 'Pas mal. Pour une Marocaine.', 'Profite : je te rattrape après le café.']
+  };
+  const pickR = a => a[Math.floor(Math.random() * a.length)];
+  function fxAfter(ok) {
+    const fx = FX(), p = P(); if (!fx || !S || !p) return;
+    if (S.lvPending) { const [a, b] = S.lvPending; S.lvPending = null; S.lvShown = true; setTimeout(() => showLevelUp(p, a, b), 650); return; }
+    if (!ok) { S.koN = (S.koN || 0) + 1; if (S.koN % 2 === 1) fx.react({ lang: otherLang(p.lang), mood: 'danse', anim: 'enter-dance', text: pickR(TAUNT[otherLang(p.lang)]) }); }
+    else if (S.combo && S.combo % 3 === 0) fx.react({ lang: p.lang, mood: 'fier', anim: 'pop', text: pickR(PROUD), ms: 2000 });
+  }
+  function showLevelUp(p, a, b) {
+    const fx = FX(); if (!fx) return Promise.resolve();
+    const T = TITLES[p.g === 'f' ? 'f' : 'm'], r = rival();
+    return fx.levelUp({ from: a + 1, to: b + 1, title: T[b], next: T[b + 1], lang: p.lang, rivalLang: otherLang(p.lang), rivalName: r ? r.name : (p.lang === 'ma' ? 'L\'Algérien de service' : 'La Marocaine de service'), line: pickR(LVJIBE[otherLang(p.lang)]) });
+  }
+  const SAGA = () => (window.BLAGUES && window.BLAGUES.saga) || [];
+  function sagaEp(n) {   // n commence à 1
+    const L0 = SAGA(); if (!L0.length) return null;
+    const raw = fillJ(L0[(n - 1) % L0.length]), m = raw.match(/^Épisode \d+ · ([^—]+)—\s*([\s\S]*)$/);
+    return { n, total: L0.length, title: m ? m[1].trim() : 'Épisode ' + n, text: m ? m[2].trim() : raw };
+  }
+  function showEpisode(n) {
+    const fx = FX(), e = sagaEp(n), p = P(); if (!fx || !e) return Promise.resolve();
+    const r = rival();
+    return fx.episode(Object.assign(e, { lang: p.lang, rivalLang: otherLang(p.lang), meName: p.name, meXp: p.xp, rivalName: r ? r.name : null, rivalXp: r ? r.xp : 0 }));
+  }
+  function warBar(p) {
+    const r = rival(), n = p.saga || 0, tot = SAGA().length || 30, F = { dz: '🇩🇿', ma: '🇲🇦' };
+    const d = r ? p.xp - r.xp : 0, pos = r ? Math.round(50 - Math.max(-40, Math.min(40, d / Math.max(1, p.xp + r.xp) * 100))) : 50;
+    return `<button class="war" id="war" title="${r ? `${p.xp} XP contre ${r.xp} XP` : ''}"><span class="wt">🥘 <b>Couscous</b> ⚔️</span><span class="ep">📺 ${Math.min(n, tot)}/${tot}</span>
+      ${r ? `<span class="wr"><i style="left:${pos}%"></i></span>` : ''}</button>`;
+  }
+  function warSheet() {
+    const p = P(), n = p.saga || 0, tot = SAGA().length, r = rival();
+    const d = r ? p.xp - r.xp : 0;
+    const who = !r ? 'Ton rival n\'a pas encore joué.' : d > 0 ? `Tu mènes de ${d} XP : le couscous est ${p.lang === 'ma' ? 'marocain' : 'algérien'}, pour l'instant.` : d < 0 ? `${r.name} mène de ${-d} XP : le couscous est ${p.lang === 'ma' ? 'algérien' : 'marocain'}. Inacceptable.` : 'Égalité parfaite : le couscous est coupé en deux.';
+    sheet(`<h2>🥘 La guerre du couscous</h2><p class="muted">${esc(who)} Chaque série terminée débloque un épisode, raconté par 3am̌ Sayed.</p>
+      <div class="grid6">${Array.from({ length: tot }, (_, k) => k < n ? `<button class="epn" data-n="${k + 1}">${k + 1}</button>` : `<span class="epn lock">${k === n ? '▶' : '🔒'}</span>`).join('')}</div>
+      <p class="muted">▶ = l'épisode ${Math.min(n + 1, tot)}, après ta prochaine série.</p><button class="btn primary" id="wok">OK</button>`,
+      o => { o.querySelector('#wok').onclick = closeSheet; o.querySelectorAll('.epn[data-n]').forEach(b => b.onclick = () => { closeSheet(); showEpisode(+b.dataset.n); }); });
   }
   // L'anecdote : celle du mot ou de la phrase, sinon une anecdote du thème
   function loreFor() {
@@ -2453,6 +2505,9 @@
         </section></div>
         <div class="endbar"><div class="actions">${mistakes.length ? '<button class="btn primary" id="redo">Refaire mes erreurs</button>' : ''}<button class="btn ${mistakes.length ? 'ghost' : 'primary'}" id="redoall">Tout refaire</button></div>
         <div class="actions"><button class="btn ghost" id="home">← Accueil</button><button class="btn gold" id="share">Défier quelqu'un</button></div></div>`;
+    // fin de série : le passage de niveau (s'il n'a pas déjà été fêté), puis l'épisode de la guerre du couscous
+    { const lvShown = S.lvShown, epN = saga ? ep + 1 : 0, from = before, to = levelOf(p.xp);
+      setTimeout(() => { const go = lvUp && !lvShown ? showLevelUp(p, from, to) : Promise.resolve(); go.then(() => { if (epN) showEpisode(epN); }); }, 1500); }
     const sb = document.getElementById('saga'); if (sb) sb.onclick = () => sheet(`<h2>📺 La guerre du couscous</h2><div class="saga"><b>${esc((saga.match(/^Épisode \d+ · ([^—]+)/) || [, ''])[1].trim() || 'Épisode ' + ((ep % SAGA.length) + 1))}</b><p>${esc(saga.replace(/^Épisode \d+ · [^—]*— ?/, ''))}</p><small>🚕 Raconté par 3am̌ Sayed · épisode ${(ep % SAGA.length) + 1} sur ${SAGA.length} · la suite à la prochaine série</small></div><button class="btn primary" id="sgok">Vivement la suite !</button>`, o => { o.querySelector('#sgok').onclick = closeSheet; });
     const rb = document.getElementById('revb'); if (rb) rb.onclick = () => sheet(`<h2>📝 À revoir</h2><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul><button class="btn primary" id="rvok">OK</button>`, o => { o.querySelector('#rvok').onclick = closeSheet; });
     // Les compteurs défilent de 0 à leur valeur

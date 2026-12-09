@@ -1,0 +1,146 @@
+/* Masri — animations des avatars (Hymed et Myriam). Toutes les classes sont préfixées av-.
+ * La classe d'animation se pose sur le <svg class="av"> lui-même ou sur un parent.
+ *   .av-dance        danse en boucle (rebond, hanches, bras alternés, boucles qui rebondissent) — cycle 0,9 s
+ *   .av-pop          entrée « pop » avec ressort — 0,6 s, une fois
+ *   .av-enter-dance  entre par la gauche en dansant, danse, puis ressort à droite — 4 s, une fois
+ *   .av-cheer        saute de joie — 0,9 s en boucle
+ *   .av-sad          s'affaisse légèrement — 0,9 s, reste affaissé
+ *   .av-blink        clignement discret des yeux — toutes les 4 s
+ */
+svg.av { display: block; overflow: visible; }
+svg.av-bust { overflow: hidden; }
+.av .av-body, .av .av-torso, .av .av-head, .av .av-headb, .av .av-hair, .av .av-hair-front,
+.av [class^="av-arm-"], .av [class^="av-foot-"] { transform-box: view-box; }
+.av .av-eyes, .av .av-curl, .av .av-fx, .av .av-brows, .av .av-mouth { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* ---------- danse ---------- */
+.av-dance .av-body, .av-enter-dance .av-body { animation: av-groove .9s ease-in-out infinite; }
+.av-dance .av-torso, .av-enter-dance .av-torso { animation: av-hips .9s ease-in-out infinite; }
+.av-dance .av-head, .av-dance .av-headb,
+.av-enter-dance .av-head, .av-enter-dance .av-headb { animation: av-nod .9s ease-in-out infinite; }
+.av-dance .av-hair, .av-enter-dance .av-hair { animation: av-hair-bounce .45s ease-in-out infinite alternate; }
+.av-dance .av-curl, .av-enter-dance .av-curl { animation: av-curl .45s ease-in-out infinite alternate; }
+.av-dance .av-curl:nth-child(2n), .av-enter-dance .av-curl:nth-child(2n) { animation-delay: -.22s; }
+.av-dance .av-arm-l, .av-enter-dance .av-arm-l { animation: av-arm-l .9s ease-in-out infinite; }
+.av-dance .av-arm-r, .av-enter-dance .av-arm-r { animation: av-arm-r .9s ease-in-out infinite; }
+/* corps entier, humeur « danse » : les bras échangent haut / bas */
+.av-dance.av-full.av-m-danse .av-arm-l, .av-dance .av-full.av-m-danse .av-arm-l,
+.av-enter-dance.av-full.av-m-danse .av-arm-l, .av-enter-dance .av-full.av-m-danse .av-arm-l,
+.av-dance.av-full.av-m-danse .av-arm-r, .av-dance .av-full.av-m-danse .av-arm-r,
+.av-enter-dance.av-full.av-m-danse .av-arm-r, .av-enter-dance .av-full.av-m-danse .av-arm-r { animation: av-arm-swap 1.8s ease-in-out infinite; }
+.av-dance .av-foot-l, .av-enter-dance .av-foot-l { animation: av-step .9s ease-in-out infinite; }
+.av-dance .av-foot-r, .av-enter-dance .av-foot-r { animation: av-step .9s ease-in-out infinite; animation-delay: -.45s; }
+.av-dance .av-notes, .av-enter-dance .av-notes { animation: av-float 1.8s ease-in-out infinite; }
+
+.av-dance.av-bust .av-body, .av-dance .av-bust .av-body { animation-name: av-groove-bust; }
+@keyframes av-groove-bust {
+  0%, 100% { transform: rotate(-2.5deg); }
+  25%, 75% { transform: rotate(0deg) translateY(-4px); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes av-groove {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  25% { transform: rotate(0deg) translateY(-7px); }
+  50% { transform: rotate(4deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-7px); }
+}
+@keyframes av-hips {
+  0%, 100% { transform: translateX(-3px) rotate(3deg); }
+  50% { transform: translateX(3px) rotate(-3deg); }
+}
+@keyframes av-nod {
+  0%, 100% { transform: rotate(7deg); }
+  25% { transform: rotate(0deg) translateY(2px); }
+  50% { transform: rotate(-7deg); }
+  75% { transform: rotate(0deg) translateY(2px); }
+}
+@keyframes av-hair-bounce {
+  from { transform: scaleY(1) translateY(0); }
+  to { transform: scaleY(1.05) translateY(2px); }
+}
+@keyframes av-curl {
+  from { transform: translateY(-1.5px) rotate(-8deg); }
+  to { transform: translateY(2px) rotate(8deg); }
+}
+@keyframes av-arm-l {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(28deg); }
+}
+@keyframes av-arm-r {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(0deg); }
+}
+/* pose « danse » : un bras en l'air, l'autre en bas, qui échangent */
+@keyframes av-arm-swap {
+  0%, 100% { transform: rotate(0deg); }
+  40%, 50% { transform: rotate(-90deg); }
+  90% { transform: rotate(0deg); }
+}
+@keyframes av-step {
+  0%, 40%, 100% { transform: translateY(0) rotate(0deg); }
+  20% { transform: translateY(-6px) rotate(-8deg); }
+}
+@keyframes av-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); opacity: 1; }
+  50% { transform: translateY(-8px) rotate(6deg); opacity: .75; }
+}
+
+/* ---------- pop ---------- */
+.av-pop { animation: av-pop .6s cubic-bezier(.3, 1.7, .5, 1) both; transform-origin: 50% 90%; }
+@keyframes av-pop {
+  0% { transform: scale(0); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ---------- entrée dansée : traverse l'écran ---------- */
+.av-enter-dance { animation: av-enter 4s cubic-bezier(.45, .05, .35, 1) both; }
+@keyframes av-enter {
+  0% { transform: translateX(-110vw); }
+  22%, 78% { transform: translateX(0); }
+  100% { transform: translateX(110vw); }
+}
+
+/* ---------- saut de joie ---------- */
+.av-cheer .av-body { animation: av-jump .9s cubic-bezier(.3, .6, .4, 1) infinite; }
+.av-cheer .av-arm-l { animation: av-arm-l .45s ease-in-out infinite; }
+.av-cheer .av-arm-r { animation: av-arm-r .45s ease-in-out infinite; }
+.av-cheer .av-sparkles { animation: av-twinkle .9s ease-in-out infinite; }
+@keyframes av-jump {
+  0%, 100% { transform: translateY(0) scale(1.05, .94); }
+  12% { transform: translateY(0) scale(1, 1); }
+  40% { transform: translateY(-26px) scale(.97, 1.04); }
+  68% { transform: translateY(0) scale(1.06, .93); }
+  82% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes av-twinkle {
+  0%, 100% { transform: scale(.85); opacity: .7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* ---------- tristesse ---------- */
+.av-sad .av-body { animation: av-slump .9s ease-out both; }
+.av-sad .av-head { animation: av-droop .9s ease-out both; }
+.av-sad .av-tear { animation: av-tear 2.4s ease-in infinite; }
+@keyframes av-slump { to { transform: translateY(4px) scale(1.01, .96); } }
+@keyframes av-droop { to { transform: translateY(3px) rotate(5deg); } }
+@keyframes av-tear {
+  0%, 30% { transform: translateY(0); opacity: 1; }
+  90% { transform: translateY(14px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+/* ---------- clignement ---------- */
+.av-blink .av-eyes { animation: av-blink 4.2s infinite; }
+@keyframes av-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(.1); }
+}
+
+/* ---------- mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .av *, .av-dance *, .av-enter-dance *, .av-cheer *, .av-sad *, .av-blink * { animation: none !important; }
+  .av-pop, .av-enter-dance { animation: av-fade .3s ease-out both !important; }
+  .av-sad .av-head { transform: translateY(3px) rotate(4deg); }
+  @keyframes av-fade { from { opacity: 0; } to { opacity: 1; } }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masri — avatars de Hymed et Myriam</title>
+<link rel="stylesheet" href="../avatars.css">
+<style>
+  body { margin: 0; padding: 20px; background: #f6efe3; color: #2b2118; font: 15px/1.4 system-ui, sans-serif; overflow-x: hidden; }
+  h1 { color: #1f4e5f; margin: 0 0 4px; font-size: 28px; }
+  h2 { color: #c0532b; font-size: 16px; text-transform: uppercase; letter-spacing: .06em; margin: 26px 0 8px; }
+  p.lead { margin: 0 0 10px; color: #7a6a57; }
+  .grid { display: grid; grid-template-columns: 90px repeat(8, 1fr); gap: 8px; align-items: center; }
+  .grid .h { font-weight: 700; text-align: center; font-size: 13px; color: #1f4e5f; }
+  .grid .who { font-weight: 700; color: #1f4e5f; }
+  .cell { background: #fffbf3; border: 1px solid #e4d6bc; border-radius: 14px; padding: 6px; display: flex; justify-content: center; }
+  .s200 svg { width: 100%; max-width: 200px; height: auto; }
+  .s48 svg { width: 48px; height: 48px; }
+  .s48 .cell { border-radius: 50%; width: 60px; height: 60px; padding: 5px; margin: auto; }
+  .anims { display: flex; flex-wrap: wrap; gap: 14px; }
+  .anim { background: #fffbf3; border: 1px solid #e4d6bc; border-radius: 16px; padding: 10px; text-align: center; }
+  .anim svg { width: 180px; height: 180px; }
+  .anim code { font-size: 12px; color: #c0532b; }
+  .stage { position: relative; height: 230px; background: linear-gradient(#f6efe3, #ecdcbf); border-radius: 18px; border: 1px solid #e4d6bc; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
+  .stage svg { width: 210px; height: 210px; }
+  button { font: inherit; background: #1f4e5f; color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; margin: 6px 0; }
+</style>
+</head>
+<body>
+<h1>Avatars de Masri</h1>
+<p class="lead">Hymed (algérien, gandoura brodée et burnous) et Myriam (marocaine, caftan émeraude et mdamma dorée). 8 humeurs, buste et corps entier.</p>
+
+<h2>Bustes — 200 px</h2>
+<div class="grid s200" id="bust200"></div>
+
+<h2>Bulles — 48 px</h2>
+<div class="grid s48" id="bust48"></div>
+
+<h2>Corps entier</h2>
+<div class="grid s200" id="full"></div>
+
+<h2>Animations</h2>
+<button id="replay">Rejouer les entrées</button>
+<div class="anims" id="anims"></div>
+
+<h2>Entrée dansée (av-enter-dance)</h2>
+<div class="stage" id="stage"></div>
+
+<script src="../avatars.js"></script>
+<script>
+  var A = window.AVATARS, people = A.people;
+  function grid(elId, opts) {
+    var el = document.getElementById(elId), h = '<div></div>';
+    A.moods.forEach(function (m) { h += '<div class="h">' + A.labels[m] + '</div>'; });
+    people.forEach(function (p) {
+      h += '<div class="who">' + (p === 'hymed' ? 'Hymed' : 'Myriam') + '</div>';
+      A.moods.forEach(function (m) {
+        var o = Object.assign({}, opts);
+        if (m === 'danse') o.cls = 'av-dance';
+        else if (opts.blink) o.cls = 'av-blink';
+        h += '<div class="cell">' + A.svg(p, m, o) + '</div>';
+      });
+    });
+    el.innerHTML = h;
+  }
+  grid('bust200', { blink: true });
+  grid('bust48', {});
+  grid('full', { full: true, blink: true });
+
+  var demos = [
+    ['av-dance', 'danse', true], ['av-dance', 'content', true], ['av-pop', 'content', false],
+    ['av-cheer', 'fier', true], ['av-sad', 'triste', true], ['av-blink', 'neutre', false], ['av-blink', 'moqueur', true]
+  ];
+  function anims() {
+    var h = '';
+    demos.forEach(function (d) {
+      people.forEach(function (p) {
+        h += '<div class="anim">' + A.svg(p, d[1], { full: d[2], cls: d[0] }) + '<br><code>.' + d[0] + '</code> · ' + d[1] + '</div>';
+      });
+    });
+    document.getElementById('anims').innerHTML = h;
+    document.getElementById('stage').innerHTML =
+      A.svg('myriam', 'danse', { full: true, cls: 'av-enter-dance' }) + A.svg('hymed', 'danse', { full: true, cls: 'av-enter-dance' });
+  }
+  anims();
+  document.getElementById('replay').onclick = anims;
+</script>
+</body>
+</html>
