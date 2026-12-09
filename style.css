@@ -930,3 +930,22 @@ html[data-theme=dark] .songbtn{background:linear-gradient(135deg,#4A3A15,#3A2C0E
 .grid3 .act .act-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:15px;word-break:normal;padding-right:0}
 .grid3 .act .act-i{display:block;font-size:20px}
 .ver{text-align:center;font-size:11px;margin:4px 0 0}
+/* Chansons sans défilement */
+.songlist{max-height:none;overflow:visible}
+.slv{font-size:13px;margin-left:2px}
+.slvl{font-size:11px;text-align:center;margin:-2px 0 6px;line-height:1.35}
+.songtop{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.songtop .label{margin:0}
+.slvb{font-size:11px;font-weight:800;background:var(--sand);border-radius:999px;padding:3px 8px;color:var(--ink);white-space:nowrap}
+.songp{display:flex;flex-direction:column;gap:4px}
+.songp .ytw{margin:4px 0}
+.songp .qbig{font-size:26px;margin:2px 0 0}
+.songl{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.songl .eg{font-weight:700} .songl .ar{font-size:22px} .songl .spk{width:34px;height:34px}
+.songfr{margin:0 0 4px;font-size:16px}
+.songbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.songbtns .btn{min-height:40px;font-size:14px;padding:6px}
+.songp .btn.primary{min-height:44px}
+.songp .credits{text-align:center;margin:2px 0 0}
+.sheet p.slvl{font-size:11px;margin:0 0 8px}
+.sheet [data-chips="dec"] button{padding:6px 10px}

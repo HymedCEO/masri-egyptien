@@ -804,15 +804,19 @@
           o.querySelector('#say').onclick = () => done(o, GO.say); o.querySelector('#hear').onclick = () => done(o, GO.hear); o.querySelector('#money').onclick = () => done(o, moneyInfo); }); }
     else if (k === 'mix') sheet(head + xcard('gomix', '🎲', '16 questions mélangées', 'mots, verbes, conjugaison, prix et phrases', '') + xset(), o => { bindChrono(o); o.querySelector('#gomix').onclick = () => done(o, GO.mix); });
     else if (k === 'ex1') sheet(head + xcard('go1', '💬', '10 phrases', `${L().name} → la phrase du Caire`, '') + xset(), o => { bindChrono(o); o.querySelector('#go1').onclick = () => done(o, GO.ex1); });
-    else if (k === 'song') { const S0 = window.SONGS || [], decs = [...new Set(S0.map(x => x.dec))];
-      const list = d => S0.filter(x => d === '' || x.dec === +d).map(x => `<button class="songrow" data-s="${x.id}"><span class="sy">${x.approx ? '≈' : x.year}</span><span class="st"><b>${esc(x.pop)}</b><small>${esc(x.artist)} · « ${esc(x.fr)} »</small></span><span class="xgo">▶</span></button>`).join('');
-      sheet(head + `${chips('dec', [['', 'Toutes']].concat(decs.map(d => [d, d < 1950 ? `${d}–${d + 9}` : `Années ${String(d).slice(2)}`])), '')}<div class="songlist" id="slist">${list('')}</div>
-        ${xcard('gosong', '🎯', 'Quiz des titres', 'traduis les titres et leurs mots clés', 'les chansons affichées')}` + xset(),
+    else if (k === 'song') { const S0 = window.SONGS || [];
+      // par époques de 2 ou 3 chansons : la liste tient sans défiler
+      const ERAS = [['old', '1918–69', x => x.year < 1970], ['70', 'Années 70', x => x.year >= 1970 && x.year < 1990], ['90', '1990–2009', x => x.year >= 1990 && x.year < 2010], ['now', '2010 +', x => x.year >= 2010]];
+      const lvChip = x => { const v = (window.SONG_LV || {})[x.lvl]; return v ? `<span class="slv" title="${esc(v[1])}">${v[0]}</span>` : ''; };
+      const list = e => S0.filter((ERAS.find(r => r[0] === e) || ERAS[0])[2]).map(x => `<button class="songrow" data-s="${x.id}"><span class="sy">${x.approx ? '≈' : x.year}</span><span class="st"><b>${esc(x.pop)} ${lvChip(x)}</b><small>${esc(x.artist)} · « ${esc(x.fr)} »</small></span><span class="xgo">▶</span></button>`).join('');
+      sheet(head + `${chips('dec', ERAS.map(r => [r[0], r[1]]), 'old')}<div class="songlist" id="slist">${list('old')}</div>
+        <p class="muted slvl">${Object.entries(window.SONG_LV || {}).map(([k, v]) => `${v[0]} ${esc(v[1])}`).join(' · ')}</p>
+        ${xcard('gosong', '🎯', 'Quiz des 10 chansons', 'traduis les titres et leurs mots clés', '')}` + xset(),
         o => { bindChrono(o);
           const bindRows = () => o.querySelectorAll('.songrow').forEach(b => b.onclick = () => { closeSheet(); songPage(S0.find(x => x.id === b.dataset.s)); });
           o.querySelectorAll('[data-chips="dec"] button').forEach(b => b.onclick = () => { o.querySelectorAll('[data-chips="dec"] button').forEach(x => x.classList.toggle('on', x === b)); o.querySelector('#slist').innerHTML = list(b.dataset.v); bindRows(); });
           bindRows();
-          o.querySelector('#gosong').onclick = () => { const ids = [...o.querySelectorAll('.songrow')].map(b => b.dataset.s); done(o, () => GO.song(ids)); }; }); }
+          o.querySelector('#gosong').onclick = () => done(o, () => GO.song(null)); }); }
     else if (k === 'ex2') sheet(head + xcard('go2', '🧱', '8 phrases à construire', 'le français → les mots du Caire dans l\'ordre', '') + `<div class="label">Niveau</div>${chips('l2', [[0, 'Tous'], [1, '1 · simple'], [2, '2 · moyen'], [3, '3 · avancé']], 0)}` + xset(),
       o => { bindChrono(o); bindChips(o); o.querySelector('#go2').onclick = () => { const l = +chipVal(o, 'l2'); done(o, () => GO.ex2(l)); }; });
   }
@@ -1574,19 +1578,22 @@
   }
   // ================= Les chansons : écoute dans l'app, titre, mots clés, contexte, crédits =================
   const ytFrame = (s, h) => `<div class="ytw" style="${h ? `height:${h}px` : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.yt)}?rel=0&modestbranding=1&playsinline=1" title="${esc(s.pop)}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  const songLv = s => { const v = (window.SONG_LV || {})[s.lvl]; return v ? `<span class="slvb">${v[0]} ${esc(v[1])}</span>` : ''; };
+  // La page d'une chanson tient sur un écran : vidéo, titre, sens ; les détails s'ouvrent dans des fenêtres
   function songPage(s) {
     if (!s) return;
-    infoPage(`<section class="card songp"><div class="label">🎵 ${s.approx ? esc(s.approx) : s.year} · ${esc(s.artist)}</div>
+    infoPage(`<section class="card songp"><div class="songtop"><span class="label">🎵 ${s.approx ? esc(s.approx) : s.year} · ${esc(s.artist)}</span>${songLv(s)}</div>
       ${ytFrame(s)}
-      <div class="qbig">« ${esc(s.pop)} »</div><div class="eg">${esc(s.l)}</div>${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(s.ar)}</div>${spk(s.ar, 'ar-EG')}</div>` : ''}
+      <div class="qbig">« ${esc(s.pop)} »</div>
+      <div class="songl"><span class="eg">${esc(s.l)}</span>${DB.arabic ? `<span class="ar" dir="rtl">${esc(s.ar)}</span>` : ''}${spk(s.ar, 'ar-EG')}</div>
       <p class="songfr">= ${esc(s.fr)}</p>
-      <div class="label">Les mots clés</div><ul class="songw">${s.words.map(w => `<li><b>${esc(w[0])}</b>${DB.arabic ? ` <span class="ar-s" dir="rtl">${esc(w[1])}</span>` : ''} : ${esc(w[2])}</li>`).join('')}</ul>
-      ${s.refrain ? `<div class="label">Le refrain (1918, domaine public)</div><p class="eg">${esc(s.refrain)}</p><p class="muted">${esc(s.refrainFr)}</p>` : ''}
-      <div class="label">L'histoire</div><p>${esc(s.ctx)}</p>
-      <p class="credits">${esc(s.credits)} · vidéo : YouTube</p>
+      <div class="songbtns"><button class="btn ghost" id="swords">📖 Les mots</button><button class="btn ghost" id="sstory">📜 L'histoire</button></div>
       <button class="btn primary" id="squiz">🎯 Quiz sur cette chanson</button>
-      <p class="muted ytalt">La vidéo ne se lance pas ? <a href="https://www.youtube.com/watch?v=${encodeURIComponent(s.yt)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></p></section>`);
-    document.getElementById('squiz').onclick = () => GO.song([s.id], true);
+      <p class="credits">${esc(s.credits)} · vidéo : YouTube · <a href="https://www.youtube.com/watch?v=${encodeURIComponent(s.yt)}" target="_blank" rel="noopener">ouvrir dans YouTube</a></p></section>`);
+    document.getElementById('squiz').onclick = () => GO.song([s.id]);
+    document.getElementById('swords').onclick = () => sheet(`<div class="sh-h">📖 Les mots de « ${esc(s.pop)} »</div><ul class="songw">${s.words.map(w => `<li><b>${esc(w[0])}</b>${DB.arabic ? ` <span class="ar-s" dir="rtl">${esc(w[1])}</span>` : ''} ${spk(w[1], 'ar-EG')} : ${esc(w[2])}</li>`).join('')}</ul>
+      ${s.refrain ? `<div class="label">Le refrain (1918, domaine public)</div><p class="eg">${esc(s.refrain)}</p><p class="muted">${esc(s.refrainFr)}</p>` : ''}<button class="btn primary" id="sok">OK</button>`, o => { bindSpeak(o); o.querySelector('#sok').onclick = closeSheet; });
+    document.getElementById('sstory').onclick = () => sheet(`<div class="sh-h">📜 L'histoire</div><div class="lore">${esc(s.ctx)}</div><p class="credits">${esc(s.credits)}</p><div class="sayed">🚕 Raconté par 3am̌ Sayed</div><button class="btn primary" id="sok">OK</button>`, o => { o.querySelector('#sok').onclick = closeSheet; });
   }
   function songItems(ids, one) {
     const S0 = (window.SONGS || []).filter(x => !ids || !ids.length || ids.includes(x.id)), out = [];
@@ -1601,7 +1608,7 @@
     const all = window.SONGS || [];
     if (part === 't') {
       const others = shuffle(all.filter(x => x.id !== s.id)).slice(0, 3);
-      return quick({ id: s.id, tag: 'Chansons · le titre', seconds: 20, mistake: { kind: 18, id: s.id, part },
+      return quick({ id: s.id, tag: 'Chansons · le titre ' + (((window.SONG_LV || {})[s.lvl] || [''])[0]), seconds: 20, mistake: { kind: 18, id: s.id, part },
         prompt: `${songHead(s)}<div class="qfocus"><div class="qbig">« ${esc(s.pop)} »</div><div class="qwho">${esc(s.l)}</div></div>${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(s.ar)}</div></div>` : ''}`,
         ask: 'Ça veut dire… ?',
         options: [{ ok: true, html: `<div class="eg">${esc(s.fr)}</div>` }].concat(others.map(x => ({ ok: false, html: `<div class="eg">${esc(x.fr)}</div>` }))),
@@ -1619,7 +1626,7 @@
   function renderSongW(s, part) {
     const all = window.SONGS || [];
     if (part === 't') {
-      return write({ id: s.id, tag: 'Chansons · le titre', mistake: { kind: 18, id: s.id, part },
+      return write({ id: s.id, tag: 'Chansons · le titre ' + (((window.SONG_LV || {})[s.lvl] || [''])[0]), mistake: { kind: 18, id: s.id, part },
         prompt: `${songHead(s)}<div class="qfocus"><div class="qlab">Le titre en français</div><div class="qbig">« ${esc(s.fr)} »</div></div>`,
         ask: 'Écris le titre égyptien',
         fields: [{ answer: s.l, judge: t => judgeLong(t, [s.l, s.pop], all.filter(x => x.id !== s.id).map(x => x.l)), ph: 'ex. ' + all.find(x => x.id !== s.id).l }],
