@@ -1434,7 +1434,13 @@
   function fxAfter(ok) {
     const fx = FX(), p = P(); if (!fx || !S || !p) return;
     if (S.lvPending) { const [a, b] = S.lvPending; S.lvPending = null; S.lvShown = true; setTimeout(() => showLevelUp(p, a, b), 650); return; }
-    if (ok && S.combo && S.combo % 5 === 0) return fx.runAcross({ lang: p.lang, mood: 'court', text: pickR(['Yallaaa ! 🔥 x' + S.combo, 'Qui m\'arrête ? 🏃‍♂️', 'One, two, three, viva ' + (p.lang === 'ma' ? 'le Maroc !' : 'l\'Algérie !')]) });
+    // des animations plus souvent : course au drapeau sur les combos, et une pose de l'un ou de l'autre environ une réponse sur deux
+    const ol = otherLang(p.lang), rnd = Math.random(), fast = S.lastSpeed && S.lastSpeed.ok && S.lastSpeed.dt < 4;
+    if (ok && S.combo && S.combo % 3 === 0) return fx.runAcross({ lang: p.lang, mood: 'court', text: pickR(['Yallaaa ! 🔥 x' + S.combo, 'Qui m\'arrête ?', 'Viva ' + (p.lang === 'ma' ? 'el Maghrib !' : 'el Djazaïr !')]) });
+    if (ok && fast && rnd < 0.6) return fx.react({ lang: p.lang, mood: 'fier', anim: 'pop', full: true, ms: 2400 });
+    if (ok && rnd < 0.35) return fx.react({ lang: ol, mood: pickR(['boude', 'surpris', 'facepalm']), anim: 'pop', full: true, ms: 2400 });
+    if (!ok && (S.koRun || 0) >= 2 && rnd < 0.8) return fx.react({ lang: ol, mood: 'danse', anim: 'enter-dance', full: true, ms: 3000 });
+    if (!ok && rnd < 0.4) return fx.react({ lang: ol, mood: pickR(['the', 'moqueur', 'couscous']), anim: 'pop', full: true, ms: 2400 });
   }
   function showLevelUp(p, a, b) {
     const fx = FX(); if (!fx) return Promise.resolve();

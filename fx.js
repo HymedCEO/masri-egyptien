@@ -67,23 +67,25 @@
   // d = { lang, mood, anim: 'enter-dance' | 'pop', text }
   let rx;
   function react(d) {
+    if (document.querySelector('.fxrun')) return;
     if (rx) rx.remove();
     const el = document.createElement('div'); el.className = 'fxrx ' + (d.anim || 'pop') + (d.side === 'left' ? ' left' : '') + (d.full ? ' full' : '');
     el.innerHTML = av(d.lang, d.mood, !!d.full, d.anim === 'enter-dance' ? 'av-dance' : 'av-pop') + (d.text ? `<div class="fxrx-b">${esc(d.text)}</div>` : '');
     document.body.appendChild(el); rx = el;
-    setTimeout(() => { el.classList.add('bye'); setTimeout(() => el.remove(), 500); }, d.ms || 2600);
+    setTimeout(() => { el.classList.add('bye'); setTimeout(() => el.remove(), 500); }, (d.ms || 2600) * 1.4);
   }
 
   // ---------- Traversée de l'écran (course avec le drapeau, etc.) ----------
   // d = { lang, mood: 'court', rtl, text, ms }
   function runAcross(d) {
+    if (rx) { rx.remove(); rx = null; } document.querySelectorAll('.fxrun').forEach(x => x.remove());
     const el = document.createElement('div'); el.className = 'fxrun' + (d.rtl ? ' rtl' : '');
     let svg = '';
     try { svg = window.AVATARS ? window.AVATARS.svg(whoOf(d.lang), d.mood || 'court', { full: true, cls: 'av-run-across' + (d.rtl ? ' rtl' : '') }) : ''; } catch (e) { }
     el.innerHTML = `<div class="fxrun-a">${svg || `<div class="fxav emo">${d.lang === 'ma' ? '🇲🇦' : '🇩🇿'}🏃</div>`}</div>${d.text ? `<div class="fxrun-t">${esc(d.text)}</div>` : ''}`;
     document.body.appendChild(el);
     chime([[523, 0, .1, .1], [659, .1, .1, .1], [784, .2, .1, .1], [1047, .3, .3, .12]]); buzz([15, 30, 15, 30, 15]);
-    setTimeout(() => el.remove(), d.ms || 2600);
+    setTimeout(() => el.remove(), Math.max(3900, (d.ms || 2600) * 1.4));
   }
   // une pose ponctuelle (couscous, thé, boude, facepalm, dort…) qui apparaît en bas de l'écran
   function pose(d) { react({ lang: d.lang, mood: d.mood, anim: 'pop', text: d.text, ms: d.ms || 2600, full: true }); }
@@ -173,7 +175,7 @@
         else if (el.classList.contains('ko')) chime([[150, 0, .12, .12]]);
         else chime([[2000, 0, .02, .03]]);
       };
-      if (R) done(); else { setTimeout(() => { o.classList.add('printing'); t = setInterval(step, 150); }, 350); }
+      if (R) done(); else { setTimeout(() => { o.classList.add('printing'); t = setInterval(step, 230); }, 350); }
       o.querySelector('.paper').onclick = done;
       const go = o.querySelector('.fxtk-go'); if (go) go.onclick = () => { done(); close(o, res); };
     });

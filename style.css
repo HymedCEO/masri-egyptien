@@ -1223,3 +1223,13 @@ button.epn{background:var(--gold);border-color:var(--gold);color:#2b2118}
 .hearbox.calcq .spk.big{width:52px;height:52px;font-size:22px}
 .hearbox.calcq .price.sm{font-size:30px}
 .fxrun-t{white-space:normal;width:max-content;max-width:86vw;text-align:center}
+/* animations un peu plus lentes, textes toujours dans l'écran */
+.fxrun .av-run-across{animation-duration:3.6s!important}
+.fxrun:not(:has(.av-run-across)) .fxrun-a{animation-duration:3.6s}
+.fxrx.enter-dance .fxav{animation-duration:3.6s}
+.fxrx.pop .fxav{animation-duration:.6s}
+.fxrx{max-width:100vw;right:6px;left:6px;justify-content:flex-start}
+.fxrx-b{max-width:calc(100vw - 150px);overflow-wrap:anywhere}
+.fxrx.full .fxav{width:104px;height:140px}
+.fxdrag-b{white-space:normal;width:max-content;max-width:60vw;text-align:center}
+.fxlv-q,.fxtk .pb,.tk-sig em{overflow-wrap:anywhere}
