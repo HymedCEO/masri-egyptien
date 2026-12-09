@@ -133,10 +133,19 @@
     { t: 'Parler comme au Caire', icon: '👑', e1: ['Conjugaison'], e2: ['Santé et imprévus'] }
   ];
   const PASS = 0.7;
-  const LEVELS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500];
+  // 30 niveaux : les premiers vont vite, les suivants demandent de plus en plus d'XP
+  const LEVELS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 4900, 5900, 7000, 8200, 9500, 10900, 12400, 14000, 15700, 17500, 19400, 21400, 23500, 25700, 28000, 30400, 32900, 35500, 38200];
   const TITLES = {
-    m: ['Touriste fraîchement débarqué', 'Touriste qui dit chukran', 'Survivant du premier taxi', 'Habitué du souk', 'As du marchandage', 'Invité aux mariages', 'Klaxonne sans raison', 'Cairote d\'adoption', 'Ibn el-balad'],
-    f: ['Touriste fraîchement débarquée', 'Touriste qui dit chukran', 'Survivante du premier taxi', 'Habituée du souk', 'As du marchandage', 'Invitée aux mariages', 'Klaxonne sans raison', 'Cairote d\'adoption', 'Bint el-balad']
+    m: ['Touriste fraîchement débarqué', 'Touriste qui dit chukran', 'Survivant du premier taxi', 'Habitué du souk', 'As du marchandage', 'Invité aux mariages', 'Klaxonne sans raison', 'Cairote d\'adoption', 'Ibn el-balad',
+      'Maître du klaxon', 'Roi du kochari', 'Négocie avec les chameaux', 'Traverse la rue sans regarder', 'Pilote de microbus', 'Ami des chats du Caire',
+      'Dompteur de feux rouges', 'Parle aux pyramides', 'Champion de tawla', 'Invité permanent des mariages', 'Philosophe du café', 'Cousin de tout le monde',
+      'Connaît le vrai prix', 'Pacha du Nil', 'Plus cairote que le Sphinx', 'Klaxonne en morse', 'Star des films en noir et blanc', 'Arbitre du couscous',
+      'Conseiller de 3am̌ Sayed', 'Le Nil coule pour toi', 'Pharaon du dialecte'],
+    f: ['Touriste fraîchement débarquée', 'Touriste qui dit chukran', 'Survivante du premier taxi', 'Habituée du souk', 'As du marchandage', 'Invitée aux mariages', 'Klaxonne sans raison', 'Cairote d\'adoption', 'Bint el-balad',
+      'Maîtresse du klaxon', 'Reine du kochari', 'Négocie avec les chameaux', 'Traverse la rue sans regarder', 'Pilote de microbus', 'Amie des chats du Caire',
+      'Dompteuse de feux rouges', 'Parle aux pyramides', 'Championne de tawla', 'Invitée permanente des mariages', 'Philosophe du café', 'Cousine de tout le monde',
+      'Connaît le vrai prix', 'Princesse du Nil', 'Plus cairote que le Sphinx', 'Klaxonne en morse', 'Star des films en noir et blanc', 'Arbitre du couscous',
+      'Conseillère de 3am̌ Sayed', 'Le Nil coule pour toi', 'Néfertiti du dialecte']
   };
   function levelOf(xp) { let l = 0; while (l + 1 < LEVELS.length && xp >= LEVELS[l + 1]) l++; return l; }
   function title(p) { return TITLES[p.g === 'f' ? 'f' : 'm'][levelOf(p.xp)]; }
@@ -710,8 +719,10 @@
   // L'échelle des niveaux : où on en est, combien il en reste
   function levelLadder() {
     const p = P(), lv = levelOf(p.xp), T = TITLES[p.g === 'f' ? 'f' : 'm'];
-    sheet(`<h2>Les niveaux</h2><p class="muted">Tu as <b>${p.xp} XP</b>. Chaque bonne réponse rapporte 10 à 20 XP, plus les bonus de vitesse et d'étoiles.</p>
-      <ol class="ladder">${LEVELS.map((x, k) => `<li class="${k < lv ? 'done' : k === lv ? 'cur' : ''}"><span>${k < lv ? '✓' : k === lv ? '📍' : k + 1}</span><b>${esc(T[k])}</b><small>${x} XP${k === lv && LEVELS[k + 1] ? ` · encore ${LEVELS[k + 1] - p.xp}` : ''}</small></li>`).join('')}</ol>
+    sheet(`<h2>Les niveaux</h2><p class="muted">Tu as <b>${p.xp.toLocaleString('fr-FR')} XP</b>. Chaque bonne réponse rapporte 10 à 20 XP, plus les bonus de vitesse et d'étoiles.</p>
+      ${lv > 1 ? `<p class="muted ladmore">✓ ${lv - 1} niveau${lv > 2 ? 'x' : ''} déjà passé${lv > 2 ? 's' : ''}</p>` : ''}
+      <ol class="ladder">${LEVELS.map((x, k) => k < lv - 1 || k > lv + 5 ? '' : `<li class="${k < lv ? 'done' : k === lv ? 'cur' : ''}"><span>${k < lv ? '✓' : k === lv ? '📍' : k + 1}</span><b>${esc(T[k])}</b><small>${x.toLocaleString('fr-FR')} XP${k === lv && LEVELS[k + 1] ? ` · encore ${LEVELS[k + 1] - p.xp}` : ''}</small></li>`).join('')}</ol>
+      ${lv + 5 < LEVELS.length - 1 ? `<p class="muted ladmore">… et ainsi de suite jusqu'au niveau ${LEVELS.length} : « ${esc(T[LEVELS.length - 1])} » 👑</p>` : ''}
       <button class="btn primary" id="lclose">OK</button>`, o => { o.querySelector('#lclose').onclick = closeSheet; });
   }
   function sheet(html, bind) {
