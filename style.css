@@ -849,3 +849,13 @@ html[data-theme=dark] .saga-b{background:linear-gradient(135deg,#4A3A15,#3A2C0E)
 html[data-theme=dark] .band{color:#15130F}
 html[data-theme=dark] .band .gain{color:#3B2A0C}
 @media (prefers-color-scheme: dark){html:not([data-theme=light]) .band{color:#15130F} html:not([data-theme=light]) .band .gain{color:#3B2A0C}}
+/* Conjugaison : la question en grand, le reste en petit */
+.qfocus{text-align:center;padding:14px 10px 10px;border-radius:16px;background:var(--sand);margin:4px 0 6px}
+.qlab{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.qbig{font-family:'Marcellus',serif;font-size:30px;line-height:1.15;color:var(--ink);margin:4px 0 2px}
+.qbig .qpr{color:var(--terra);font-weight:700}
+.qwho{font-size:13px;font-weight:700;color:var(--muted)}
+.qinfo{font-size:12px;color:var(--muted);text-align:center;margin:2px 0 6px;line-height:1.35}
+.qinfo .ar-s{font-size:14px}
+.lec .qinfo .lat{display:inline}
+.qrecall{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:2px}

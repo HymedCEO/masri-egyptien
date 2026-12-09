@@ -681,7 +681,7 @@
     verb: cat => { mark('verb'); start(pick(VERB().filter(v => !cat || v.cat === cat), writeMode() ? 10 : 12).map(v => ({ kind: 6, id: v.id })), null); },
     vocw: cat => { mark('vocw'); start(pick(VOC().filter(w => !cat || w.cat === cat), 12).map(w => ({ kind: 8, id: w.id })), null); },
     verbw: () => { mark('verbw'); start(pick(VERB(), 10).map(v => ({ kind: 9, id: v.id })), null); },
-    conj: (tense, cat) => { mark('conj'); start(genConj(12, tense, cat), null); },
+    conj: (tense, cat, dir) => { mark('conj'); start(genConj(12, tense, cat, dir || DB.conjDir || 'fr'), null); },
     say: () => { mark('prix'); start(genPrices(10, 3), null); },
     conv: () => { mark('prix'); start(genConv(10), null); },
     mix: () => { mark('mix'); start(mixItems(), null); },
@@ -759,9 +759,9 @@
       o => { bindChrono(o); o.querySelector('#govoc').onclick = () => { const c = o.querySelector('#vcat').value; closeSheet(); GO.voc(c); }; });
     else if (k === 'verb') sheet(head + vgroup() + chronoSwitch() + `<button class="btn primary" id="goverb">Lancer 10 verbes</button>`,
       o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { const c = o.querySelector('#vgrp').value; closeSheet(); GO.verb(c); }; });
-    else if (k === 'conj') sheet(head + `<label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${vgroup()}${chronoSwitch()}
+    else if (k === 'conj') sheet(head + `<label class="field">Sens <select id="cdir"><option value="fr" ${(DB.conjDir || 'fr') === 'fr' ? 'selected' : ''}>Français → Caire (je mange → bākul)</option><option value="eg" ${DB.conjDir === 'eg' ? 'selected' : ''}>Pronom + verbe → la bonne forme</option></select></label><label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${vgroup()}${chronoSwitch()}
       <button class="btn primary" id="goconj">Lancer 12 formes</button><div class="actions"><button class="btn ghost" id="course">📘 Le cours</button><button class="btn ghost" id="tables">📋 Tableaux</button></div>`,
-      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value, c = o.querySelector('#vgrp').value; closeSheet(); GO.conj(t, c); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; o.querySelector('#course').onclick = () => { closeSheet(); conjCourse(); }; });
+      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value, c = o.querySelector('#vgrp').value; DB.conjDir = o.querySelector('#cdir').value; save(); closeSheet(); GO.conj(t, c, DB.conjDir); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; o.querySelector('#course').onclick = () => { closeSheet(); conjCourse(); }; });
     else if (k === 'prix') sheet(head + writeSwitch() + `<div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre</button></div><label class="field">Convertir € ⇄ £E <select id="cvl">${[1, 2, 3, 4].map(k => `<option value="${k}" ${(DB.convLevel || 1) === k ? 'selected' : ''}>${CONV_LV[k]}</option>`).join('')}</select></label><button class="btn primary" id="conv">💱 Convertir</button><button class="btn ghost" id="money">💷 L'argent en Égypte</button>`,
       o => { bindChrono(o); o.querySelector('#conv').onclick = () => { DB.convLevel = +o.querySelector('#cvl').value; save(); closeSheet(); GO.conv(); }; o.querySelector('#say').onclick = () => { closeSheet(); GO.say(); }; o.querySelector('#hear').onclick = () => { closeSheet(); GO.hear(); }; o.querySelector('#money').onclick = () => { closeSheet(); moneyInfo(); }; });
     else if (k === 'mix') sheet(head + writeSwitch() + `<button class="btn primary" id="gomix">Lancer 16 questions</button>`, o => { bindChrono(o); o.querySelector('#gomix').onclick = () => { closeSheet(); GO.mix(); }; });
@@ -1080,8 +1080,8 @@
     const it = S.items[S.i], q = findItem(it);
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
     startWatch();
-    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 12) renderConjW(q, it.tense, it.person); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
-    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else renderConj(q, it.tense, it.person);
+    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 12) renderConjW(q, it.tense, it.person, it.fr); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
+    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else renderConj(q, it.tense, it.person, it.fr);
     document.getElementById('quit').onclick = () => { stopRec(); stopTimer(); persist(); home(); };
     bindSpeak(app);
   }
@@ -1410,13 +1410,14 @@
     huwa: { l: 'huw\u030Ca', fr: 'il' }, hiya: { l: 'hiy\u030Ca', fr: 'elle' }, i7na: { l: 'i7na', fr: 'nous' },
     intu: { l: 'intu', fr: 'vous' }, huma: { l: 'hum\u030Ca', fr: 'ils, elles' }
   };
-  function genConj(n, tense, cat) {
-    const core = VERB().filter(v => v.conj && (!cat || v.cat === cat)), out = [];
+  function genConj(n, tense, cat, dir) {
+    const fr = dir === 'fr' && window.FR_CONJ;
+    const core = VERB().filter(v => v.conj && (!cat || v.cat === cat) && (!fr || window.FR_CONJ[v.id])), out = [];
     if (!core.length) return out;
     for (let i = 0; i < n; i++) {
       const v = core[Math.floor(Math.random() * core.length)];
       const t = tense || ['pres', 'past', 'fut'][Math.floor(Math.random() * 3)];
-      const ps = Object.keys(PERS); out.push({ kind: 7, id: v.id, tense: t, person: ps[Math.floor(Math.random() * ps.length)] });
+      const ps = Object.keys(PERS); out.push(Object.assign({ kind: 7, id: v.id, tense: t, person: ps[Math.floor(Math.random() * ps.length)] }, fr ? { fr: true } : {}));
     }
     return out;
   }
@@ -1502,17 +1503,28 @@
   function conjTable(v, t, hi) {
     return `<table class="mtable conj">${Object.keys(PERS).map(p => { const f = v.conj[t][p]; return `<tr class="${p === hi ? 'hi' : ''}"><td><b>${esc(PERS[p].l)}</b><small> ${esc(PERS[p].fr)}</small></td><td>${esc(f.l)}${pronLine(f.l)}</td><td>${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(f.ar)}</span>` : ''}${spk(f.ar, 'ar-EG')}</td></tr>`; }).join('')}</table>`;
   }
-  function renderConj(v, t, person) {
+  // La question de conjugaison : en grand ce qu'il faut dire, en petit le reste
+  function conjPrompt(v, t, person, fr) {
+    const who = person === 'inta' ? '👨 à un homme' : person === 'inti' ? '👩 à une femme' : person === 'huma' ? 'ils ou elles' : '';
+    const info = `<div class="qinfo">${fr ? `Verbe <b>${esc(v.eg.past)} · ${esc(v.eg.pres)}</b>` : `« ${esc(v.fr.split(',')[0])} »`} · ${esc(TENSES[t])}</div>`;
+    if (fr) {
+      const txt = window.FR_CONJ[v.id][t][person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '');
+      return `<div class="qfocus"><div class="qlab">En français</div><div class="qbig">« ${esc(txt[0].toUpperCase() + txt.slice(1))} »</div>${who ? `<div class="qwho">${who}</div>` : ''}</div>${info}`;
+    }
+    return `<div class="qfocus"><div class="qlab">${esc(TENSES[t])}</div><div class="qbig"><span class="qpr">${esc(PERS[person].l)}</span> + ${esc(t === 'past' ? v.eg.past : v.eg.pres)} ?</div><div class="qwho">${esc(PERS[person].fr)}</div></div>${info}`;
+  }
+  const conjAnswer = (v, t, person, fr) => { const f = v.conj[t][person];
+    return `${fr ? `<div class="qrecall">« ${esc(window.FR_CONJ[v.id][t][person].replace(/\{e\}/g, P().g === 'f' ? 'e' : ''))} » au Caire</div>` : ''}<div class="eg strong">${esc(PERS[person].l)} ${esc(f.l)}</div>${ar(f.ar, 'ar-EG')}<div class="label">Tout le ${esc(TENSES[t])}</div>${conjTable(v, t, person)}`; };
+  function renderConj(v, t, person, fr) {
     const f = v.conj[t][person];
     const others = shuffle(Object.keys(PERS).filter(p => p !== person && v.conj[t][p].l !== f.l)).slice(0, 3).map(p => v.conj[t][p]);
     quick({
-      id: `${v.id}-${t}-${person}`, verb: v.id, tag: 'Conjugaison · ' + TENSES[t], seconds: 20, mistake: { kind: 7, id: v.id, tense: t, person },
-      prompt: `<div class="label">Le verbe</div><div class="src lat">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${DB.arabic && v.eg.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div></div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>
-        <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
-      ask: 'Quelle forme ?',
+      id: `${v.id}-${t}-${person}`, verb: v.id, tag: (fr ? 'Français → Caire · ' : 'Conjugaison · ') + TENSES[t], seconds: 20, mistake: Object.assign({ kind: 7, id: v.id, tense: t, person }, fr ? { fr: true } : {}),
+      prompt: conjPrompt(v, t, person, fr),
+      ask: fr ? 'Comment on dit ça au Caire ?' : 'Quelle forme ?',
       options: [{ ok: true, html: `<div class="eg">${esc(f.l)}</div>${pronLine(f.l)}` }].concat(others.map(x => ({ ok: false, html: `<div class="eg">${esc(x.l)}</div>${pronLine(x.l)}` }))),
       say: () => speak(f.ar, 'ar-EG', true),
-      feedback: () => `<div class="eg strong">${esc(PERS[person].l)} ${esc(f.l)}</div>${ar(f.ar, 'ar-EG')}<div class="label">Tout le ${esc(TENSES[t])}</div>${conjTable(v, t, person)}`
+      feedback: () => conjAnswer(v, t, person, fr)
     });
   }
   function conjTables() {
@@ -1995,6 +2007,8 @@
     const oth = Object.keys(PERS).filter(p => p !== person && v.conj[t][p].l !== v.conj[t][person].l).map(p => v.conj[t][p].l);
     const othS = oth.map(skelS), othL = oth.map(skel);
     return (typed, ans) => {
+      const pm = String(typed).match(PRON_RE);
+      if (pm && skel(pm[1]) !== skel(PERS[person].l) && !(person === 'huma' && /^hum/.test(skel(pm[1])))) return false;   // mauvais pronom
       const raw = String(typed).replace(PRON_RE, ''), a = skelS(raw), b = skelS(ans);
       if (!a) return false; if (a === b) return 'exact';
       if (othS.includes(a)) return false;
@@ -2010,13 +2024,12 @@
     return traps.flatMap(tk).filter(t => !goodToks.has(t)).some(t => toks.includes(t));
   }
   const PRON_AR = { ana: 'انا', inta: 'انت', inti: 'انتي', huwa: 'هو', hiya: 'هي', i7na: 'احنا', intu: 'انتو', huma: 'هما' };
-  function renderConjW(v, t, person) {
+  function renderConjW(v, t, person, fr) {
     const f = v.conj[t][person];
     write({
-      id: `${v.id}-${t}-${person}`, verb: v.id, tag: 'Conjugaison · ' + TENSES[t], mistake: { kind: 7, id: v.id, tense: t, person },
-      prompt: `<div class="label">Le verbe</div><div class="src lat">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${DB.arabic && v.eg.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div></div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>
-        <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
-      ask: 'Écris la forme du Caire',
+      id: `${v.id}-${t}-${person}`, verb: v.id, tag: (fr ? 'Français → Caire · ' : 'Conjugaison · ') + TENSES[t], mistake: Object.assign({ kind: 7, id: v.id, tense: t, person }, fr ? { fr: true } : {}),
+      prompt: conjPrompt(v, t, person, fr),
+      ask: fr ? 'Écris-le au Caire (le pronom est facultatif)' : 'Écris la forme du Caire',
       fields: [{ answer: f.l, judge: conjJudge(v, t, person), ph: t === 'pres' ? 'ex. bitiktib' : t === 'fut' ? 'ex. 7aktib' : 'ex. katabt' }],
       // à l'oral seulement si aucune autre personne ne s'écrit pareil en arabe (sinon : clavier)
       // si une autre personne s'écrit pareil en arabe (ana/inta/hiya katabt…), on fait dire le pronom avec le verbe
@@ -2025,7 +2038,7 @@
             others: Object.keys(PERS).filter(p => p !== person && skel(v.conj[t][p].l) !== skel(f.l)).map(p => PRON_AR[p] + ' ' + v.conj[t][p].ar) }
         : { targets: [f.ar], strict: true, others: Object.keys(PERS).filter(p => p !== person && skel(v.conj[t][p].l) !== skel(f.l)).map(p => v.conj[t][p].ar) },
       say: () => speak(f.ar, 'ar-EG', true),
-      feedback: () => `<div class="eg strong">${esc(PERS[person].l)} ${esc(f.l)}</div>${ar(f.ar, 'ar-EG')}<div class="label">Tout le ${esc(TENSES[t])}</div>${conjTable(v, t, person)}`
+      feedback: () => conjAnswer(v, t, person, fr)
     });
   }
   function renderSayW(n) {
@@ -2258,7 +2271,7 @@
     const stats = [['🔥', S.best, 'combo max'], ['⚡', fastN, 'éclair < 5 s'], ['🏃', quickN, 'rapides < 10 s'], ['⏱', T.length ? fmtS(avg) : '—', 'temps moyen'], ['🚀', rec != null ? fmtS(rec) : '—', 'record'], ['📚', sv.length ? `${svOk}/${sv.length}` : n, sv.length ? 'mots réussis' : 'questions']];
     const confetti = ratio >= 0.7 ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 30 }, (_, k) => `<i style="left:${(k * 29) % 100}%;animation-delay:${(k % 10) * 0.12}s;--r:${(k * 47) % 360}deg;background:${['#E2B656', '#B4472A', '#1F4E5F', '#F3D58A'][k % 4]}"></i>`).join('')}</div>` : '';
     const savedHtml = '';
-    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l + ' → ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
+    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return (m.fr && window.FR_CONJ && window.FR_CONJ[q.id] ? '« ' + window.FR_CONJ[q.id][m.tense][m.person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '') + ' »' : q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l) + ' → ' + PERS[m.person].l + ' ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     app.className = 'shell';
     app.innerHTML = `${confetti}<div class="body"><section class="card end">${starsMsg}
         <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
