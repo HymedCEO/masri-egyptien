@@ -1233,3 +1233,4 @@ button.epn{background:var(--gold);border-color:var(--gold);color:#2b2118}
 .fxrx.full .fxav{width:104px;height:140px}
 .fxdrag-b{white-space:normal;width:max-content;max-width:60vw;text-align:center}
 .fxlv-q,.fxtk .pb,.tk-sig em{overflow-wrap:anywhere}
+.fxrx.shoulders .fxav{width:110px;height:110px;animation:fxpop .45s cubic-bezier(.3,1.6,.5,1)}

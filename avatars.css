@@ -193,3 +193,15 @@ svg.av-bust { overflow: hidden; }
   .av-sad .av-head { transform: translateY(3px) rotate(4deg); }
   @keyframes av-fade { from { opacity: 0; } to { opacity: 1; } }
 }
+
+/* Danse des épaules : les épaules montent et descendent en alternance, la tête suit à contretemps */
+.av-shoulders .av-torso, .av-shoulders.av .av-torso { transform-origin: 100px 190px; animation: av-shoulders .34s ease-in-out infinite; }
+.av-shoulders .av-body, .av-shoulders.av .av-body { transform-origin: 100px 200px; animation: av-shoulders-body .68s ease-in-out infinite; }
+.av-shoulders .av-head, .av-shoulders.av .av-head { transform-origin: 100px 150px; animation: av-shoulders-head .34s ease-in-out infinite; }
+.av-shoulders [class^="av-arm-"] { animation: av-shoulders-arm .34s ease-in-out infinite; }
+.av-shoulders .av-arm-r { animation-delay: -.17s; }
+@keyframes av-shoulders { 0%, 100% { transform: rotate(-7deg) translateY(-3px); } 50% { transform: rotate(7deg) translateY(-3px); } }
+@keyframes av-shoulders-body { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-4px); } }
+@keyframes av-shoulders-head { 0%, 100% { transform: rotate(6deg) translateX(3px); } 50% { transform: rotate(-6deg) translateX(-3px); } }
+@keyframes av-shoulders-arm { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .av-shoulders * { animation: none !important; } }

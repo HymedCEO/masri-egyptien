@@ -70,7 +70,7 @@
     if (document.querySelector('.fxrun')) return;
     if (rx) rx.remove();
     const el = document.createElement('div'); el.className = 'fxrx ' + (d.anim || 'pop') + (d.side === 'left' ? ' left' : '') + (d.full ? ' full' : '');
-    el.innerHTML = av(d.lang, d.mood, !!d.full, d.anim === 'enter-dance' ? 'av-dance' : 'av-pop') + (d.text ? `<div class="fxrx-b">${esc(d.text)}</div>` : '');
+    el.innerHTML = av(d.lang, d.mood, !!d.full, d.anim === 'enter-dance' ? 'av-dance' : d.anim === 'shoulders' ? 'av-shoulders' : 'av-pop') + (d.text ? `<div class="fxrx-b">${esc(d.text)}</div>` : '');
     document.body.appendChild(el); rx = el;
     setTimeout(() => { el.classList.add('bye'); setTimeout(() => el.remove(), 500); }, (d.ms || 2600) * 1.4);
   }
