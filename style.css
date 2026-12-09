@@ -1222,3 +1222,4 @@ button.epn{background:var(--gold);border-color:var(--gold);color:#2b2118}
 .hearbox.calcq{padding:6px 12px;gap:10px}
 .hearbox.calcq .spk.big{width:52px;height:52px;font-size:22px}
 .hearbox.calcq .price.sm{font-size:30px}
+.fxrun-t{white-space:normal;width:max-content;max-width:86vw;text-align:center}

@@ -83,6 +83,9 @@
     for (const k of Object.keys(b.speed || {})) { const x = (a.speed || {})[k], y = b.speed[k]; if (x && y && (y.n || 0) > (x.n || 0)) m.speed[k] = y; }
     m.last = Object.assign({}, b.last, a.last);
     for (const k of Object.keys(b.last || {})) m.last[k] = Math.max((a.last || {})[k] || 0, b.last[k] || 0);
+    // les dernières séries jouées (pour montrer à l'autre ce qu'on a fait) : union par date, les 8 plus récentes
+    const rs = new Map(); [].concat(a.runs || [], b.runs || []).forEach(x => { if (x && +x.t) rs.set(+x.t, x); });
+    m.runs = Array.from(rs.values()).sort((x, y) => x.t - y.t).slice(-8);
     m.updated = Math.max(a.updated || 0, b.updated || 0);
     return m;
   }
@@ -900,7 +903,7 @@
       const cx = document.getElementById('ctax'); if (cx) cx.onclick = cancelSeries;
       document.getElementById('war').onclick = warSheet;
       document.getElementById('lvlb').onclick = levelLadder;
-      drawBoardLine();
+      setTimeout(rivalNews, 2600); drawBoardLine().then(() => setTimeout(rivalNews, 2600));
     } else if (tab === 'sit') {
       app.querySelectorAll('.stp').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!stepUnlocked(k)) return toast(`Valide d'abord l'étape ${k} pour ouvrir celle-ci.`); startStep(k); });
     } else if (tab === 'scores') {
@@ -1450,6 +1453,23 @@
     const pos = r ? Math.round(50 - Math.max(-42, Math.min(42, (p.xp - r.xp) / Math.max(1, p.xp + r.xp) * 100))) : 50, prev = DB.warPos;
     DB.warPos = pos; save();
     return fx.episode(Object.assign(e, { prevPos: prev, lang: p.lang, rivalLang: otherLang(p.lang), meName: p.name, meXp: p.xp, rivalName: r ? r.name : null, rivalXp: r ? r.xp : 0 }));
+  }
+  // Ce que l'autre a fait depuis ta dernière visite : il ou elle traverse l'écran avec son drapeau, boit le thé ou fait le facepalm
+  function rivalNews() {
+    const p = P(), fx = FX(); if (!p || !fx || S || !app.querySelector('.tabbar')) return;
+    const rp = Object.values(DB.profiles || {}).find(x => x.id !== p.id && x.lang && x.lang !== p.lang); if (!rp) return;
+    DB.seenRuns = DB.seenRuns || {}; const seen = +DB.seenRuns[rp.id] || 0;
+    const fresh = (rp.runs || []).filter(x => +x.t > seen && +x.n > 0);
+    if (!seen) { DB.seenRuns[rp.id] = Date.now(); save(); return; }   // première fois : on ne rejoue pas l'historique
+    if (!fresh.length) return;
+    DB.seenRuns[rp.id] = Math.max(...fresh.map(x => +x.t)); save();
+    const last = fresh[fresh.length - 1], sc = Math.min(+last.s || 0, +last.n), nn = +last.n, r = sc / nn, xp = fresh.reduce((a, x) => a + (+x.x || 0), 0);
+    const ol = rp.lang, F = rp.g === 'f' ? 'e' : '', overtook = rp.xp > p.xp && rp.xp - xp <= p.xp;
+    const T = (k, ...a) => pickR(a);
+    if (overtook) return fx.pose({ lang: ol, mood: 'couscous', text: `Pendant ton absence, je suis passé${F} devant ! Le couscous est à moi 🥘`, ms: 3200 });
+    if (r >= 0.8) return fx.runAcross({ lang: ol, mood: 'court', rtl: true, text: T(0, `${sc}/${nn} pendant que tu dormais 😏`, `+${xp} XP sans toi ! Yallaaa 🏃`, `${rp.name} : ${sc}/${nn}. À ton tour !`), ms: 2800 });
+    if (r >= 0.5) return fx.pose({ lang: ol, mood: 'the', text: `${sc}/${nn}. Tranquille, je prends le thé ☕`, ms: 3000 });
+    return fx.pose({ lang: ol, mood: 'facepalm', text: T(0, `J'ai fait ${sc}/${nn}… on n'en parle pas 🤐`, `${sc}/${nn}. Ne dis rien. Rien.`), ms: 3000 });
   }
   function warBar(p) {
     const r = rival(), n = p.saga || 0, tot = SAGA().length || 30, F = { dz: '🇩🇿', ma: '🇲🇦' };
@@ -2652,6 +2672,7 @@
     if (!p.daily || p.daily.day !== dayN()) p.daily = { day: dayN(), n: 0 }; p.daily.n++;
     p.updated = Date.now(); DB.session = null; DB.dirty = true; save(); push(0);
     const lvUp = levelOf(p.xp) > before;
+    p.runs = (p.runs || []).concat({ s: S.score, n, c: S.best || 0, t: Date.now(), x: S.xp }).slice(-8); save();
     const msg = lol(pool('end', ratio === 1 ? 'perfect' : ratio >= 0.7 ? 'good' : ratio >= 0.4 ? 'mid' : 'low'));
     // La guerre du couscous : un épisode par série terminée
     const SAGA = (window.BLAGUES && window.BLAGUES.saga) || [], ep = p.saga || 0;
