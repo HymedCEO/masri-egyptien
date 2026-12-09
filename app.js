@@ -659,6 +659,8 @@
   const TABS = [['dash', '🏠', 'Accueil'], ['sit', '🧭', 'Situations'], ['scores', '🏆', 'Scores'], ['me', '⚙️', 'Réglages']];
   const tabbar = cur => `<nav class="tabbar">${TABS.map(([id, i, t]) => `<button class="tab ${id === cur ? 'on' : ''}" data-tab="${id}"><i>${i}</i>${t}</button>`).join('')}</nav>`;
   const hasResume = p => DB.session && DB.session.pid === p.id && DB.session.i < DB.session.items.length;
+  const conjKnown = () => Object.entries(P().progress).filter(([k, r]) => /-(pres|past|fut)-/.test(k) && r && r.ok > r.ko).length;
+  const conjFast = () => Object.entries(P().speed || {}).filter(([k, r]) => /-(pres|past|fut)-/.test(k) && r && r.lastOk && r.last < 5).length;
   const conjMastered = () => Object.keys(P().progress).filter(k => /-(pres|past|fut)-/.test(k) && isMastered(k)).length;
   const masteredOf = list => list.filter(x => isMastered(x.id)).length;
   const ring = (n, tot) => { const pct = tot ? Math.round(n / tot * 100) : 0; return `<div class="ring" style="--p:${pct}"><span>${pct}%</span></div>`; };
@@ -789,14 +791,14 @@
       const nu = nextUp(p), mv = masteredOf(VOC()), mb = masteredOf(VERB()), mc = conjMastered();
       const knownOf = list => list.filter(x => { const c = srsGet(x.id); return c && c.box >= 1; }).length;
       const fastOf = list => list.filter(x => { const sp = (p.speed || {})[x.id]; return sp && sp.lastOk && sp.last < 5; }).length;
-      const stat = (n, tot, u, k, f) => `<span class="act-s">${ring(k == null ? n : k, tot)}<small>${k == null ? `${n}/${tot} ${u}` : `<b>${k}</b>/${tot} ${u} connus<br>${n} maîtrisé${n > 1 ? 's' : ''} · ${f || 0} ⚡`}</small></span>`;
+      const stat = (n, tot, u, k, f) => `<span class="act-s">${ring(k == null ? n : k, tot)}<small>${k == null ? `${n}/${tot} ${u}` : `<b>${k}</b>/${tot} ${u} ${u === 'formes' ? 'connues' : 'connus'}<br>${n} maîtrisé${u === 'formes' ? 'e' : ''}${n > 1 ? 's' : ''} · ${f || 0} ⚡`}</small></span>`;
       body = `<section class="card stats">
           <button class="lvl" id="lvlb"><span class="lvl-n">Niv. ${lv + 1}</span><div class="meter"><span style="width:${pct}%"></span></div><span class="xp">${next ? `${p.xp - cur}<small>/${next - cur} XP</small>` : `${p.xp} XP`}</span></button>
           <div class="lvl-next"><em>${next ? `Encore <b>${next - p.xp} XP</b> pour devenir « ${esc(TITLES[p.g === 'f' ? 'f' : 'm'][lv + 1])} »` : 'Niveau maximum : tu es Cairote pour de bon !'}</em><span>›</span></div>
           <div class="kpis"><div><b>🔥 ${streakOf(p)}</b><span>jour${streakOf(p) > 1 ? 's' : ''}</span></div><div><b>⭐ ${totalStars(p)}</b><span>étoiles</span></div><div><b>🏅 ${p.badges.length}</b><span>badges</span></div></div>
         </section>
         <div class="ctaw"><button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>${hasResume(p) ? '<button class="ctax" id="ctax" aria-label="Annuler la série en cours">✕</button>' : ''}</div>
-        <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC()), fastOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB()), fastOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes'))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
+        <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC()), fastOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB()), fastOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes', conjKnown(), conjFast()))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
         <div class="minirow"><button class="mixbtn act" data-act="mix">🎲 <b>Tout mélangé</b></button><button class="boardline" id="bl">🏆 <span id="blt">Classement…</span></button></div>`;
     } else if (tab === 'sit') {
       body = `<div class="tab-h"><h2>Mise en situation</h2><p class="muted">Quand tu connais les mots et les verbes, passe aux phrases.</p></div>
@@ -1362,6 +1364,12 @@
     p.srs[id] = c; save();
     if (S) { S.saved = S.saved || {}; S.saved[id] = c.box; }
   }
+  // Une conjugaison juste prouve qu'on connaît le verbe : il compte comme « connu » (sans le faire monter plus haut)
+  function verbCredit(cfg, ok) {
+    if (!ok || !cfg.verb) return;
+    const c = (P().srs || {})[cfg.verb];
+    if (!c || c.box === 0) srsUpdate(cfg.verb, 'qcm', true);
+  }
   // Ligne qui confirme l'enregistrement après chaque réponse
   function srsLine(id) {
     const c = (P().srs || {})[id]; if (!c) return '';
@@ -1450,7 +1458,7 @@
     const done = (k, idk) => {
       if (S.answered) return; S.answered = true; stopTimer();
       const o = k == null ? null : opts[k], ok = !!(o && o.ok);
-      if (cfg.srs) srsUpdate(cfg.srs, 'qcm', ok);
+      if (cfg.srs) srsUpdate(cfg.srs, 'qcm', ok); verbCredit(cfg, ok);
       let g = answer(cfg.id, ok, true);
       if (!ok) S.mistakes.push(cfg.mistake);
       app.querySelectorAll('.opt').forEach((el, i) => { el.classList.add('done'); if (opts[i].ok) el.classList.add('good'); else if (i === k) el.classList.add('bad'); });
@@ -1498,7 +1506,7 @@
     const f = v.conj[t][person];
     const others = shuffle(Object.keys(PERS).filter(p => p !== person && v.conj[t][p].l !== f.l)).slice(0, 3).map(p => v.conj[t][p]);
     quick({
-      id: `${v.id}-${t}-${person}`, tag: 'Conjugaison · ' + TENSES[t], seconds: 20, mistake: { kind: 7, id: v.id, tense: t, person },
+      id: `${v.id}-${t}-${person}`, verb: v.id, tag: 'Conjugaison · ' + TENSES[t], seconds: 20, mistake: { kind: 7, id: v.id, tense: t, person },
       prompt: `<div class="label">Le verbe</div><div class="src lat">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${DB.arabic && v.eg.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div></div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>
         <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
       ask: 'Quelle forme ?',
@@ -1820,7 +1828,7 @@
       if (t && t.start) { S.qStart = Math.min(S.qStart || t.start, t.start); S.qEnd = Math.max(t.last || Date.now(), S.qStart + 200); }
       const ok = !!res.r;
       try { navigator.vibrate && navigator.vibrate(ok ? 25 : [30, 60, 30]); } catch (e) {}
-      if (cfg.srs) srsUpdate(cfg.srs, 'write', ok);
+      if (cfg.srs) srsUpdate(cfg.srs, 'write', ok); verbCredit(cfg, ok);
       if (cfg.onDone) cfg.onDone(ok);
       const g = answer(cfg.id, ok, true); S.qEnd = null;
       if (!ok) S.mistakes.push(cfg.mistake);
@@ -1933,7 +1941,7 @@
       const vals = ins.map(x => x.value.trim());
       const res = cfg.fields.map((f, i) => skip ? false : (f.judge || judge)(vals[i], f.answer));
       const ok = res.every(Boolean);
-      if (cfg.srs) srsUpdate(cfg.srs, 'write', ok);
+      if (cfg.srs) srsUpdate(cfg.srs, 'write', ok); verbCredit(cfg, ok);
       if (cfg.onDone) cfg.onDone(ok);
       const g = answer(cfg.id, ok, true);
       if (!ok) S.mistakes.push(cfg.mistake);
@@ -2005,7 +2013,7 @@
   function renderConjW(v, t, person) {
     const f = v.conj[t][person];
     write({
-      id: `${v.id}-${t}-${person}`, tag: 'Conjugaison · ' + TENSES[t], mistake: { kind: 7, id: v.id, tense: t, person },
+      id: `${v.id}-${t}-${person}`, verb: v.id, tag: 'Conjugaison · ' + TENSES[t], mistake: { kind: 7, id: v.id, tense: t, person },
       prompt: `<div class="label">Le verbe</div><div class="src lat">${esc(v.eg.past)} · ${esc(v.eg.pres)}</div>${DB.arabic && v.eg.pastAr ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(v.eg.pastAr)} · ${esc(v.eg.presAr)}</div></div>` : ''}<div class="fr">« ${esc(v.fr)} »</div>
         <div class="conjask"><span>${esc(TENSES[t])}</span><b>${esc(PERS[person].l)}</b><small>${esc(PERS[person].fr)}</small></div>`,
       ask: 'Écris la forme du Caire',
