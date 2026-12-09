@@ -862,3 +862,20 @@ html[data-theme=dark] .band .gain{color:#3B2A0C}
 .ladmore{margin:4px 0;font-size:12px;text-align:center}
 /* Échelle des 30 niveaux : liste qui défile, centrée sur le niveau en cours */
 .ladder{max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px;border-radius:12px}
+/* Pavé numérique de l'app */
+.numin.active{border-color:var(--nile);box-shadow:0 0 0 3px color-mix(in srgb,var(--nile) 18%,transparent);caret-color:transparent}
+.numin.active:placeholder-shown{animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{border-color:color-mix(in srgb,var(--nile) 40%,transparent)}}
+.npad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.nk{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 22px/1 system-ui,-apple-system,Roboto,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nk:active{background:var(--sand);transform:scale(.97)}
+.nk-del{font-size:20px;color:var(--muted)}
+.answered .npad{display:none}
+/* Clavier ouvert : on garde l'essentiel (question, champ, boutons) au-dessus du clavier */
+html.kbopen main#app.shell{height:var(--appH)}
+html.kbopen .card.q .tag,html.kbopen .whint,html.kbopen .qinfo,html.kbopen .card.q .fr,html.kbopen .wfield label small{display:none}
+html.kbopen .card.q{padding-top:8px;padding-bottom:8px}
+html.kbopen .qfocus{padding:6px 8px}
+html.kbopen .qbig{font-size:24px}
+html.kbopen .card.q .label{margin:2px 0}
+html.kbopen .topbar{padding-top:4px;padding-bottom:4px}

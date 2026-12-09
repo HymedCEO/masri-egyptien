@@ -975,11 +975,30 @@
     return `<div class="label">Tes repères${lv && lv < 4 ? ' · ' + CONV_LV[lv].replace(/^Repères \d · /, '') : ''}</div><table class="mtable anch">${eur}${egp}</table>`;
   }
   const numIn = v => parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+  // Pavé numérique de l'app : pas de clavier du téléphone, l'écran ne bouge pas, et on peut taper tout de suite
+  const padHtml = dec => `<div class="npad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', dec ? ',' : '', '0', '⌫'].map(k => k ? `<button type="button" class="nk${k === '⌫' ? ' nk-del' : ''}" data-k="${k}">${k}</button>` : '<span></span>').join('')}</div>`;
+  function bindPad(inp, go) {
+    inp.readOnly = true; inp.setAttribute('inputmode', 'none'); inp.classList.add('active');
+    const press = k => {
+      if (S.answered) return;
+      let v = inp.value;
+      if (k === '⌫') v = v.slice(0, -1);
+      else if (k === ',') { if (!v.includes(',')) v = (v || '0') + ','; }
+      else if (v.replace(/\D/g, '').length < 7) v += k;
+      inp.value = v; try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+    };
+    app.querySelectorAll('.nk').forEach(b => b.onclick = () => press(b.dataset.k));
+    const onKey = e => {
+      if (S.answered || !document.body.contains(inp)) return removeEventListener('keydown', onKey);
+      if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('⌫'); else if (e.key === ',' || e.key === '.') press(','); else if (e.key === 'Enter') go(false);
+    };
+    addEventListener('keydown', onKey);
+  }
   function convRun(cfg) {
     S.answered = false;
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">Convertir · ${esc(cfg.tag)}</div>${cfg.prompt}
-      <input class="numin" id="num" type="text" inputmode="decimal" placeholder="${esc(cfg.ph)}" autocomplete="off">${voiceOn() ? '<p class="muted numhint">⌨️ Ici, on répond en chiffres : c\'est un calcul, pas de micro.</p>' : ''}
-      <p class="muted whint">À peu près suffit (12 % près). Astuce : 1 € ≈ 60 £E.</p>
+      <input class="numin" id="num" type="text" placeholder="${esc(cfg.ph)}" autocomplete="off">
+      <p class="muted whint">À peu près suffit (12 % près). Astuce : 1 € ≈ 60 £E.</p>${padHtml(true)}
       <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn primary" id="check">Vérifier</button></div></section></div><div id="fb"></div>`;
     if (cfg.autoplay) setTimeout(cfg.autoplay, 300);
     const inp = document.getElementById('num');
@@ -999,7 +1018,7 @@
     };
     document.getElementById('check').onclick = () => go(false);
     document.getElementById('wskip').onclick = () => go(true);
-    inp.onkeydown = e => { if (e.key === 'Enter') go(false); };
+    bindPad(inp, go);
   }
   // Le vendeur annonce un prix en livres : combien en euros ?
   function renderConvE(n, oral, lvl) {
@@ -1323,7 +1342,7 @@
         <div class="label">Le vendeur annonce son prix. Combien ça fait ?</div>
         <div class="hearbox"><button class="spk big" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button>
           <div><div class="src lat">${esc(s.lat)}</div>${DB.arabic ? `<div class="ar" dir="rtl">${esc(s.ar)}</div>` : ''}</div></div>
-        <input class="numin" id="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Tape le prix en chiffres" autocomplete="off">${voiceOn() ? '<p class="muted numhint">⌨️ Ici, tu écoutes et tu tapes le prix entendu en chiffres.</p>' : ''}
+        <input class="numin" id="num" type="text" placeholder="Le prix en chiffres" autocomplete="off">${padHtml(false)}
         <button class="btn primary" id="check">Vérifier</button></section></div><div id="fb"></div>`;
     setTimeout(() => speakTokens(s.tokens, true), 300);
     const inp = document.getElementById('num');
@@ -1340,8 +1359,8 @@
         ${priceExplain(n)}`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       inp.blur(); bindSpeak(fb); persist(); nextBtn();
     };
+    bindPad(inp, go);
     document.getElementById('check').onclick = go;
-    inp.onkeydown = e => { if (e.key === 'Enter') go(); };
   }
   function priceRun(ok) { S.priceRun = ok ? (S.priceRun || 0) + 1 : 0; if (S.priceRun >= 10) addBadge(P(), 'money'); }
 
@@ -2315,14 +2334,28 @@
   }
 
   // ================= Mise à l'échelle : l'interface est dessinée pour 375 × 740 et s'adapte à l'écran réel =================
+  // Clavier du téléphone ouvert : on garde l'échelle, on réduit la hauteur utile à ce qui reste au-dessus du clavier
+  let fullH = innerHeight;
   function fit() {
-    const a = document.activeElement; if (a && a.tagName === 'INPUT' && document.documentElement.style.getPropertyValue('--z')) return;
+    const r0 = document.documentElement.style, vv = window.visualViewport, a = document.activeElement;
+    const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && !a.readOnly;
+    const H0 = Math.round(vv ? vv.height : innerHeight);
+    if (typing && r0.getPropertyValue('--z')) {
+      const z = parseFloat(r0.getPropertyValue('--z')) || 1, kb = fullH - H0 > 120;
+      r0.setProperty('--appH', (H0 / z).toFixed(1) + 'px'); document.documentElement.classList.toggle('kbopen', kb);
+      if (vv) window.scrollTo(0, 0);
+      if (kb) setTimeout(() => { try { a.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60);
+      return;
+    }
+    document.documentElement.classList.remove('kbopen'); fullH = Math.max(H0, innerHeight);
     const W = innerWidth, H = innerHeight;
     const z = Math.max(0.7, Math.min(1.3, W / 375, H / 740));
     const r = document.documentElement.style;
     r.setProperty('--z', z.toFixed(4)); r.setProperty('--appH', (H / z).toFixed(1) + 'px');
   }
   applyDisplay(); fit(); addEventListener('resize', fit); addEventListener('focusout', () => setTimeout(fit, 300));
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  addEventListener('focusin', () => setTimeout(fit, 350));
 
   // ================= Tirer vers le bas pour actualiser (l'écran est fixe, le geste natif ne marche plus) =================
   (function pullToRefresh() {
