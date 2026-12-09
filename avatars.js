@@ -3,7 +3,7 @@
  * SVG inline généré par code, sans dépendance ni ressource externe.
  *
  *   AVATARS.svg(who, mood, opts) -> chaîne <svg>
- *     who  : 'hymed' | 'myriam'
+ *     who  : 'hymed' | 'myriam' | 'vendeur' (le vendeur du souk cairote)
  *     mood : une des AVATARS.moods (défaut 'neutre')
  *     opts : { full: bool  (corps entier ; sinon buste),
  *              cls: 'av-dance av-blink'  (classes ajoutées à la racine),
@@ -31,6 +31,11 @@
       skin: '#f6d8bd', skinSh: '#e5b896', hair: '#2b1d16', hairHi: '#6a4a36',
       lip: '#b25e52', blush: '#f08c78', iris: '#5b3520'
     },
+    vendeur: { // vendeur du souk du Caire, la cinquantaine, sympathique et rusé
+      name: 'Le vendeur',
+      skin: '#e2ae82', skinSh: '#c48c60', hair: '#2e2621', hairHi: '#9d958c', browW: 6.6,
+      lip: '#a8564a', blush: '#e58670', iris: '#4a2c1a'
+    },
     myriam: {
       name: 'Myriam',
       skin: '#d8a072', skinSh: '#b97f50', hair: '#24140c', hairHi: '#5e3824', caramel: '#c58a4e',
@@ -40,12 +45,17 @@
 
   var MOODS = ['neutre', 'content', 'fier', 'triste', 'moqueur', 'danse', 'surpris', 'concentre',
     // poses drôles (pensées pour le corps entier ; en buste, repli sur l'expression la plus proche)
-    'court', 'couscous', 'the', 'boude', 'facepalm', 'dort'];
+    'court', 'couscous', 'the', 'boude', 'facepalm', 'dort',
+    // humeurs du vendeur (marchent aussi pour Hymed et Myriam)
+    'accueil', 'vend', 'choque', 'pleure', 'presse', 'accepte', 'rappelle'];
+  var VENDEUR_MOODS = ['accueil', 'vend', 'choque', 'pleure', 'presse', 'accepte', 'rappelle'];
   // expression du visage utilisée par chaque pose
-  var FACE = { court: 'fier', couscous: 'content', the: 'concentre', facepalm: 'triste' };
+  var FACE = { court: 'fier', couscous: 'content', the: 'concentre', facepalm: 'triste',
+    accueil: 'content', vend: 'moqueur', choque: 'surpris', pleure: 'triste', presse: 'presse', accepte: 'fier', rappelle: 'crie' };
   var LABELS = {
     neutre: 'neutre', content: 'content', fier: 'fier', triste: 'triste',
     moqueur: 'moqueur', danse: 'danse', surpris: 'surpris', concentre: 'concentré',
+    accueil: 'accueille', vend: 'vante sa marchandise', choque: 'choqué', pleure: 'pleure (pour de faux)', presse: 'pressé', accepte: 'accepte', rappelle: 'rappelle le client',
     court: 'court avec son drapeau', couscous: 'porte le couscous', the: 'verse le thé', boude: 'boude', facepalm: 'désespéré', dort: 'dort'
   };
 
@@ -112,6 +122,19 @@
       '<path d="M43 2 C45 -8 45 -18 44 -26 L40 -22 C40 -12 40 -4 40 4 Z" fill="' + c.hairHi + '" opacity=".45"/></g>';
   }
 
+  // Vendeur : cheveux courts poivre et sel sur les côtés, petite calotte (ṭa'iya) blanche brodée
+  function taqiya(c) {
+    var s = '<path d="M-42 6 C-44 -6 -43 -16 -40 -24 L-35 -22 C-37 -12 -37 -2 -38 8 Z" fill="' + c.hair + '"' + SW + '/>' +
+      '<path d="M42 6 C44 -6 43 -16 40 -24 L35 -22 C37 -12 37 -2 38 8 Z" fill="' + c.hair + '"' + SW + '/>' +
+      line('M-40 -16 l2 6 M40 -16 l-2 6', c.hairHi, 1.6) +
+      '<path d="M-40 -24 C-40 -58 40 -58 40 -24 Q0 -32 -40 -24 Z" fill="#fbf8f1"' + SW + '/>' +
+      '<path d="M-38 -27 Q0 -35 38 -27" fill="none" stroke="#c9bfa9" stroke-width="3"/>' +
+      '<path d="M-30 -36 Q0 -44 30 -36" fill="none" stroke="#c9bfa9" stroke-width="1.4" stroke-dasharray="2 3"/>' +
+      '<path d="M-24 -46 Q0 -52 24 -46" fill="none" stroke="#c9bfa9" stroke-width="1.4" stroke-dasharray="2 3"/>' +
+      '<ellipse cx="-14" cy="-46" rx="8" ry="3.4" fill="#fff" opacity=".7"/>';
+    return s;
+  }
+
   function chechia() {
     return '<path d="M-38 -34 L-33 -70 Q0 -80 33 -70 L38 -34 Q0 -44 -38 -34 Z" fill="#b8282e"' + SW + '/>' +
       '<path d="M-33 -70 Q0 -80 33 -70 L34 -64 Q0 -73 -34 -64 Z" fill="#d23a3f"/>' + line('M-36 -46 Q0 -55 36 -46', '#8e1b22', 3);
@@ -151,6 +174,8 @@
           line('M8 4 L24 4', '#22160f', 3.4) + '<path d="M10 4.5 A6 4.5 0 0 0 22 4.5 Z" fill="#22160f"/>';
       case 'dort':
         return line('M-24 4 Q-16 10 -8 4', '#22160f', 3.4) + line('M8 4 Q16 10 24 4', '#22160f', 3.4);
+      case 'presse': // regarde sa montre, en bas à gauche
+        return eyeOpen(L - 2.5, y + 2.5, c, isF, true) + eyeOpen(R - 2.5, y + 2.5, c, isF, true);
       default:
         return eyeOpen(L, y, c, isF) + eyeOpen(R, y, c, isF);
     }
@@ -167,9 +192,11 @@
       surpris: ['M-25 -16 Q-17 -25 -8 -19', 'M8 -19 Q17 -25 25 -16'],
       concentre: ['M-25 -14 Q-16 -12 -8 -7', 'M8 -7 Q16 -12 25 -14'],
       boude: ['M-25 -15 Q-16 -13 -8 -8', 'M8 -8 Q16 -13 25 -15'],
-      dort: ['M-25 -9 Q-17 -12 -8 -10', 'M8 -10 Q17 -12 25 -9']
+      dort: ['M-25 -9 Q-17 -12 -8 -10', 'M8 -10 Q17 -12 25 -9'],
+      presse: ['M-25 -14 Q-16 -12 -8 -8', 'M8 -8 Q16 -12 25 -14'],
+      crie: ['M-25 -16 Q-17 -25 -8 -19', 'M8 -19 Q17 -25 25 -16']
     }[mood];
-    var w = isF ? 3.6 : 4.8, out = line(b[0], c.hair, w) + line(b[1], c.hair, w) +
+    var w = c.browW || (isF ? 3.6 : 4.8), out = line(b[0], c.hair, w) + line(b[1], c.hair, w) +
       '<g opacity=".55">' + line(b[0], c.hairHi, 1) + line(b[1], c.hairHi, 1) + '</g>';
     return isF ? '<g transform="translate(0 -3)">' + out + '</g>' : out;
   }
@@ -194,6 +221,10 @@
         return '<ellipse cx="0" cy="28" rx="7" ry="9" fill="' + dark + '" stroke="' + INK + '" stroke-width="2"/>';
       case 'boude': // moue
         return '<path d="M-7 29 Q0 22 7 29 Q0 27 -7 29 Z" fill="' + c.lip + '" stroke="' + INK + '" stroke-width="1.6"/>';
+      case 'crie': // « reviens ! »
+        return '<path d="M-13 18 Q0 16 13 18 Q12 38 0 40 Q-12 38 -13 18 Z" fill="#6b1f1a" stroke="' + INK + '" stroke-width="2"/><ellipse cx="0" cy="33" rx="6" ry="3.4" fill="#e2727a"/>';
+      case 'presse':
+        return line('M-10 27 Q0 25 10 28', c.lip, 3.2) + line('M10 28 l2.5 1.5', c.lip, 2.4);
       case 'dort':
         return '<ellipse cx="0" cy="28" rx="3.6" ry="3" fill="' + dark + '" stroke="' + INK + '" stroke-width="1.6"/>';
       case 'concentre':
@@ -234,7 +265,7 @@
   }
 
   function headFront(who, pose, c, opts) {
-    var isF = who === 'myriam', mood = FACE[pose] || pose;
+    var isF = who === 'myriam', isV = who === 'vendeur', mood = FACE[pose] || pose;
     var s = '', turn = pose === 'boude' ? 7 : 0, sh = turn ? '<g transform="translate(' + turn + ' -2)">' : '';
     if (!isF) { // oreilles
       s += '<circle cx="-42" cy="5" r="8.5" fill="' + c.skin + '"' + SW + '/><circle cx="42" cy="5" r="8.5" fill="' + c.skin + '"' + SW + '/>' +
@@ -246,16 +277,25 @@
     // ombre douce (un ton) sur le côté du visage et reflet sur le front
     s += sh + '<path d="M24 -44 C40 -32 44 -8 40 14 C36 34 22 46 4 48 C24 38 33 22 34 0 C35 -20 32 -34 24 -44 Z" fill="' + c.skinSh + '" opacity=".45"/>' +
       '<ellipse cx="-12" cy="-34" rx="11" ry="6" fill="#fff" opacity=".22"/>';
-    if (!isF) { // barbe courte bien fournie, avec moustache
+    if (isV) { // rides d'expression (la cinquantaine) et joues rondes
+      s += line('M-14 -30 Q0 -34 14 -30 M-10 -24 Q0 -27 10 -24', c.skinSh, 1.6) + line('M-36 0 l-4 -3 M-36 5 l-4 1 M36 0 l4 -3 M36 5 l4 1', c.skinSh, 1.5) +
+        line('M-15 14 Q-22 22 -20 32 M15 14 Q22 22 20 32', c.skinSh, 1.8);
+    }
+    if (who === 'hymed') { // barbe courte bien fournie, avec moustache
       s += '<path d="M-41.5 4 C-41 30 -24 52 0 52 C24 52 41 30 41.5 4 C39 16 32 22 22 24 C16 25 13 27 12 31 C11 35 7 37 0 37 C-7 37 -11 35 -12 31 C-13 27 -16 25 -22 24 C-32 22 -39 16 -41.5 4 Z" fill="#3b2a20" opacity=".8" stroke="' + INK + '" stroke-width="1.6" stroke-linejoin="round"/>' +
         line('M-32 24 l1.5 3 M-24 34 l1 3 M-12 43 l.5 3 M0 46 v3 M12 43 l-.5 3 M24 34 l-1 3 M32 24 l-1.5 3 M-37 12 l1 3 M37 12 l-1 3', c.hairHi, 1.2);
     }
     var bo = (mood === 'fier' || mood === 'danse' || mood === 'content' || mood === 'moqueur') ? .5 : .3;
     s += '<ellipse cx="-26" cy="16" rx="7.5" ry="4.5" fill="' + c.blush + '" opacity="' + bo + '"/>' +
       '<ellipse cx="26" cy="16" rx="7.5" ry="4.5" fill="' + c.blush + '" opacity="' + bo + '"/>';
-    s += line('M-1 6 Q4 12 -1 15', c.skinSh, 2.6) + '<ellipse cx="1.5" cy="9" rx="1.6" ry="1.2" fill="#fff" opacity=".5"/>'; // nez
-    s += g('av-mouth', null, mouth(mood, c));
-    if (!isF) s += '<path d="M-14 20 C-10 15.5 -3 15.5 0 17.2 C3 15.5 10 15.5 14 20 C9 19 4 19.6 0 20 C-4 19.6 -9 19 -14 20 Z" fill="' + c.hair + '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round"/>';
+    s += isV ? '<ellipse cx="0" cy="10" rx="7" ry="6" fill="' + c.skin + '"' + SW + '/><ellipse cx="-2" cy="8" rx="2.2" ry="1.6" fill="#fff" opacity=".55"/>' // gros nez rond
+      : line('M-1 6 Q4 12 -1 15', c.skinSh, 2.6) + '<ellipse cx="1.5" cy="9" rx="1.6" ry="1.2" fill="#fff" opacity=".5"/>'; // nez
+    var mo = mouth(mood, c);
+    if (isV && /content|fier|danse/.test(mood)) mo += '<rect x="3" y="' + (mood === 'fier' ? 18.5 : 20.5) + '" width="4.4" height="3.6" rx=".8" fill="#f3c34a" stroke="' + INK + '" stroke-width=".8"/>'; // dent en or
+    s += g('av-mouth', null, mo);
+    if (isV) s += '<path d="M-27 21 C-24 13 -14 10 -6 12 C-3 12 -1 13 0 14 C1 13 3 12 6 12 C14 10 24 13 27 21 C25 25 22 22 19 20 C14 20 9 21 6 21 C3 21 1 20.5 0 20 C-1 20.5 -3 21 -6 21 C-9 21 -14 20 -19 20 C-22 22 -25 25 -27 21 Z" fill="#2e2621"' + SW + '/>' +
+      line('M-20 16 Q-12 13 -5 15 M5 15 Q12 13 20 16', '#8d857c', 1.4); // grosse moustache
+    if (who === 'hymed') s += '<path d="M-14 20 C-10 15.5 -3 15.5 0 17.2 C3 15.5 10 15.5 14 20 C9 19 4 19.6 0 20 C-4 19.6 -9 19 -14 20 Z" fill="' + c.hair + '" stroke="' + INK + '" stroke-width="1" stroke-linejoin="round"/>';
     s += g('av-eyes', null, eyes(mood, c, isF));
     s += g('av-brows', null, brows(mood, c, isF));
     if (isF) {
@@ -265,6 +305,8 @@
       s += '<g fill="#e0a526" stroke="' + INK + '" stroke-width="1.3"><circle cx="-39" cy="19" r="2.4"/><path d="M-39 22 L-43.5 30 L-39 38 L-34.5 30 Z"/><circle cx="-39" cy="41" r="1.8"/>' +
         '<circle cx="39" cy="19" r="2.4"/><path d="M39 22 L34.5 30 L39 38 L43.5 30 Z"/><circle cx="39" cy="41" r="1.8"/></g>' +
         '<g fill="#fff3c4"><circle cx="-40" cy="28" r=".9"/><circle cx="38" cy="28" r=".9"/></g>';
+    } else if (isV) {
+      s += g('av-hair', [0, -50], taqiya(c));
     } else {
       s += glassesRound();
       s += g('av-hair', [0, -50], hairHymed(c));
@@ -276,6 +318,11 @@
     }
     if (pose === 'dort') s += g('av-fx av-bubble', null, '<circle cx="9" cy="16" r="6" fill="#bfe6f7" opacity=".75" stroke="#5aa7cc" stroke-width="1.4"/><circle cx="7" cy="14" r="1.6" fill="#fff"/>');
     if (pose === 'facepalm') s += g('av-fx av-sweat', null, '<path d="M30 -38 C26 -31 24 -27 24 -24 A6 6 0 0 0 36 -24 C36 -27 34 -31 30 -38 Z" fill="#9fd8f2" stroke="#2f7da6" stroke-width="1.6"/><circle cx="28" cy="-26" r="1.4" fill="#fff"/>');
+    if (pose === 'pleure') { // faux désespoir : deux fontaines de larmes
+      s += g('av-fx av-tear', null, '<path d="M-22 10 Q-34 22 -30 46 M22 10 Q34 22 30 46" fill="none" stroke="#8fd0ee" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M-22 10 Q-34 22 -30 46 M22 10 Q34 22 30 46" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 6"/>' +
+        '<g fill="#8fd0ee" stroke="#2f7da6" stroke-width="1.2"><circle cx="-40" cy="8" r="3"/><circle cx="41" cy="4" r="3"/><circle cx="-46" cy="20" r="2.2"/><circle cx="47" cy="17" r="2.2"/></g>');
+    }
     if (pose === 'triste') { // larme
       s += g('av-fx av-tear', null, '<path d="M-25 12 C-29 19 -31 23 -31 26 A6 6 0 0 0 -19 26 C-19 23 -21 19 -25 12 Z" fill="#8fd0ee" stroke="#2f7da6" stroke-width="1.8"/>' +
         '<circle cx="-27" cy="24" r="1.6" fill="#fff"/>');
@@ -327,9 +374,13 @@
     moqueur: [[10], [-48, 105]], danse: [[140, 30], [-55, -45]], surpris: [[50, -20], [-50, 20]],
     concentre: [[10], [-18, 150]],
     court: [[-40, -95], [-165, 10]], couscous: [[22, -75], [-22, 75]], the: [[8, -60], [-150, -19, 1.45]],
-    boude: [[16, -112, 1.55], [-16, 112, 1.2]], facepalm: [[10], [-120, -108, 2.2, 1.35]], dort: [[4], [-4]]
+    boude: [[16, -112, 1.55], [-16, 112, 1.2]], facepalm: [[10], [-120, -108, 2.2, 1.35]], dort: [[4], [-4]],
+    accueil: [[130, 20], [-130, -20]], vend: [[10], [-155, -15]], choque: [[10], [10, 120]], pleure: [[150, 65, 1.55], [-40, 30]],
+    presse: [[20, -120], [-10]], accepte: [[10], [-150, -20]], rappelle: [[10], [-100, -10, 1.3]]
   };
-  var POSE_BUST = { fier: [[155, 10], [-155, -10]] };
+  var POSE_BUST = { fier: [[155, 10], [-155, -10]],
+    accueil: [[135, 15], [-135, -15]], vend: [null, [-170, -10]], choque: [null, [95, -25]], pleure: [[165, 25, 1.3], null],
+    presse: [[-120, 10], null], accepte: [null, [-160, -10]], rappelle: [null, [-140, -10]] };
 
   /* ---------- tenues ---------- */
   function embroideryBand(d, w) { // galon brodé vert et rouge (algérien), points fins
@@ -341,6 +392,7 @@
   function torsoBust(who, c, id, acc) {
     var s = '<rect x="86" y="128" width="28" height="40" rx="8" fill="' + c.skin + '"' + SW + '/>' +
       '<path d="M86 140 Q100 150 114 140 L114 146 Q100 154 86 146 Z" fill="' + c.skinSh + '" opacity=".7"/>';
+    if (who === 'vendeur') return s + galabeyaBust(id);
     if (who === 'hymed') {
       s += '<path d="M14 230 C16 178 38 164 72 160 Q100 168 128 160 C162 164 184 178 186 230 Z" fill="url(#' + id + 'r)"' + SW + '/>' +
         // burnous camel sur les épaules
@@ -365,13 +417,42 @@
     return s;
   }
 
+  // Galabeya rayée beige et brun (rayures découpées par un clipPath unique), mètre ruban autour du cou
+  function stripes(id, d, x0, x1) {
+    var r = '<clipPath id="' + id + 'g"><path d="' + d + '"/></clipPath><path d="' + d + '" fill="#efe2c4"/><g clip-path="url(#' + id + 'g)">';
+    for (var x = x0; x < x1; x += 9) r += '<rect x="' + x + '" y="0" width="3.2" height="240" fill="#9a7650" opacity=".75"/><rect x="' + (x + 4.6) + '" y="0" width="1" height="240" fill="#c79a5a" opacity=".7"/>';
+    return r + '<path d="M' + x0 + ' 0 H' + x1 + ' V240 H' + x0 + ' Z" fill="url(#' + id + 'r)" opacity=".25"/></g><path d="' + d + '" fill="none"' + SW + '/>';
+  }
+  function tape(d) { // mètre ruban jaune gradué
+    return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="6.6" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#f2c94c" stroke-width="4.4" stroke-linecap="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#3a2619" stroke-width="2" stroke-dasharray=".7 3"/>';
+  }
+  function galabeyaBust(id) {
+    var d = 'M8 230 C10 180 34 164 72 160 Q100 168 128 160 C166 164 190 180 192 230 Z';
+    return stripes(id, d, 0, 200) +
+      '<path d="M90 161 L100 186 L110 161 Z" fill="#c9a57a"' + SW + '/>' + line('M100 186 L100 230', '#7a5a38', 2.4) +
+      '<g fill="#f3e6c6" stroke="' + INK + '" stroke-width="1"><circle cx="100" cy="196" r="2.2"/><circle cx="100" cy="206" r="2.2"/></g>' +
+      line('M60 200 Q100 222 140 200', '#7a5a38', 1.6) + // petit ventre
+      tape('M84 156 C74 168 70 190 72 230') + tape('M116 156 C124 170 128 186 126 202') +
+      '<rect x="120" y="200" width="12" height="8" rx="1.5" fill="#d33b2c" stroke="' + INK + '" stroke-width="1.4" transform="rotate(-8 126 204)"/>';
+  }
+  function galabeyaFull(id) {
+    var d = 'M76 106 Q100 99 124 106 C134 120 140 136 136 154 L138 182 Q100 188 62 182 L64 154 C60 136 66 120 76 106 Z';
+    return stripes(id, d, 56, 146) +
+      '<path d="M94 105 L100 118 L106 105 Z" fill="#c9a57a" stroke="' + INK + '" stroke-width="1.6"/>' + line('M100 118 L100 140', '#7a5a38', 1.8) +
+      line('M74 150 Q100 166 126 150', '#7a5a38', 1.6) + '<path d="M80 128 Q100 160 120 128" fill="#fff" opacity=".18"/>' +
+      tape('M93 104 C86 116 84 130 85 146') + tape('M107 104 C113 114 116 124 115 134') +
+      '<rect x="110" y="132" width="10" height="7" rx="1.4" fill="#d33b2c" stroke="' + INK + '" stroke-width="1.2"/>';
+  }
+
   function figureFull(who, c, id, acc) {
     // renvoie [arrière (cape), robe, pieds]
     var back = '', robe = '', feet = '';
-    var shoe = who === 'hymed' ? '#f2c14e' : '#e0a526';
+    var shoe = who === 'hymed' ? '#f2c14e' : who === 'vendeur' ? '#8a5530' : '#e0a526';
     feet = g('av-foot-l', [88, 186], '<path d="M78 188 Q80 180 90 181 Q98 183 97 189 Q88 192 78 188 Z" fill="' + shoe + '"' + SW + '/>') +
       g('av-foot-r', [112, 186], '<path d="M122 188 Q120 180 110 181 Q102 183 103 189 Q112 192 122 188 Z" fill="' + shoe + '"' + SW + '/>');
     var neck = '<rect x="93" y="88" width="14" height="20" rx="5" fill="' + c.skin + '"' + SW + '/>';
+    if (who === 'vendeur') return ['', neck + galabeyaFull(id), feet];
     if (who === 'hymed') {
       back = '<path d="M74 106 C62 130 56 158 54 178 Q100 186 146 178 C144 158 138 130 126 106 Z" fill="#b98552"' + SW + '/>' +
         line('M66 150 Q70 164 68 176', '#93643a', 2.2) + line('M134 150 Q130 164 132 176', '#93643a', 2.2);
@@ -541,24 +622,58 @@
       '<g fill="#efe2c6" stroke="#c9b58f" stroke-width="1.6"><circle cx="46" cy="184" r="8"/><circle cx="32" cy="180" r="10"/><circle cx="18" cy="186" r="7"/><circle cx="56" cy="188" r="5"/></g></g>';
   }
 
+  function lantern(x, y) { // fanous en laiton aux verres colorés
+    var t = y - 8;
+    return line('M' + x + ' ' + (y - 2) + ' L' + x + ' ' + (t - 2), INK, 1.6) +
+      '<path d="M' + (x - 5) + ' ' + (t - 2) + ' L' + x + ' ' + (t - 9) + ' L' + (x + 5) + ' ' + (t - 2) + ' Z" fill="#e0a526"' + SW.replace('2.4', '1.4') + '/>' +
+      '<path d="M' + (x - 7) + ' ' + (t - 2) + ' L' + (x + 7) + ' ' + (t - 2) + ' L' + (x + 5) + ' ' + (t - 22) + ' L' + (x - 5) + ' ' + (t - 22) + ' Z" fill="#c93b3b"' + SW.replace('2.4', '1.4') + '/>' +
+      '<path d="M' + (x - 2) + ' ' + (t - 3) + ' L' + (x + 2) + ' ' + (t - 3) + ' L' + (x + 1.6) + ' ' + (t - 21) + ' L' + (x - 1.6) + ' ' + (t - 21) + ' Z" fill="#2f7da6"/>' +
+      line('M' + (x - 6) + ' ' + (t - 12) + ' L' + (x + 6) + ' ' + (t - 12), '#e0a526', 1.6) +
+      '<path d="M' + (x - 6) + ' ' + (t - 22) + ' L' + x + ' ' + (t - 31) + ' L' + (x + 6) + ' ' + (t - 22) + ' Z" fill="#e0a526"' + SW.replace('2.4', '1.4') + '/>' +
+      '<circle cx="' + x + '" cy="' + (t - 33) + '" r="1.8" fill="#e0a526" stroke="' + INK + '" stroke-width="1"/>' +
+      '<g class="av-fx av-sparkles"><path d="M' + (x + 12) + ' ' + (t - 26) + ' l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z" fill="#e0a526"/></g>';
+  }
+  function hanky(x, y) { // mouchoir à carreaux bleus
+    return '<path d="M' + (x - 2) + ' ' + (y - 3) + ' L' + (x - 12) + ' ' + (y - 20) + ' Q' + (x - 2) + ' ' + (y - 26) + ' ' + (x + 8) + ' ' + (y - 16) + ' L' + (x + 4) + ' ' + (y + 2) + ' L' + (x + 6) + ' ' + (y + 12) + ' L' + (x - 1) + ' ' + (y + 5) + ' Z" fill="#fff"' + SW.replace('2.4', '1.6') + '/>' +
+      line('M' + (x - 9) + ' ' + (y - 19) + ' Q' + (x - 1) + ' ' + (y - 23) + ' ' + (x + 6) + ' ' + (y - 15), '#4a8fc4', 1.6) + line('M' + (x + 3) + ' ' + (y + 3) + ' L' + (x + 5) + ' ' + (y + 10), '#4a8fc4', 1.4);
+  }
+  function thumbUp(x, y, skin) {
+    return '<rect x="' + (x - 6) + '" y="' + (y - 5) + '" width="12" height="11" rx="4.5" fill="' + skin + '"' + SW.replace('2.4', '1.8') + '/>' +
+      '<rect x="' + (x - 2.4) + '" y="' + (y - 16) + '" width="5.6" height="12" rx="2.8" fill="' + skin + '"' + SW.replace('2.4', '1.8') + '/>' +
+      line('M' + (x - 5) + ' ' + y + ' L' + (x + 5) + ' ' + y + ' M' + (x - 5) + ' ' + (y + 3) + ' L' + (x + 5) + ' ' + (y + 3), '#3a2619', .8);
+  }
+  function holdsFor(mood, c, k) { // objets tenus selon l'humeur (k : échelle)
+    var sc = function (f) { return function (x, y) { return '<g transform="translate(' + r1(x) + ' ' + r1(y) + ') scale(' + k + ') translate(' + r1(-x) + ' ' + r1(-y) + ')">' + f(x, y) + '</g>'; }; };
+    if (mood === 'vend') return [null, sc(lantern)];
+    if (mood === 'pleure') return [sc(hanky), null];
+    if (mood === 'presse') return [sc(function (x, y) { // grosse montre au poignet, bien visible
+      return '<circle cx="' + r1(x - 7) + '" cy="' + r1(y - 7) + '" r="6.5" fill="#fffbef" stroke="#c8962a" stroke-width="2.4"/>' +
+        line('M' + r1(x - 7) + ' ' + r1(y - 7) + ' l0 -4.2 M' + r1(x - 7) + ' ' + r1(y - 7) + ' l3 1.4', INK, 1.3) +
+        '<g class="av-fx av-burst">' + line('M' + r1(x - 17) + ' ' + r1(y - 13) + ' l-3 -2 M' + r1(x - 7) + ' ' + r1(y - 17) + ' l0 -3.5 M' + r1(x + 3) + ' ' + r1(y - 13) + ' l3 -2', '#c0532b', 1.6) + '</g>';
+    }), null];
+    if (mood === 'accepte') return [null, sc(function (x, y) { return thumbUp(x, y, c.skin); })];
+    return [null, null];
+  }
+
   /* ---------- assemblage ---------- */
   function svg(who, mood, opts) {
     opts = opts || {};
     who = PEOPLE[who] ? who : 'hymed';
     mood = MOODS.indexOf(mood) >= 0 ? mood : 'neutre';
-    var c = PEOPLE[who], full = !!opts.full, id = 'av' + (++uid);
-    var robeA = who === 'hymed' ? '#fffdf7' : '#1f8a66', robeB = who === 'hymed' ? '#e9e1d2' : '#14604a';
+    if (who === 'vendeur' && mood === 'court') mood = 'accueil'; // pas de drapeau pour le vendeur
+    var c = PEOPLE[who], full = !!opts.full, id = 'av' + (++uid), isV = who === 'vendeur';
+    var robeA = who === 'hymed' ? '#fffdf7' : isV ? '#fff8ea' : '#1f8a66', robeB = who === 'hymed' ? '#e9e1d2' : isV ? '#b9996c' : '#14604a';
     var defs = '<defs><linearGradient id="' + id + 'r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + robeA + '"/><stop offset="1" stop-color="' + robeB + '"/></linearGradient></defs>';
 
-    var look = who === 'hymed'
-      ? { sleeve: '#fbf7ee', skin: c.skin, w: 11, l1: 22, l2: 20, band: '#1f7a4a', acc: opts.accessoires === false ? null : { l: 'watch', r: 'leather' } }
+    var look = isV ? { sleeve: '#eadbb8', skin: c.skin, w: 12, l1: 22, l2: 20, band: '#9a7650', acc: opts.accessoires === false ? null : { l: 'watch' } }
+      : who === 'hymed' ? { sleeve: '#fbf7ee', skin: c.skin, w: 11, l1: 22, l2: 20, band: '#1f7a4a', acc: opts.accessoires === false ? null : { l: 'watch', r: 'leather' } }
       : { sleeve: '#1a7a5b', skin: c.skin, w: 11, l1: 22, l2: 18, cuff: '#e0a526', cw: 9, acc: opts.accessoires === false ? null : { l: 'gold', r: 'ring' } };
 
     var hx, hy, hs, body, head, headO, inner;
     if (full) {
       hx = 100; hy = 56; hs = .8; headO = [100, 96];
       var parts = figureFull(who, c, id, opts.accessoires !== false);
-      var pose = POSE_FULL[mood], holdL = null, holdR = null, front = '', over = '', before = '';
+      var pose = POSE_FULL[mood], hv = holdsFor(mood, c, 1), holdL = hv[0], holdR = hv[1], front = '', over = '', before = '';
       if (mood === 'court') holdR = function (x, y) { return flag(who, x, y); };
       if (mood === 'the') {
         // théière levée très haut (bec vers la droite), verre posé sur un plateau bas : long filet de thé
@@ -592,10 +707,10 @@
       if (mood === 'court') inner = '<g transform="rotate(9 100 188)">' + inner + '</g>';
       body = before + shadow + g('av-body', [100, 190], inner) + fx(mood, true);
     } else {
-      hx = 100; hy = who === 'myriam' ? 90 : 86; hs = who === 'myriam' ? 1.16 : 1.3; headO = [100, 150];
-      var bp = POSE_BUST[FACE[mood] || mood] || [];
+      hx = 100; hy = who === 'myriam' ? 90 : isV ? 90 : 86; hs = who === 'myriam' ? 1.16 : isV ? 1.24 : 1.3; headO = [100, 150];
+      var bp = POSE_BUST[mood] || POSE_BUST[FACE[mood]] || [], bh = holdsFor(mood, c, 1.5);
       var bl = { sleeve: look.sleeve, skin: look.skin, w: 15, l1: 28, l2: 24, band: look.band, cuff: look.cuff, cw: 12, acc: look.acc };
-      var bArms = (bp[0] ? arm('l', 46, 182, bp[0], bl, 1) : '') + (bp[1] ? arm('r', 154, 182, bp[1], bl, 1) : '');
+      var bArms = (bp[0] ? arm('l', 46, 182, bp[0], bl, 1, bh[0]) : '') + (bp[1] ? arm('r', 154, 182, bp[1], bl, 1, bh[1]) : '');
       var bHair = who === 'myriam' ? g('av-headb', headO, g('av-hair', [100, 10], at(hx, hy, hs, backHairMyriam(c)))) : '';
       head = g('av-head', headO, at(hx, hy, hs, headFront(who, mood, c, opts)));
       inner = bHair + g('av-torso', [100, 200], torsoBust(who, c, id, opts.accessoires !== false)) + head + bArms;
@@ -612,7 +727,8 @@
     svg: svg,
     moods: MOODS.slice(),
     labels: LABELS,
-    people: ['hymed', 'myriam'],
+    people: ['hymed', 'myriam', 'vendeur'],
+    vendeurMoods: VENDEUR_MOODS.slice(),
     animations: ['av-dance', 'av-pop', 'av-enter-dance', 'av-cheer', 'av-sad', 'av-blink']
   };
 })();

@@ -5,7 +5,7 @@
   const FLAG = { dz: '🇩🇿', ma: '🇲🇦' };
   const COLORS = { dz: ['#006233', '#ffffff', '#d21034', '#e0a526'], ma: ['#c1272d', '#006233', '#e0a526', '#c1272d'] };
   // l'avatar d'un joueur : Hymed (algérien) ou Myriam (marocaine) ; repli emoji si les dessins ne sont pas chargés
-  const whoOf = lang => lang === 'ma' ? 'myriam' : 'hymed';
+  const whoOf = lang => lang === 'vendeur' ? 'vendeur' : lang === 'ma' ? 'myriam' : 'hymed';
   function av(lang, mood, full, cls) {
     const A = window.AVATARS, who = whoOf(lang);
     if (A && A.svg) { try { return `<div class="fxav ${cls || ''}" data-lang="${lang}" data-mood="${mood}">${A.svg(who, mood, { full: !!full })}</div>`; } catch (e) { /* repli */ } }
@@ -135,46 +135,50 @@
   // ---------- Fin de série : le ticket du taxi de 3am̌ Sayed ----------
   // Technique propre : un compteur de taxi imprime un ticket ligne par ligne (cliquetis d'imprimante),
   // les chiffres du total roulent comme un compteur kilométrique, les avatars passent la tête par le bas.
-  // d = { rows:[{ok,dt}], score, n, xp, grade, line, lang, rivalLang, rivalName, mood, rmood, combo, fast }
+  // d = { rows:[{ok,dt}], score, n, xp, grade, line, lang, rivalLang, rivalName, rmood, combo, fast, extra:[[icône, texte, valeur]], mount }
+  // Avec d.mount : le ticket est l'écran de fin lui-même (pas d'overlay) ; la promesse se résout quand l'impression est finie.
   function ticket(d) {
     return new Promise(res => {
       const R = reduce(), fmt = t => t < 10 ? t.toFixed(1).replace('.', ',') + ' s' : Math.round(t) + ' s';
       const odo = (v, w) => `<span class="odo" data-v="${v}">${String(v).padStart(w, '0').split('').map(c => `<span class="dg"><span class="col">${'0123456789'.split('').map(x => `<i>${x}</i>`).join('')}</span><b hidden>${c}</b></span>`).join('')}</span>`;
-      const o = overlay('fxtk', `<div class="fxtk-c">
-          <div class="meter"><span class="taxi">🚕 TAXI DU CAIRE</span><span class="led">${odo(d.score, 2)}<small>/${d.n}</small></span></div>
+      const two = d.rows.length > 8;
+      const html = `<div class="fxtk-c">
+          <div class="tkmeter"><span class="taxi">🚕 TAXI DU CAIRE</span><span class="led">${odo(d.score, 2)}<small>/${d.n}</small></span></div>
           <div class="slot"></div>
           <div class="paper"><div class="roll">
-            <div class="tk-h">TICKET DE COURSE<br><small>Le Caire · ${new Date().toLocaleDateString('fr-FR')}</small></div>
-            ${d.rows.map((r, i) => `<div class="tk-r ${r.ok ? 'ok' : 'ko'}"><span>Question ${i + 1}</span><span class="dots"></span><span>${fmt(r.dt)}</span><b>${r.ok ? '✓' : '✗'}</b></div>`).join('')}
+            <div class="tk-h">L'ADDITION, S'IL VOUS PLAÎT<br><small>Le Caire · ${new Date().toLocaleDateString('fr-FR')}</small></div>
+            <div class="tk-rows ${two ? 'two' : ''}">${d.rows.map((r, i) => `<div class="tk-r ${r.ok ? 'ok' : 'ko'}"><span>${two ? 'Q' : 'Question '}${i + 1}</span><span class="dots"></span><span>${fmt(r.dt)}</span><b>${r.ok ? '✓' : '✗'}</b></div>`).join('')}</div>
             <div class="tk-sep"></div>
             ${d.combo > 1 ? `<div class="tk-r x"><span>🔥 Meilleur combo</span><span class="dots"></span><b>x${d.combo}</b></div>` : ''}
             ${d.fast ? `<div class="tk-r x"><span>⚡ Réponses éclair</span><span class="dots"></span><b>${d.fast}</b></div>` : ''}
+            ${(d.extra || []).map(([i2, t, v]) => `<div class="tk-r x"><span>${i2} ${esc(t)}</span><span class="dots"></span><b>${esc(v)}</b></div>`).join('')}
             <div class="tk-t"><span>TOTAL</span><span>+${odo(d.xp, String(d.xp).length)} XP</span></div>
             <div class="tk-g">${esc(d.grade)}</div>
+            ${d.rivalLang ? `<div class="tk-sig">${av(d.rivalLang, d.rmood, false, 'sayav')}<div><small>Visé par ${esc(d.rivalName || '')} ${FLAG[d.rivalLang] || ''}</small>${d.line ? `<em>« ${esc(d.line)} »</em>` : ''}</div></div>` : ''}
           </div></div>
-          <div class="peek l">${av(d.lang, d.mood, false)}</div>
-          ${d.rivalLang ? `<div class="peek r">${av(d.rivalLang, d.rmood, false)}${d.line ? `<div class="pb">${esc(d.line)}</div>` : ''}</div>` : ''}
-          <button class="btn gold fxtk-go">Payer la course → la suite</button>
-        </div>`);
-      const roll = o.querySelector('.roll'), lines = [...roll.children];
+        </div>`;
+      let o;
+      if (d.mount) { o = document.createElement('div'); o.className = 'fxtk inline in'; o.innerHTML = html; d.mount.appendChild(o); }
+      else { o = overlay('fxtk', html.replace(/<\/div>\s*$/, '<button class="btn gold fxtk-go">La suite →</button></div>')); }
+      const roll = o.querySelector('.roll'), lines = [...roll.querySelectorAll('.tk-h, .tk-r, .tk-sep, .tk-t, .tk-g, .tk-sig')];
       lines.forEach(x => x.classList.add('hid'));
-      let i = 0, t;
+      let i = 0, t, fin = false;
       const rollOdo = () => o.querySelectorAll('.odo').forEach(od => od.querySelectorAll('.dg').forEach((dg, k) => { const c = +dg.querySelector('b').textContent; const col = dg.querySelector('.col'); col.style.transitionDelay = (k * 0.12) + 's'; col.style.transform = `translateY(-${c * 10}%)`; }));
-      const done = () => { clearInterval(t); lines.forEach(x => x.classList.remove('hid')); o.classList.add('done'); rollOdo(); };
+      const done = () => { if (fin) return; fin = true; clearInterval(t); lines.forEach(x => x.classList.remove('hid')); o.classList.add('done'); rollOdo(); if (d.mount) setTimeout(res, 2600); };
       const step = () => {
-        if (i >= lines.length) { done(); chime([[784, 0, .12, .12], [988, .1, .12, .12], [1319, .2, .5, .16]]); buzz([20, 40, 60]); return; }
+        if (i >= lines.length) { chime([[784, 0, .12, .12], [988, .1, .12, .12], [1319, .2, .5, .16]]); buzz([20, 40, 60]); return done(); }
         const el = lines[i++]; el.classList.remove('hid');
         // cliquetis d'imprimante + note qui monte sur ✓, note grave sur ✗
         if (el.classList.contains('ok')) { chime([[440 + i * 40, 0, .08, .08]]); buzz(8); }
         else if (el.classList.contains('ko')) chime([[150, 0, .12, .12]]);
         else chime([[2000, 0, .02, .03]]);
-        roll.style.transform = `translateY(0)`;
       };
-      if (R) done(); else { setTimeout(() => { o.classList.add('printing'); t = setInterval(step, 170); }, 450); }
+      if (R) done(); else { setTimeout(() => { o.classList.add('printing'); t = setInterval(step, 150); }, 350); }
       o.querySelector('.paper').onclick = done;
-      o.querySelector('.fxtk-go').onclick = () => { done(); close(o, res); };
+      const go = o.querySelector('.fxtk-go'); if (go) go.onclick = () => { done(); close(o, res); };
     });
   }
+
   // ---------- Glisser-déposer un avatar : il panique, et quand on le lâche il tombe ----------
   const PANIC = ['Aaaah ! Lâche-moi !', 'Au secours !', 'Pas les lunettes !', 'Ya lahwi !', 'Je vais le dire à ta mère !', 'Repose-moi !'];
   function grab(src, ev) {

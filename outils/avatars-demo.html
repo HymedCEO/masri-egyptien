@@ -41,6 +41,11 @@
 <h2>Corps entier</h2>
 <div class="grid s200" id="full"></div>
 
+<h2>Le vendeur du souk — bustes (exercice de négociation)</h2>
+<div class="grid s200" id="vbust"></div>
+<h2>Le vendeur du souk — corps entier</h2>
+<div class="grid s200" id="vfull"></div>
+
 <h2>Poses drôles — corps entier</h2>
 <div class="grid s200" id="poses"></div>
 <h2>Poses drôles — repli en buste</h2>
@@ -64,7 +69,7 @@
     var el = document.getElementById(elId), h = '<div></div>';
     A.moods.slice(0, 8).forEach(function (m) { h += '<div class="h">' + A.labels[m] + '</div>'; });
     people.forEach(function (p) {
-      h += '<div class="who">' + (p === 'hymed' ? 'Hymed' : 'Myriam') + '</div>';
+      h += '<div class="who">' + ({ hymed: 'Hymed', myriam: 'Myriam', vendeur: 'Vendeur' })[p] + '</div>';
       A.moods.slice(0, 8).forEach(function (m) {
         var o = Object.assign({}, opts);
         if (m === 'danse') o.cls = 'av-dance';
@@ -77,13 +82,22 @@
   grid('bust200', { blink: true });
   grid('bust48', {});
   grid('full', { full: true, blink: true });
-  var POSES = A.moods.slice(8);
+  var POSES = A.moods.slice(8, 14);
+  function vendeur(elId, opts) {
+    var h = '<div></div>';
+    A.vendeurMoods.forEach(function (m) { h += '<div class="h">' + A.labels[m] + '</div>'; });
+    h += '<div></div><div class="who">Vendeur</div>';
+    A.vendeurMoods.forEach(function (m) { h += '<div class="cell">' + A.svg('vendeur', m, opts) + '</div>'; });
+    document.getElementById(elId).innerHTML = h + '<div></div>';
+  }
+  vendeur('vbust', { cls: 'av-blink' });
+  vendeur('vfull', { full: true });
   function poseGrid(elId, opts) {
     var h = '<div></div>';
     POSES.forEach(function (m) { h += '<div class="h">' + A.labels[m] + '</div>'; });
     h += '<div></div><div></div>';
     people.forEach(function (p) {
-      h += '<div class="who">' + (p === 'hymed' ? 'Hymed' : 'Myriam') + '</div>';
+      h += '<div class="who">' + ({ hymed: 'Hymed', myriam: 'Myriam', vendeur: 'Vendeur' })[p] + '</div>';
       POSES.forEach(function (m) { h += '<div class="cell">' + A.svg(p, m, opts) + '</div>'; });
       h += '<div></div><div></div>';
     });

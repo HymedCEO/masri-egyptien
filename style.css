@@ -1077,8 +1077,8 @@ button.epn{background:var(--gold);border-color:var(--gold);color:#2b2118}
 /* ===== Fin de série : ticket du taxi ===== */
 .fxtk{background:linear-gradient(#2b2118,#1a130d);overflow:hidden}
 .fxtk-c{position:relative;width:min(92vw,360px);height:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;padding:14px 0 12px}
-.fxtk .meter{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-radius:14px 14px 4px 4px;background:#111;border:3px solid #f2c200;box-shadow:inset 0 0 0 3px #111,inset 0 0 0 5px #f2c200;color:#f2c200;font:800 13px/1 system-ui,sans-serif;transform:translateY(-120%);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.fxtk.in .meter{transform:none}
+.fxtk .tkmeter{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-radius:14px 14px 4px 4px;background:#111;border:3px solid #f2c200;box-shadow:inset 0 0 0 3px #111,inset 0 0 0 5px #f2c200;color:#f2c200;font:800 13px/1 system-ui,sans-serif;transform:translateY(-120%);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.fxtk.in .tkmeter{transform:none}
 .fxtk .led{font:700 30px/1 "Courier New",monospace;color:#ff5a3c;text-shadow:0 0 8px rgba(255,90,60,.8);display:flex;align-items:baseline}
 .fxtk .led small{font-size:16px;color:#c64}
 .odo{display:inline-flex}
@@ -1115,7 +1115,7 @@ button.epn{background:var(--gold);border-color:var(--gold);color:#2b2118}
 .bubble.say .sayav{flex:none;width:68px;height:68px;margin:-10px 0 -4px -2px}
 .bubble.say .say-t{flex:1;min-width:0}
 .bubble.say .sayed{text-align:left;margin-top:3px}
-.fxtk .meter,.fxtk .slot,.fxtk-go{flex:none}
+.fxtk .tkmeter,.fxtk .slot,.fxtk-go{flex:none}
 /* traversée de l'écran : course avec le drapeau */
 .fxrun{position:fixed;left:0;right:0;bottom:22%;height:170px;z-index:8500;pointer-events:none;overflow:visible}
 .fxrun-a{position:absolute;left:0;bottom:0;width:130px;height:170px}
@@ -1160,3 +1160,65 @@ button.epn{background:var(--gold);border-color:var(--gold);color:#2b2118}
 .fxdrag-b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#c0392b;font:800 13px/1.2 system-ui,sans-serif;padding:5px 9px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.25);animation:fxpop .25s both}
 .fxstars{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:26px;animation:fxspin 1s linear infinite}
 .fxdrag.bye{opacity:0;transition:opacity .4s}
+/* l'addition = écran de fin */
+.body.endtk{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.fxtk.inline{position:relative;flex:1;min-height:0;display:flex;justify-content:center;border-radius:0 0 18px 18px}
+.fxtk.inline .fxtk-c{height:100%;padding-bottom:8px}
+.tk-rows.two{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.tk-rows.two .tk-r{font-size:12px}
+.tk-sig{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px dashed #999;padding-top:6px}
+.tk-sig .sayav{width:52px;height:52px;flex:none}
+.tk-sig small{display:block;font:700 11px/1.2 system-ui,sans-serif;color:#7a6a58}
+.tk-sig em{display:block;font:600 13px/1.3 system-ui,sans-serif;color:#2b2118}
+.fxtk .roll .hid{display:none}
+.actions.mini4{display:flex;gap:6px}
+.actions.mini4 .btn{flex:1;padding-left:4px;padding-right:4px;font-size:14px;white-space:nowrap;min-width:0}
+.fxtk .tkmeter{height:auto;min-height:50px;overflow:visible}
+.tk-r b{white-space:nowrap}
+.endtk~.endbar .actions:first-child{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions.mini4{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.fxtk .tkmeter>span{display:inline-flex;align-items:baseline;height:auto;background:none;width:auto}
+.fxtk .tkmeter .odo span{background:none}
+.fxtk .tkmeter .odo .dg{display:inline-block}
+.endtk~.endbar{display:flex;flex-direction:column;gap:6px}
+.endtk~.endbar .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.endtk~.endbar .actions.mini4{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.endtk~.endbar .actions:first-child .btn:only-child{grid-column:span 2}
+.endtk~.endbar .mini4 .btn{white-space:nowrap;font-size:14px;padding:6px 2px}
+/* négociation immersive */
+.nego{display:flex;flex-direction:column;gap:4px}
+.nego .ng-top{display:flex;align-items:center;gap:8px}
+.nego .ng-ven{flex:none;width:96px;height:96px}
+.nego .ng-ven .fxav{width:100%;height:100%}
+.nego .ng-obj{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(#fff6e2,#f3e2bf);border:2px solid var(--gold);border-radius:16px;padding:6px 6px 8px;box-shadow:0 4px 12px rgba(180,120,30,.2)}
+.nego .ng-big{font-size:54px;line-height:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2));animation:fxwob 2.4s ease-in-out infinite}
+.nego .ng-obj b{font-size:13px;line-height:1.2}
+.nego .ng-price{display:flex;flex-direction:column;line-height:1.1;margin-top:2px}
+.nego .ng-price span{font:800 24px/1.1 system-ui,sans-serif;color:var(--terra)}
+.nego .ng-price small{font-size:12px;color:var(--muted);min-height:14px}
+.nego .ng-say{min-height:40px;font-size:13.5px;padding:6px 10px}
+.ng-mate{display:flex;align-items:center;gap:6px}
+.ng-mate .ng-mav{flex:none;width:48px;height:48px}
+.ng-mate .ng-mav .fxav{width:100%;height:100%}
+.ng-mb{flex:1;background:#fff;border:2px solid var(--terra);color:var(--ink);border-radius:14px 14px 14px 4px;padding:5px 9px;font-weight:800;font-size:13px;line-height:1.25}
+.ng-mb.pop{animation:fxpop .3s cubic-bezier(.3,1.6,.5,1)}
+.nego .ng-r{font-weight:800;font-size:12.5px;color:var(--nile);text-transform:uppercase;letter-spacing:.03em}
+.nego .ngbar{margin:2px 0}
+.ng-opts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.ng-opts .btn{font-size:17px;font-weight:800;min-height:48px}
+.nego .numin{height:46px;font-size:22px;margin:2px 0}
+.nego .npad{gap:6px}
+.nego .npad .nk{min-height:40px;height:40px;font-size:20px}
+.nego .actions{margin-top:6px}
+.cv-obj{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+.cv-obj span{font-size:40px;line-height:1}
+.cv-obj b{font-size:16px}
+.ng-mate.cv{margin:6px 0 2px}
+.nego .ng-say{flex:none}
+.nego .ng-r{background:none;color:var(--nile);padding:0;border-radius:0}
+.nego .ng-big{animation:ngbob 2.4s ease-in-out infinite}
+@keyframes ngbob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.sheet .xcard{padding-top:8px;padding-bottom:8px}
+.hearbox.calcq{padding:6px 12px;gap:10px}
+.hearbox.calcq .spk.big{width:52px;height:52px;font-size:22px}
+.hearbox.calcq .price.sm{font-size:30px}
