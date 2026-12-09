@@ -427,7 +427,7 @@
     loadVoices();
     const v = voiceFor(lang);
     if (!v && voices.length) { if (!quiet) toast('Le fichier audio de ce mot n\'est pas encore prêt et ce téléphone n\'a pas de voix arabe.'); return; }
-    const go = () => { const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : 'ar'; if (v) u.voice = v; u.rate = slow ? 0.6 : 0.9; window.__u = u; speechSynthesis.resume(); speechSynthesis.speak(u); };
+    const go = () => { const u = new SpeechSynthesisUtterance(window.MASRI_SUKUN ? window.MASRI_SUKUN(text) : text); u.lang = v ? v.lang : 'ar'; if (v) u.voice = v; u.rate = slow ? 0.6 : 0.9; window.__u = u; speechSynthesis.resume(); speechSynthesis.speak(u); };
     if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 150); } else go();
   }
   async function downloadVoices() {

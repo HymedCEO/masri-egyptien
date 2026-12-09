@@ -7,7 +7,9 @@ for (const f of ['data-ex1.js', 'data-ex1-ma.js', 'data-ex2.js', 'data-ex2-ma.js
 function fnv(str) { const b = Buffer.from(str, 'utf8'); let h = 0x811c9dc5; for (const x of b) { h ^= x; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 const VOICES = { eg: 'ar-EG-SalmaNeural', dz: 'ar-DZ-IsmaelNeural', ma: 'ar-MA-JamalNeural' };
 const out = new Map();
-const add = (v, text) => { if (!text) return; const key = fnv(v + '|' + text); out.set(key, { key, voice: VOICES[v], text }); };
+const sukun = require(path.resolve(__dirname, '..', 'sukun.js'));
+// la clé reste calculée sur le texte d'origine (comme dans app.js) ; la voix reçoit le texte sans voyelles finales
+const add = (v, text) => { if (!text) return; const key = fnv(v + '|' + text); out.set(key, { key, voice: VOICES[v], text: sukun(text) }); };
 for (const [list, v] of [[window.EX1, 'dz'], [window.EX1_MA, 'ma']]) for (const q of list) { add(v, q.dzAr); q.options.forEach(o => add('eg', o.egAr)); }
 for (const list of [window.EX2, window.EX2_MA]) for (const q of list) { q.answer.forEach(w => add('eg', w.ar)); add('eg', q.answer.map(w => w.ar).join(' ')); }
 window.MASRI_NUM.audioTokens().forEach(t => add('eg', t));
