@@ -879,3 +879,22 @@ html.kbopen .qfocus{padding:6px 8px}
 html.kbopen .qbig{font-size:24px}
 html.kbopen .card.q .label{margin:2px 0}
 html.kbopen .topbar{padding-top:4px;padding-bottom:4px}
+/* Fenêtres d'exercice : cartes de sous-exercices + pastilles + réglages en bas */
+.xsub{margin:0 0 8px !important}
+.xcard{display:grid;grid-template-columns:40px 1fr 18px;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.04);-webkit-tap-highlight-color:transparent}
+.xcard:active{transform:scale(.985);background:var(--sand)}
+.xcard .xi{font-size:26px;text-align:center}
+.xcard .xt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.xcard .xt b{font-size:16px;line-height:1.2}
+.xcard .xt small{font-size:13px;color:var(--muted);line-height:1.3}
+.xcard .xt small b{font-size:13px;color:var(--terra)}
+.xcard .xt em{font-style:normal;font-size:11px;font-weight:800;color:var(--nile);text-transform:uppercase;letter-spacing:.04em}
+.xcard .xgo{font-size:24px;color:var(--muted);font-weight:300}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px 0 10px;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px/1.2 system-ui,-apple-system,Roboto,sans-serif;white-space:nowrap}
+.chips button.on{background:var(--nile);border-color:var(--nile);color:#fff}
+.xset{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:13px}
+.xset .switch{margin:2px 0;font-size:13px}
+.xlinks{display:flex;gap:14px;margin-top:6px}
+.lnk{border:0;background:none;padding:4px 0;font:700 13px system-ui,-apple-system,Roboto,sans-serif;color:var(--nile);text-decoration:underline;text-underline-offset:3px}

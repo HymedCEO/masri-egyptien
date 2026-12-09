@@ -764,21 +764,46 @@
     bindMode(o);
   };
   function infoSheet(k) { const a = ACTS[k]; sheet(`<div class="sh-h">${a.i} ${esc(a.t)}</div><p>${esc(a.info())}</p><button class="btn primary" id="sgo">Lancer</button>`, o => o.querySelector('#sgo').onclick = () => { closeSheet(); launch(k); }); }
+  // Fenêtre d'un exercice : chaque sous-exercice est une carte qui se lance d'un toucher, les réglages en petit en bas
+  const xcard = (id, i, t, ex, meta) => `<button class="xcard" id="${id}"><span class="xi">${i}</span><span class="xt"><b>${esc(t)}</b>${ex ? `<small>${ex}</small>` : ''}${meta ? `<em>${meta}</em>` : ''}</span><span class="xgo">›</span></button>`;
+  const chips = (name, opts, cur) => `<div class="chips" data-chips="${name}">${opts.map(([v, t]) => `<button data-v="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>`;
+  const chipVal = (o, name) => { const b = o.querySelector(`[data-chips="${name}"] .on`); return b ? b.dataset.v : ''; };
+  const bindChips = o => o.querySelectorAll('.chips').forEach(c => c.querySelectorAll('button').forEach(b => b.onclick = () => { c.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+  const xset = extra => `<div class="xset">${chronoSwitch()}${extra || ''}</div>`;
   function launch(k) {
-    const a = ACTS[k], head = `<div class="sh-h">${a.i} ${esc(a.t)}</div><p class="muted">${esc(a.info())}</p>`;
-    if (k === 'voc') sheet(head + `<label class="field">Catégorie <select id="vcat"><option value="">Toutes les catégories</option>${cats(VOC()).map(c => `<option>${esc(c)}</option>`).join('')}</select></label>${chronoSwitch()}<button class="btn primary" id="govoc">Lancer 15 mots</button>`,
-      o => { bindChrono(o); o.querySelector('#govoc').onclick = () => { const c = o.querySelector('#vcat').value; closeSheet(); GO.voc(c); }; });
-    else if (k === 'verb') sheet(head + vgroup() + chronoSwitch() + `<button class="btn primary" id="goverb">Lancer 10 verbes</button>`,
-      o => { bindChrono(o); o.querySelector('#goverb').onclick = () => { const c = o.querySelector('#vgrp').value; closeSheet(); GO.verb(c); }; });
-    else if (k === 'conj') sheet(head + `<label class="field">Sens <select id="cdir"><option value="fr" ${(DB.conjDir || 'fr') === 'fr' ? 'selected' : ''}>Français → Caire (je mange → bākul)</option><option value="eg" ${DB.conjDir === 'eg' ? 'selected' : ''}>Pronom + verbe → la bonne forme</option></select></label><label class="field">Temps <select id="ctense"><option value="pres">Présent (bi-)</option><option value="past">Passé</option><option value="fut">Futur (7a-)</option><option value="">Les trois</option></select></label>${vgroup()}${chronoSwitch()}
-      <button class="btn primary" id="goconj">Lancer 12 formes</button><div class="actions"><button class="btn ghost" id="course">📘 Le cours</button><button class="btn ghost" id="tables">📋 Tableaux</button></div>`,
-      o => { bindChrono(o); o.querySelector('#goconj').onclick = () => { const t = o.querySelector('#ctense').value, c = o.querySelector('#vgrp').value; DB.conjDir = o.querySelector('#cdir').value; save(); closeSheet(); GO.conj(t, c, DB.conjDir); }; o.querySelector('#tables').onclick = () => { closeSheet(); conjTables(); }; o.querySelector('#course').onclick = () => { closeSheet(); conjCourse(); }; });
-    else if (k === 'prix') sheet(head + writeSwitch() + `<div class="actions"><button class="btn primary" id="say">Dire un prix</button><button class="btn primary" id="hear">Comprendre</button></div><label class="field">Convertir € ⇄ £E <select id="cvl">${[1, 2, 3, 4].map(k => `<option value="${k}" ${(DB.convLevel || 1) === k ? 'selected' : ''}>${CONV_LV[k]}</option>`).join('')}</select></label><button class="btn primary" id="conv">💱 Convertir</button><button class="btn ghost" id="money">💷 L'argent en Égypte</button>`,
-      o => { bindChrono(o); o.querySelector('#conv').onclick = () => { DB.convLevel = +o.querySelector('#cvl').value; save(); closeSheet(); GO.conv(); }; o.querySelector('#say').onclick = () => { closeSheet(); GO.say(); }; o.querySelector('#hear').onclick = () => { closeSheet(); GO.hear(); }; o.querySelector('#money').onclick = () => { closeSheet(); moneyInfo(); }; });
-    else if (k === 'mix') sheet(head + writeSwitch() + `<button class="btn primary" id="gomix">Lancer 16 questions</button>`, o => { bindChrono(o); o.querySelector('#gomix').onclick = () => { closeSheet(); GO.mix(); }; });
-    else if (k === 'ex1') sheet(head + writeSwitch() + `<button class="btn primary" id="go1">Lancer 10 phrases</button>`, o => { bindChrono(o); o.querySelector('#go1').onclick = () => { closeSheet(); GO.ex1(); }; });
-    else if (k === 'ex2') sheet(head + writeSwitch() + `<label class="field">Niveau <select id="l2"><option value="0">Tous</option><option value="1">1 · simple</option><option value="2">2 · moyen</option><option value="3">3 · avancé</option></select></label><button class="btn primary" id="go2">Lancer 8 phrases</button>`,
-      o => { bindChrono(o); o.querySelector('#go2').onclick = () => { const l = +o.querySelector('#l2').value; closeSheet(); GO.ex2(l); }; });
+    const a = ACTS[k], head = `<div class="sh-h">${a.i} ${esc(a.t)}</div><p class="muted xsub">${esc(a.d())}</p>`;
+    const lang = lk(), p = P(), kn = list => list.filter(x => { const c = srsGet(x.id); return c && c.box >= 1; }).length;
+    const ex = (x, from) => `${esc(from)} → <b>${esc(x)}</b>`;
+    const w0 = ['w019', 'w092', 'w123', 'w055'].map(id => VOC().find(w => w.id === id)).find(w => w && w[lang] && w[lang].l !== w.eg.l) || VOC()[0], v0 = VERB().find(v => v.id === 'v11') || VERB()[0], vs = v0[lang] || v0.dz;
+    const done = (o, fn) => { closeSheet(); fn(); };
+    if (k === 'voc') sheet(head + `<div class="label">Thème</div>${chips('cat', [['', 'Tous']].concat(cats(VOC()).map(c => [c, c])), '')}
+        ${xcard('govoc', '📖', `${writeMode() ? 15 : 20} mots`, ex(w0.eg.l, w0[lang].l), `${kn(VOC())}/${VOC().length} connus`)}` + xset(),
+      o => { bindChrono(o); bindChips(o); o.querySelector('#govoc').onclick = () => { const c = chipVal(o, 'cat'); done(o, () => GO.voc(c)); }; });
+    else if (k === 'verb') sheet(head + `${chips('grp', [['', 'Tous les verbes'], [SE, 'Verbes en « se… »']], '')}
+        ${xcard('goverb', '🔁', `${writeMode() ? 10 : 12} verbes`, ex(v0.eg.past + ' · ' + v0.eg.pres, vs.past + ' · ' + vs.pres), `${kn(VERB())}/${VERB().length} connus`)}
+        ${xcard('goconjfr', '🧩', 'Les conjuguer', '« Je mange » → <b>ana bākul</b>', 'Français → Caire')}` + xset(),
+      o => { bindChrono(o); bindChips(o); o.querySelector('#goverb').onclick = () => { const c = chipVal(o, 'grp'); done(o, () => GO.verb(c)); };
+        o.querySelector('#goconjfr').onclick = () => { const c = chipVal(o, 'grp'); DB.conjDir = 'fr'; save(); done(o, () => GO.conj('', c, 'fr')); }; });
+    else if (k === 'conj') sheet(head + `${xcard('gofr', '🇫🇷', 'Français → Caire', '« Je mange » → <b>ana bākul</b>', '')}
+        ${xcard('goeg', '🧩', 'Pronom + verbe → la forme', '<b>hiy̌a</b> + katab → <b>katabit</b>', '')}
+        <div class="label">Temps</div>${chips('tense', [['pres', 'Présent'], ['past', 'Passé'], ['fut', 'Futur'], ['', 'Les trois']], DB.conjTense != null ? DB.conjTense : 'pres')}
+        ${chips('grp', [['', 'Tous les verbes'], [SE, 'Verbes en « se… »']], '')}` + xset(`<div class="xlinks"><button class="lnk" id="course">📘 Le cours</button><button class="lnk" id="tables">📋 Tableaux</button></div>`),
+      o => { bindChrono(o); bindChips(o);
+        const go = dir => { const t = chipVal(o, 'tense'), c = chipVal(o, 'grp'); DB.conjDir = dir; DB.conjTense = t; save(); done(o, () => GO.conj(t, c, dir)); };
+        o.querySelector('#gofr').onclick = () => go('fr'); o.querySelector('#goeg').onclick = () => go('eg');
+        o.querySelector('#tables').onclick = () => done(o, conjTables); o.querySelector('#course').onclick = () => done(o, conjCourse); });
+    else if (k === 'prix') { const s250 = NUM.say(250), s8 = NUM.say(8);
+      sheet(head + `${xcard('say', '🗣️', 'Dire un prix', `« 250 £E » → <b>${esc(s250.lat)}</b>`, '')}
+        ${xcard('hear', '👂', 'Comprendre un prix', `🔊 « ${esc(s8.lat)} » → <b>8</b>`, 'pavé numérique')}
+        ${xcard('conv', '💱', 'Convertir € ⇄ £E', '100 £E ≈ <b>1,7 €</b> · 5 € ≈ <b>290 £E</b>', '')}
+        <div class="label">Repères pour convertir</div>${chips('cvl', [1, 2, 3, 4].map(n => [n, CONV_LV[n].replace(/^Repères (\d) · /, '$1 · ')]), DB.convLevel || 1)}` + xset(`<div class="xlinks"><button class="lnk" id="money">💷 L'argent en Égypte</button></div>`),
+        o => { bindChrono(o); bindChips(o);
+          o.querySelector('#conv').onclick = () => { DB.convLevel = +chipVal(o, 'cvl') || 1; save(); done(o, GO.conv); };
+          o.querySelector('#say').onclick = () => done(o, GO.say); o.querySelector('#hear').onclick = () => done(o, GO.hear); o.querySelector('#money').onclick = () => done(o, moneyInfo); }); }
+    else if (k === 'mix') sheet(head + xcard('gomix', '🎲', '16 questions mélangées', 'mots, verbes, conjugaison, prix et phrases', '') + xset(), o => { bindChrono(o); o.querySelector('#gomix').onclick = () => done(o, GO.mix); });
+    else if (k === 'ex1') sheet(head + xcard('go1', '💬', '10 phrases', `${L().name} → la phrase du Caire`, '') + xset(), o => { bindChrono(o); o.querySelector('#go1').onclick = () => done(o, GO.ex1); });
+    else if (k === 'ex2') sheet(head + xcard('go2', '🧱', '8 phrases à construire', 'le français → les mots du Caire dans l\'ordre', '') + `<div class="label">Niveau</div>${chips('l2', [[0, 'Tous'], [1, '1 · simple'], [2, '2 · moyen'], [3, '3 · avancé']], 0)}` + xset(),
+      o => { bindChrono(o); bindChips(o); o.querySelector('#go2').onclick = () => { const l = +chipVal(o, 'l2'); done(o, () => GO.ex2(l)); }; });
   }
   const actTile = (k, stat) => `<div class="act" data-act="${k}" role="button" tabindex="0"><button class="info" data-info="${k}" aria-label="En savoir plus">i</button>
     <b class="act-t"><span class="act-i">${ACTS[k].i}</span>${esc(ACTS[k].t)}</b><span class="act-d">${esc(ACTS[k].d())}</span>${stat || ''}</div>`;
