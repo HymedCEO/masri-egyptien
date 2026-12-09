@@ -68,11 +68,25 @@
   let rx;
   function react(d) {
     if (rx) rx.remove();
-    const el = document.createElement('div'); el.className = 'fxrx ' + (d.anim || 'pop') + (d.side === 'left' ? ' left' : '');
-    el.innerHTML = av(d.lang, d.mood, false, d.anim === 'enter-dance' ? 'av-dance' : 'av-pop') + (d.text ? `<div class="fxrx-b">${esc(d.text)}</div>` : '');
+    const el = document.createElement('div'); el.className = 'fxrx ' + (d.anim || 'pop') + (d.side === 'left' ? ' left' : '') + (d.full ? ' full' : '');
+    el.innerHTML = av(d.lang, d.mood, !!d.full, d.anim === 'enter-dance' ? 'av-dance' : 'av-pop') + (d.text ? `<div class="fxrx-b">${esc(d.text)}</div>` : '');
     document.body.appendChild(el); rx = el;
     setTimeout(() => { el.classList.add('bye'); setTimeout(() => el.remove(), 500); }, d.ms || 2600);
   }
+
+  // ---------- Traversée de l'écran (course avec le drapeau, etc.) ----------
+  // d = { lang, mood: 'court', rtl, text, ms }
+  function runAcross(d) {
+    const el = document.createElement('div'); el.className = 'fxrun' + (d.rtl ? ' rtl' : '');
+    let svg = '';
+    try { svg = window.AVATARS ? window.AVATARS.svg(whoOf(d.lang), d.mood || 'court', { full: true, cls: 'av-run-across' + (d.rtl ? ' rtl' : '') }) : ''; } catch (e) { }
+    el.innerHTML = `<div class="fxrun-a">${svg || `<div class="fxav emo">${d.lang === 'ma' ? '🇲🇦' : '🇩🇿'}🏃</div>`}</div>${d.text ? `<div class="fxrun-t">${esc(d.text)}</div>` : ''}`;
+    document.body.appendChild(el);
+    chime([[523, 0, .1, .1], [659, .1, .1, .1], [784, .2, .1, .1], [1047, .3, .3, .12]]); buzz([15, 30, 15, 30, 15]);
+    setTimeout(() => el.remove(), d.ms || 2600);
+  }
+  // une pose ponctuelle (couscous, thé, boude, facepalm, dort…) qui apparaît en bas de l'écran
+  function pose(d) { react({ lang: d.lang, mood: d.mood, anim: 'pop', text: d.text, ms: d.ms || 2600, full: true }); }
 
   // ---------- Épisode de la guerre du couscous ----------
   // d = { n, total, title, text, lang, rivalLang, meName, rivalName, meXp, rivalXp, auto }
@@ -82,22 +96,84 @@
       // le plat glisse vers celui qui mène (en XP)
       const pos = has ? Math.round(50 - Math.max(-42, Math.min(42, diff / tot * 100))) : 50;
       const own = !has ? '' : diff > 0 ? `Le couscous est ${d.lang === 'ma' ? 'marocain' : 'algérien'}… pour l'instant` : diff < 0 ? `Le couscous est ${d.rivalLang === 'ma' ? 'marocain' : 'algérien'}… pour l'instant` : 'Égalité : le couscous est coupé en deux';
-      const o = overlay('fxep', `<div class="fxep-c">
-          <div class="fxep-tv"><span class="rec">● REC</span><span>📺 LA GUERRE DU COUSCOUS</span><span>${d.n}/${d.total}</span></div>
+      // Technique propre à la guerre du couscous : une vieille télé qui s'allume (ligne → écran), neige, générique,
+      // texte qui s'écrit à la machine, et le plat qui glisse depuis la dernière position vers la nouvelle
+      const from = d.prevPos != null ? d.prevPos : 50;
+      const o = overlay('fxep crt', `<div class="fxep-c">
+          <div class="fxep-snow"></div>
+          <div class="fxep-gen"><small>Précédemment dans…</small><b>La guerre<br>du couscous</b><i>🥘</i></div>
+          <div class="fxep-tv"><span class="rec">● EN DIRECT DU CAIRE</span><span>ÉP. ${d.n}/${d.total}</span></div>
           <div class="fxep-arena">
             <div class="side l">${av(d.lang, diff >= 0 ? 'fier' : 'concentre', false)}<b>${FLAG[d.lang] || ''} ${esc(d.meName)}</b>${has ? `<small>${d.meXp} XP</small>` : ''}</div>
-            <div class="mid"><div class="rope"><span class="plate" style="left:${pos}%">🥘</span></div><em>${esc(own)}</em></div>
+            <div class="mid"><div class="rope"><span class="plate" style="left:${from}%">🥘</span></div><em>${esc(own)}</em></div>
             ${has ? `<div class="side r">${av(d.rivalLang, diff <= 0 ? 'moqueur' : 'triste', false)}<b>${esc(d.rivalName)} ${FLAG[d.rivalLang] || ''}</b><small>${d.rivalXp} XP</small></div>` : ''}
           </div>
           <div class="fxep-k">Épisode ${d.n}</div>
           <h3>${esc(d.title)}</h3>
-          <p class="fxep-t">${esc(d.text)}</p>
+          <p class="fxep-t"><span class="typed"></span><span class="caret">▌</span><span class="rest">${esc(d.text)}</span></p>
           <div class="fxep-s">🚕 Raconté par 3am̌ Sayed, arbitre autoproclamé</div>
           <button class="btn primary fxep-go">${d.n < d.total ? 'À suivre… (épisode ' + (d.n + 1) + ' après ta prochaine série)' : 'Fin de la saison ! On recommence ?'}</button>
         </div>`);
-      chime([[392, 0, .18, .12], [523, .15, .18, .12], [440, .3, .4, .12]]);
-      o.querySelector('.fxep-go').onclick = () => close(o, res);
+      const R = reduce(), T = d.text, typed = o.querySelector('.typed'), rest = o.querySelector('.rest');
+      // bruit de télé (souffle) puis petit générique
+      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const len = ac.sampleRate * 0.5, b = ac.createBuffer(1, len, ac.sampleRate), x = b.getChannelData(0); for (let k = 0; k < len; k++) x[k] = (Math.random() * 2 - 1) * (1 - k / len) * 0.12; const src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(); } catch (e) { }
+      setTimeout(() => chime([[330, 0, .14, .1], [392, .14, .14, .1], [494, .28, .14, .1], [659, .42, .5, .14]]), R ? 0 : 900);
+      let k = 0, typing;
+      const finish = () => { clearInterval(typing); typed.textContent = T; rest.textContent = ''; o.classList.add('typed-done'); };
+      setTimeout(() => {
+        o.classList.add('live');
+        const pl = o.querySelector('.plate'); if (pl) setTimeout(() => { pl.style.left = pos + '%'; }, 250);
+        if (R) return finish();
+        rest.textContent = T; // garde la hauteur finale (texte invisible) pour que rien ne bouge
+        typing = setInterval(() => { k += 2; typed.textContent = T.slice(0, k); rest.textContent = T.slice(k); if (k >= T.length) finish(); }, 22);
+      }, R ? 0 : 1900);
+      o.querySelector('.fxep-t').onclick = finish;
+      o.querySelector('.fxep-go').onclick = () => { finish(); close(o, res); };
     });
   }
-  window.MASRI_FX = { levelUp, react, episode, whoOf, av };
+
+  // ---------- Fin de série : le ticket du taxi de 3am̌ Sayed ----------
+  // Technique propre : un compteur de taxi imprime un ticket ligne par ligne (cliquetis d'imprimante),
+  // les chiffres du total roulent comme un compteur kilométrique, les avatars passent la tête par le bas.
+  // d = { rows:[{ok,dt}], score, n, xp, grade, line, lang, rivalLang, rivalName, mood, rmood, combo, fast }
+  function ticket(d) {
+    return new Promise(res => {
+      const R = reduce(), fmt = t => t < 10 ? t.toFixed(1).replace('.', ',') + ' s' : Math.round(t) + ' s';
+      const odo = (v, w) => `<span class="odo" data-v="${v}">${String(v).padStart(w, '0').split('').map(c => `<span class="dg"><span class="col">${'0123456789'.split('').map(x => `<i>${x}</i>`).join('')}</span><b hidden>${c}</b></span>`).join('')}</span>`;
+      const o = overlay('fxtk', `<div class="fxtk-c">
+          <div class="meter"><span class="taxi">🚕 TAXI DU CAIRE</span><span class="led">${odo(d.score, 2)}<small>/${d.n}</small></span></div>
+          <div class="slot"></div>
+          <div class="paper"><div class="roll">
+            <div class="tk-h">TICKET DE COURSE<br><small>Le Caire · ${new Date().toLocaleDateString('fr-FR')}</small></div>
+            ${d.rows.map((r, i) => `<div class="tk-r ${r.ok ? 'ok' : 'ko'}"><span>Question ${i + 1}</span><span class="dots"></span><span>${fmt(r.dt)}</span><b>${r.ok ? '✓' : '✗'}</b></div>`).join('')}
+            <div class="tk-sep"></div>
+            ${d.combo > 1 ? `<div class="tk-r x"><span>🔥 Meilleur combo</span><span class="dots"></span><b>x${d.combo}</b></div>` : ''}
+            ${d.fast ? `<div class="tk-r x"><span>⚡ Réponses éclair</span><span class="dots"></span><b>${d.fast}</b></div>` : ''}
+            <div class="tk-t"><span>TOTAL</span><span>+${odo(d.xp, String(d.xp).length)} XP</span></div>
+            <div class="tk-g">${esc(d.grade)}</div>
+          </div></div>
+          <div class="peek l">${av(d.lang, d.mood, false)}</div>
+          ${d.rivalLang ? `<div class="peek r">${av(d.rivalLang, d.rmood, false)}${d.line ? `<div class="pb">${esc(d.line)}</div>` : ''}</div>` : ''}
+          <button class="btn gold fxtk-go">Payer la course → la suite</button>
+        </div>`);
+      const roll = o.querySelector('.roll'), lines = [...roll.children];
+      lines.forEach(x => x.classList.add('hid'));
+      let i = 0, t;
+      const rollOdo = () => o.querySelectorAll('.odo').forEach(od => od.querySelectorAll('.dg').forEach((dg, k) => { const c = +dg.querySelector('b').textContent; const col = dg.querySelector('.col'); col.style.transitionDelay = (k * 0.12) + 's'; col.style.transform = `translateY(-${c * 10}%)`; }));
+      const done = () => { clearInterval(t); lines.forEach(x => x.classList.remove('hid')); o.classList.add('done'); rollOdo(); };
+      const step = () => {
+        if (i >= lines.length) { done(); chime([[784, 0, .12, .12], [988, .1, .12, .12], [1319, .2, .5, .16]]); buzz([20, 40, 60]); return; }
+        const el = lines[i++]; el.classList.remove('hid');
+        // cliquetis d'imprimante + note qui monte sur ✓, note grave sur ✗
+        if (el.classList.contains('ok')) { chime([[440 + i * 40, 0, .08, .08]]); buzz(8); }
+        else if (el.classList.contains('ko')) chime([[150, 0, .12, .12]]);
+        else chime([[2000, 0, .02, .03]]);
+        roll.style.transform = `translateY(0)`;
+      };
+      if (R) done(); else { setTimeout(() => { o.classList.add('printing'); t = setInterval(step, 170); }, 450); }
+      o.querySelector('.paper').onclick = done;
+      o.querySelector('.fxtk-go').onclick = () => { done(); close(o, res); };
+    });
+  }
+  window.MASRI_FX = { levelUp, react, episode, ticket, runAcross, pose, whoOf, av };
 })();
