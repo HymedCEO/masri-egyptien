@@ -860,3 +860,5 @@ html[data-theme=dark] .band .gain{color:#3B2A0C}
 .lec .qinfo .lat{display:inline}
 .qrecall{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:2px}
 .ladmore{margin:4px 0;font-size:12px;text-align:center}
+/* Échelle des 30 niveaux : liste qui défile, centrée sur le niveau en cours */
+.ladder{max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px;border-radius:12px}

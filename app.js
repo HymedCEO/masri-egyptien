@@ -720,10 +720,10 @@
   function levelLadder() {
     const p = P(), lv = levelOf(p.xp), T = TITLES[p.g === 'f' ? 'f' : 'm'];
     sheet(`<h2>Les niveaux</h2><p class="muted">Tu as <b>${p.xp.toLocaleString('fr-FR')} XP</b>. Chaque bonne réponse rapporte 10 à 20 XP, plus les bonus de vitesse et d'étoiles.</p>
-      ${lv > 1 ? `<p class="muted ladmore">✓ ${lv - 1} niveau${lv > 2 ? 'x' : ''} déjà passé${lv > 2 ? 's' : ''}</p>` : ''}
-      <ol class="ladder">${LEVELS.map((x, k) => k < lv - 1 || k > lv + 5 ? '' : `<li class="${k < lv ? 'done' : k === lv ? 'cur' : ''}"><span>${k < lv ? '✓' : k === lv ? '📍' : k + 1}</span><b>${esc(T[k])}</b><small>${x.toLocaleString('fr-FR')} XP${k === lv && LEVELS[k + 1] ? ` · encore ${LEVELS[k + 1] - p.xp}` : ''}</small></li>`).join('')}</ol>
-      ${lv + 5 < LEVELS.length - 1 ? `<p class="muted ladmore">… et ainsi de suite jusqu'au niveau ${LEVELS.length} : « ${esc(T[LEVELS.length - 1])} » 👑</p>` : ''}
-      <button class="btn primary" id="lclose">OK</button>`, o => { o.querySelector('#lclose').onclick = closeSheet; });
+      <ol class="ladder" id="ladder">${LEVELS.map((x, k) => `<li class="${k < lv ? 'done' : k === lv ? 'cur' : ''}"><span>${k < lv ? '✓' : k === lv ? '📍' : k + 1}</span><b>${esc(T[k])}</b><small>${x.toLocaleString('fr-FR')} XP${k === lv && LEVELS[k + 1] ? ` · encore ${LEVELS[k + 1] - p.xp}` : ''}</small></li>`).join('')}</ol>
+      <p class="muted ladmore">Fais défiler la liste : ${LEVELS.length} niveaux, jusqu'à « ${esc(T[LEVELS.length - 1])} » 👑</p>
+      <button class="btn primary" id="lclose">OK</button>`, o => { o.querySelector('#lclose').onclick = closeSheet;
+        const l = o.querySelector('#ladder'), c = l && l.querySelector('.cur'); if (c) l.scrollTop = Math.max(0, c.offsetTop - l.offsetTop - l.clientHeight / 2 + c.clientHeight / 2); });
   }
   function sheet(html, bind) {
     closeSheet();
