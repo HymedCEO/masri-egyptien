@@ -23,12 +23,14 @@
   .anim code { font-size: 12px; color: #c0532b; }
   .stage { position: relative; height: 230px; background: linear-gradient(#f6efe3, #ecdcbf); border-radius: 18px; border: 1px solid #e4d6bc; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
   .stage svg { width: 210px; height: 210px; }
+  .track { position: relative; height: 200px; background: linear-gradient(#f6efe3 60%, #e8d8b8); border-radius: 18px; border: 1px solid #e4d6bc; overflow: hidden; }
+  .track svg { position: absolute; left: 0; width: 170px; height: 170px; }
   button { font: inherit; background: #1f4e5f; color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; margin: 6px 0; }
 </style>
 </head>
 <body>
 <h1>Avatars de Masri</h1>
-<p class="lead">Rendu réaliste. Hymed (algérien : lunettes rondes en écaille, barbe courte, gandoura brodée vert et rouge, burnous) et Myriam (marocaine : lunettes fines dorées, longues boucles, caftan émeraude et or, ceinture mdamma). 8 humeurs, buste et corps entier.</p>
+<p class="lead">Style cartoon détaillé (v4). Hymed (algérien : lunettes rondes en écaille, barbe courte, banane ondulée, gandoura brodée, burnous, montre, sac en bandoulière) et Myriam (marocaine : grandes lunettes carrées en écaille, boucles aux reflets caramel, caftan émeraude cintré par la mdamma, bijoux dorés, pochette brodée). 8 humeurs et 6 poses drôles.</p>
 
 <h2>Bustes — 200 px</h2>
 <div class="grid s200" id="bust200"></div>
@@ -38,6 +40,15 @@
 
 <h2>Corps entier</h2>
 <div class="grid s200" id="full"></div>
+
+<h2>Poses drôles — corps entier</h2>
+<div class="grid s200" id="poses"></div>
+<h2>Poses drôles — repli en buste</h2>
+<div class="grid s48" id="poses48"></div>
+
+<h2>Course avec le drapeau (av-run-across)</h2>
+<button id="run">Lancer la course</button>
+<div class="track" id="track"></div>
 
 <h2>Animations</h2>
 <button id="replay">Rejouer les entrées</button>
@@ -51,10 +62,10 @@
   var A = window.AVATARS, people = A.people;
   function grid(elId, opts) {
     var el = document.getElementById(elId), h = '<div></div>';
-    A.moods.forEach(function (m) { h += '<div class="h">' + A.labels[m] + '</div>'; });
+    A.moods.slice(0, 8).forEach(function (m) { h += '<div class="h">' + A.labels[m] + '</div>'; });
     people.forEach(function (p) {
       h += '<div class="who">' + (p === 'hymed' ? 'Hymed' : 'Myriam') + '</div>';
-      A.moods.forEach(function (m) {
+      A.moods.slice(0, 8).forEach(function (m) {
         var o = Object.assign({}, opts);
         if (m === 'danse') o.cls = 'av-dance';
         else if (opts.blink) o.cls = 'av-blink';
@@ -66,6 +77,27 @@
   grid('bust200', { blink: true });
   grid('bust48', {});
   grid('full', { full: true, blink: true });
+  var POSES = A.moods.slice(8);
+  function poseGrid(elId, opts) {
+    var h = '<div></div>';
+    POSES.forEach(function (m) { h += '<div class="h">' + A.labels[m] + '</div>'; });
+    h += '<div></div><div></div>';
+    people.forEach(function (p) {
+      h += '<div class="who">' + (p === 'hymed' ? 'Hymed' : 'Myriam') + '</div>';
+      POSES.forEach(function (m) { h += '<div class="cell">' + A.svg(p, m, opts) + '</div>'; });
+      h += '<div></div><div></div>';
+    });
+    document.getElementById(elId).innerHTML = h;
+  }
+  poseGrid('poses', { full: true });
+  poseGrid('poses48', {});
+  function run() {
+    document.getElementById('track').innerHTML =
+      A.svg('hymed', 'court', { full: true, cls: 'av-run-across' }).replace('<svg ', '<svg style="top:10px" ') +
+      A.svg('myriam', 'court', { full: true, cls: 'av-run-across rtl' }).replace('<svg ', '<svg style="top:24px;animation-delay:.5s" ');
+  }
+  run();
+  document.getElementById('run').onclick = run;
 
   var demos = [
     ['av-dance', 'danse', true], ['av-dance', 'content', true], ['av-pop', 'content', false],

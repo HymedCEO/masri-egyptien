@@ -6,6 +6,10 @@
  *   .av-cheer        saute de joie — 0,9 s en boucle
  *   .av-sad          s'affaisse légèrement — 0,9 s, reste affaissé
  *   .av-blink        clignement discret des yeux — toutes les 4 s
+ *   .av-run-across   traverse l'écran de gauche à droite en 2,2 s (variante .rtl : de droite à gauche)
+ *                    — pensé pour l'humeur « court » ; l'élément est en position: fixed (géré par l'app)
+ * Petites animations des poses (toujours actives) : .av-flag (drapeau qui ondule), .av-steam (vapeur),
+ * .av-zzz, .av-bubble (bulle au nez), .av-cloud (nuage d'orage), foulée .av-stride-a / .av-stride-b.
  */
 svg.av { display: block; overflow: visible; }
 svg.av-bust { overflow: hidden; }
@@ -137,10 +141,55 @@ svg.av-bust { overflow: hidden; }
   96% { transform: scaleY(.1); }
 }
 
+/* ---------- poses drôles ---------- */
+.av .av-flag { transform-box: view-box; animation: av-flag .45s ease-in-out infinite alternate; }
+@keyframes av-flag {
+  from { transform: skewY(-6deg) scaleX(.93); }
+  to { transform: skewY(5deg) scaleX(1.02); }
+}
+.av .av-stride-b { opacity: 0; }
+.av-m-court .av-stride-a { animation: av-stride-a .36s steps(1) infinite; }
+.av-m-court .av-stride-b { animation: av-stride-b .36s steps(1) infinite; }
+@keyframes av-stride-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes av-stride-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+.av-full.av-m-court .av-body { animation: av-bound .36s ease-in-out infinite; }
+@keyframes av-bound {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.av .av-speed { animation: av-speed .36s linear infinite; }
+@keyframes av-speed { 50% { transform: translateX(-4px); opacity: .7; } }
+.av .av-steam { transform-box: fill-box; transform-origin: 50% 100%; animation: av-steam 1.8s ease-in-out infinite; }
+@keyframes av-steam {
+  0% { transform: translateY(4px) scaleX(.8); opacity: 0; }
+  30% { opacity: .9; }
+  100% { transform: translateY(-10px) scaleX(1.2); opacity: 0; }
+}
+.av .av-zzz { transform-box: fill-box; animation: av-zzz 2.4s ease-in-out infinite; opacity: 0; }
+@keyframes av-zzz {
+  0% { transform: translate(0, 4px) scale(.6); opacity: 0; }
+  30%, 70% { opacity: 1; }
+  100% { transform: translate(6px, -10px) scale(1.1); opacity: 0; }
+}
+.av .av-bubble { transform-origin: 0% 50%; animation: av-bubble 2.4s ease-in-out infinite; }
+@keyframes av-bubble { 0%, 100% { transform: scale(.55); } 60% { transform: scale(1.15); } }
+.av .av-cloud { animation: av-cloud 2s ease-in-out infinite; }
+@keyframes av-cloud { 50% { transform: translateY(-3px) rotate(-3deg); } }
+.av .av-pour { animation: av-pour .6s linear infinite; }
+@keyframes av-pour { 50% { opacity: .75; } }
+
+/* ---------- traversée de l'écran en courant ---------- */
+.av-run-across { animation: av-run 2.2s linear both; }
+.av-run-across.rtl { animation-name: av-run-rtl; }
+@keyframes av-run { from { transform: translateX(-40vw); } to { transform: translateX(140vw); } }
+@keyframes av-run-rtl { from { transform: translateX(140vw) scaleX(-1); } to { transform: translateX(-40vw) scaleX(-1); } }
+.av-run-across .av-body { animation: av-bound .36s ease-in-out infinite; }
+
 /* ---------- mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
   .av *, .av-dance *, .av-enter-dance *, .av-cheer *, .av-sad *, .av-blink * { animation: none !important; }
-  .av-pop, .av-enter-dance { animation: av-fade .3s ease-out both !important; }
+  .av-pop, .av-enter-dance, .av-run-across { animation: av-fade .3s ease-out both !important; }
+  .av .av-zzz { opacity: 1; }
   .av-sad .av-head { transform: translateY(3px) rotate(4deg); }
   @keyframes av-fade { from { opacity: 0; } to { opacity: 1; } }
 }
