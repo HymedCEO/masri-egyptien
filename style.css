@@ -992,7 +992,7 @@ html[data-theme=dark] .songbtn{background:linear-gradient(135deg,#4A3A15,#3A2C0E
 .fxlv.stamp .fxlv-t{animation:fxstamp .4s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes fxstamp{to{transform:rotate(-4deg);opacity:1}}
 .fxlv-av{position:relative;display:flex;align-items:flex-end;justify-content:center;height:150px;margin-top:4px}
-.fxlv-av .me{width:130px;height:150px;opacity:0;transform:translateY(40px) scale(.6)}
+.fxlv-av .me{width:150px;height:150px;opacity:0;transform:translateY(40px) scale(.6)}
 .fxlv.stamp .fxlv-av .me{opacity:1;transform:none;transition:all .45s cubic-bezier(.3,1.6,.5,1)}
 .fxlv-av .riv{position:absolute;right:-10px;bottom:0;width:72px;height:72px;opacity:0;transform:translateX(60px)}
 .fxlv.riv .fxlv-av .riv{opacity:1;transform:none;transition:all .4s cubic-bezier(.3,1.6,.5,1)}
@@ -1008,7 +1008,7 @@ html[data-theme=dark] .songbtn{background:linear-gradient(135deg,#4A3A15,#3A2C0E
 /* réactions pendant la série */
 .fxrx{position:fixed;z-index:8000;right:8px;bottom:calc(40% + 8px);display:flex;align-items:flex-end;gap:6px;pointer-events:none;flex-direction:row-reverse}
 .fxrx .fxav{width:92px;height:92px}
-.fxrx.enter-dance .fxav{width:110px;height:150px;animation:fxin-r 2.6s ease-in-out forwards}
+.fxrx.enter-dance .fxav{width:120px;height:120px;animation:fxin-r 2.6s ease-in-out forwards}
 .fxrx.pop .fxav{animation:fxpop .45s cubic-bezier(.3,1.6,.5,1)}
 .fxrx-b{background:#fff;color:#2b2118;font-size:13px;font-weight:600;border-radius:14px 14px 4px 14px;padding:7px 10px;max-width:170px;box-shadow:0 4px 14px rgba(0,0,0,.18);animation:fxpop .35s .25s both}
 .fxrx.bye{opacity:0;transition:opacity .45s}

@@ -47,7 +47,7 @@
           <div class="fxlv-k">Niveau</div>
           <div class="fxlv-n"><span class="old">${d.from}</span><span class="new">${d.to}</span></div>
           <div class="fxlv-t">« ${esc(d.title)} »</div>
-          <div class="fxlv-av">${av(d.lang, 'fier', true, 'me av-cheer')}${d.rivalLang ? av(d.rivalLang, 'surpris', false, 'riv') : ''}</div>
+          <div class="fxlv-av">${av(d.lang, 'fier', false, 'me av-pop')}${d.rivalLang ? av(d.rivalLang, 'surpris', false, 'riv') : ''}</div>
           ${d.line ? `<div class="fxlv-q"><b>${esc(d.rivalName || '')}</b> ${esc(d.line)}</div>` : ''}
           <div class="fxlv-bar"><span></span></div>
           ${d.next ? `<div class="fxlv-s">Prochain : « ${esc(d.next)} »</div>` : ''}
@@ -69,7 +69,7 @@
   function react(d) {
     if (rx) rx.remove();
     const el = document.createElement('div'); el.className = 'fxrx ' + (d.anim || 'pop') + (d.side === 'left' ? ' left' : '');
-    el.innerHTML = av(d.lang, d.mood, d.anim === 'enter-dance', d.anim === 'enter-dance' ? 'av-dance' : 'av-pop') + (d.text ? `<div class="fxrx-b">${esc(d.text)}</div>` : '');
+    el.innerHTML = av(d.lang, d.mood, false, d.anim === 'enter-dance' ? 'av-dance' : 'av-pop') + (d.text ? `<div class="fxrx-b">${esc(d.text)}</div>` : '');
     document.body.appendChild(el); rx = el;
     setTimeout(() => { el.classList.add('bye'); setTimeout(() => el.remove(), 500); }, d.ms || 2600);
   }
