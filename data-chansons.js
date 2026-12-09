@@ -56,22 +56,22 @@ window.SONGS = [
     ctx: 'Le tube des mahraganāt, l\'électro populaire des quartiers du Caire, devenu viral fin 2019 : des dizaines de millions de vues et le n° 2 mondial sur SoundCloud. On l\'entend dans tous les mariages.',
     credits: 'Chant : Hassan Shakosh et Omar Kamal · 2019', yt: 'YLsPF6KUXck' }
 ];
-// Anecdote et blagues de 3am̌ Sayed pour chaque chanson
+// Anecdote de chaque chanson, et blagues de l'autre joueur (Myriam quand Hymed joue, Hymed quand Myriam joue)
 (function () {
   const L = window.LORE = window.LORE || {}, B = window.BLAGUES_PHRASES = window.BLAGUES_PHRASES || {};
   const J = {
-    s00: ['Juste ! Une visite par an ? Au Caire, la tante vient tous les jours. Sans prévenir.', 'Raté ! Ma3lech, zūrūni l\'année prochaine, on réessaie.'],
-    s0h: ['Juste ! Tu t\'es levé{e} à l\'aube comme la boulangère. Le pain est prêt, toi aussi.', 'Raté ! La pâte n\'a pas levé. Ni toi d\'ailleurs. On recommence.'],
-    s01: ['Juste ! Dalida l\'a chantée à Paris, toi tu la comprends au Caire. Match nul, bravo.', 'Raté ! Ma3lech, tu reviendras sain et sauf. Bis-salāma, comme dit la chanson.'],
-    s02: ['Juste ! Oum Kalthoum chantait une heure. Toi, tu as trouvé en dix secondes. Elle serait jalouse.', 'Raté ! Dans mon taxi, on écoute Oum Kalthoum le jeudi soir. Je te prête la radio.'],
-    s03: ['Juste ! Mille et une nuits : c\'est aussi le temps qu\'il faut pour traverser le Caire à 18 h.', 'Raté ! Ma3lech, tu as encore mille nuits pour réviser.'],
-    s04: ['Juste ! Za7ma : le premier mot que tu prononceras en sortant de l\'aéroport. Le deuxième, c\'est « ya salām ».', 'Raté ! Ton cerveau est dans les bouchons. Za7ma ya donya za7ma.'],
-    s05: ['Juste ! Un vagabond, un touriste… Au Caire, c\'est toi qu\'on va appeler comme ça. Avec amour.', 'Raté ! Abdel Halim pleure. Mais il pleurait déjà dans la chanson, alors ça va.'],
-    s06: ['Juste ! Une Algérienne reine du Caire : {rival} n\'a qu\'à bien se tenir.', 'Raté ! Warda te pardonne. Les Algériennes pardonnent tout, sauf le couscous mal roulé.'],
-    s07: ['Juste ! Nūr il-3én : dis-le à {rival} ce soir, tu verras l\'effet.', 'Raté ! Ma3lech, ya nūr 3éni. On répète, comme en studio.'],
-    s08: ['Juste ! Tamalli ma3āk : la chanson de tous les mariages. Prépare tes pas de danse.', 'Raté ! Toujours avec toi… sauf pour cette réponse. On recommence.'],
-    s09: ['Juste ! Izzāy : le mot le plus utile du Caire. Izzāy̌ak, izzāy il-7āl, izzāy nirū7…', 'Raté ! Comment ? Izzāy ? Exactement la question que je me pose.'],
-    s10: ['Juste ! Bint il-gérān : si tu la passes dans le taxi, je klaxonne en rythme.', 'Raté ! Ma3lech, même la fille des voisins se trompe de chanson parfois.']
+    s00: ['Juste ! Une visite par an, dit la chanson ? Ta mère, elle, vient tous les dimanches. Sans prévenir.', 'Raté ! Zūrūni, rendez-moi visite… Moi, je te rends visite au classement : je suis tout en haut.'],
+    s0h: ['Juste ! Tu t\'es levé{e} à l\'aube comme la boulangère de la chanson. Note la date : c\'est une première.', 'Raté ! La pâte n\'a pas levé. Toi non plus ce matin, d\'ailleurs. On recommence.'],
+    s01: ['Juste ! Dalida l\'a chantée à Paris, toi tu la comprends au Caire. Je suis impressionné{re}. Un peu.', 'Raté ! Bis-salāma, bon retour, comme dit la chanson. Reviens vite à la bonne réponse. Moi, je garde les points en attendant.'],
+    s02: ['Juste ! Oum Kalthoum chantait une heure. Toi, tu as trouvé en dix secondes. Moi, je mets une heure à te faire ranger.', 'Raté ! Inta 3umri, tu es ma vie… Et ma vie vient de rater une question facile.'],
+    s03: ['Juste ! Mille et une nuits : le temps qu\'il faut pour traverser le Caire à 18 h. Ou pour que tu fermes ta valise.', 'Raté ! Tu as encore mille nuits pour réviser. Moi, il m\'en a fallu une.'],
+    s04: ['Juste ! Za7ma : le premier mot que tu diras en sortant de l\'aéroport. Le deuxième, ce sera « on est où ? ».', 'Raté ! Ton cerveau est dans les bouchons. Za7ma ya donya za7ma. Moi, je suis déjà arrivé{re}.'],
+    s05: ['Juste ! Sawā7, le vagabond. Au Caire, c\'est toi qu\'on appellera comme ça, avec ton sac à dos et ta carte à l\'envers.', 'Raté ! Abdel Halim pleure. Moi, je ris. Chacun son style.'],
+    s06: ['Juste ! Warda, une Algérienne reine du Caire. Pour une fois, {pays} et {paysRival} sont d\'accord : elle chante mieux que nous deux.', 'Raté ! Warda te pardonne. Moi, je réfléchis encore.'],
+    s07: ['Juste ! Nūr il-3én, la lumière de mes yeux : dis-le-moi ce soir, tu verras l\'effet.', 'Raté ! Ma3lech, ya nūr 3éni. Même la lumière de mes yeux se trompe, apparemment.'],
+    s08: ['Juste ! Tamalli ma3āk, toujours avec toi : la chanson de tous les mariages. Je dis ça, je ne dis rien.', 'Raté ! Toujours avec toi… sauf pour cette réponse. Là, je te laisse seul{e}.'],
+    s09: ['Juste ! Izzāy : le mot le plus utile du Caire. Izzāy tu as trouvé avant moi ? Je demande une enquête.', 'Raté ! Comment ? Izzāy ? Exactement ce que je me demande en voyant ta réponse.'],
+    s10: ['Juste ! Bint il-gérān, la fille des voisins : tu connais la chanson par cœur. Je surveille les voisines.', 'Raté ! Même la fille des voisins se trompe de chanson parfois. Toi, tu te trompes de couplet.']
   };
   window.SONGS.forEach(s => { L[s.id] = s.ctx; if (J[s.id]) B[s.id] = { ok: [J[s.id][0]], ko: [J[s.id][1]] }; });
 })();

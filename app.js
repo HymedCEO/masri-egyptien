@@ -140,12 +140,12 @@
       'Maître du klaxon', 'Roi du kochari', 'Négocie avec les chameaux', 'Traverse la rue sans regarder', 'Pilote de microbus', 'Ami des chats du Caire',
       'Dompteur de feux rouges', 'Parle aux pyramides', 'Champion de tawla', 'Invité permanent des mariages', 'Philosophe du café', 'Cousin de tout le monde',
       'Connaît le vrai prix', 'Pacha du Nil', 'Plus cairote que le Sphinx', 'Klaxonne en morse', 'Star des films en noir et blanc', 'Arbitre du couscous',
-      'Conseiller de 3am̌ Sayed', 'Le Nil coule pour toi', 'Pharaon du dialecte'],
+      'Ami des chauffeurs de taxi', 'Le Nil coule pour toi', 'Pharaon du dialecte'],
     f: ['Touriste fraîchement débarquée', 'Touriste qui dit chukran', 'Survivante du premier taxi', 'Habituée du souk', 'As du marchandage', 'Invitée aux mariages', 'Klaxonne sans raison', 'Cairote d\'adoption', 'Bint el-balad',
       'Maîtresse du klaxon', 'Reine du kochari', 'Négocie avec les chameaux', 'Traverse la rue sans regarder', 'Pilote de microbus', 'Amie des chats du Caire',
       'Dompteuse de feux rouges', 'Parle aux pyramides', 'Championne de tawla', 'Invitée permanente des mariages', 'Philosophe du café', 'Cousine de tout le monde',
       'Connaît le vrai prix', 'Princesse du Nil', 'Plus cairote que le Sphinx', 'Klaxonne en morse', 'Star des films en noir et blanc', 'Arbitre du couscous',
-      'Conseillère de 3am̌ Sayed', 'Le Nil coule pour toi', 'Néfertiti du dialecte']
+      'Amie des chauffeurs de taxi', 'Le Nil coule pour toi', 'Néfertiti du dialecte']
   };
   function levelOf(xp) { let l = 0; while (l + 1 < LEVELS.length && xp >= LEVELS[l + 1]) l++; return l; }
   function title(p) { return TITLES[p.g === 'f' ? 'f' : 'm'][levelOf(p.xp)]; }
@@ -170,90 +170,90 @@
   const BLED = () => (P() && P().lang) === 'ma' ? 'ta tante de Casa' : 'ton cousin du bled';
   const LOL = {
     ok: [
-      () => 'Juste ! Le Sphinx hoche la tête. Enfin, il le ferait s\'il avait encore son nez.',
-      () => 'Tamām ! Ton accent vient de prendre un aller simple pour Le Caire.',
-      () => 'Tous ces films égyptiens regardés chez ta grand-mère n\'ont pas servi à rien.',
-      () => 'Bien vu ! Prochaine étape : le dire en klaxonnant.',
-      () => 'À ce rythme, même les chats du Caire vont te comprendre.',
-      () => 'Ta valise pèse toujours pareil, mais ta tête, non.',
-      () => `${G('Champion', 'Championne')} ! Ton professeur imaginaire est très fier de toi.`,
-      () => 'Encore un comme ça et on te rend ta monnaie sans que tu la demandes.'
+      () => `Juste ! Le Sphinx hoche la tête. Moi aussi. Mais moi, c'est de dépit.`,
+      () => `Tamām ! Ton accent vient de prendre un aller simple pour Le Caire. Garde-moi une place à côté.`,
+      () => `Tous ces films égyptiens regardés chez ta grand-mère ont servi. Je vais devoir en regarder aussi.`,
+      () => `Bien vu ! Je n'applaudis pas. Je me gratte la main, c'est tout.`,
+      () => `À ce rythme, même les chats du Caire vont te comprendre. Moi, je commence à m'inquiéter.`,
+      () => `Ta valise pèse toujours aussi lourd, mais ta tête, non. Enfin, ta tête enfle un peu, là.`,
+      () => `${G('Champion', 'Championne')} ! Je le dis une fois, ne me demande pas de le répéter.`,
+      () => `Encore un comme ça et je te laisse choisir le restaurant au Caire. Non, j'exagère.`
     ],
     ko: [
-      () => 'Ma3lech ! Même le Sphinx a perdu son nez, et il est toujours debout.',
-      () => 'Pas grave : cette erreur reviendra te voir, comme un vendeur de cartes postales.',
-      () => 'Raté, mais tu as souri. Et ça, c\'est déjà très égyptien.',
-      () => 'Aïe. Respire, bois un karkadé, on recommence.',
-      () => `Ton cerveau parle encore ${L().name}. Il est en train de faire ses valises.`,
-      () => 'Faux, mais personne n\'a rien vu. Sauf les pyramides, et elles en ont vu d\'autres.',
-      () => 'Ma3lech ! Au Caire on dit « bukra, in chā\' Allāh ». Demain, tu l\'auras.'
+      () => `Ma3lech ! Même le Sphinx a perdu son nez. Toi, tu viens juste de perdre un point. Contre moi.`,
+      () => `Pas grave : cette erreur reviendra te voir, comme un vendeur de cartes postales. Et moi, je te la rappellerai.`,
+      () => `Raté, mais tu as souri. Moi aussi. Pas pour les mêmes raisons.`,
+      () => `Aïe. Respire, bois un karkadé, on recommence. Moi, je compte.`,
+      () => `Ton cerveau parle encore ${L().name}. Il fait ses valises plus lentement que toi. Et c'est dire.`,
+      () => `Faux, mais personne n'a rien vu. Sauf moi. Et je vois tout.`,
+      () => `Ma3lech ! Au Caire, on dit « bukra, in chā' Allāh ». Demain, tu l'auras. Aujourd'hui, c'est moi.`
     ],
     skip: [
-      () => 'Pas de honte : Champollion aussi a commencé par l\'alphabet.',
-      () => 'Joker utilisé. Le prochain, tu le prends à la gorge. Comme un ع.',
-      () => 'Tu as bien fait de demander : au Caire, celui qui demande ne se perd pas. Enfin, moins.'
+      () => `Pas de honte : Champollion aussi a commencé par l'alphabet. Lui, il n'avait pas quelqu'un qui comptait les points.`,
+      () => `Joker utilisé. Je le note. Discrètement. Au feutre rouge.`,
+      () => `Tu as bien fait de demander : au Caire, celui qui demande ne se perd pas. Toi qui ne demandes jamais ton chemin, c'est un grand jour.`
     ],
     new: [
-      () => 'Nouveau mot débloqué ! Il rejoint ta collection, entre « chukran » et « la\' ».',
-      () => 'Tu ne le connaissais pas il y a dix secondes. Champollion a mis plus longtemps.',
-      () => 'Première rencontre, premier succès. Avec les Cairotes, ce sera pareil.',
-      () => 'Nouveau mot, zéro hésitation. Le dictionnaire commence à transpirer.'
+      () => `Nouveau mot débloqué ! Il rejoint ta collection, entre « chukran » et « la' ». Moi, je l'avais déjà.`,
+      () => `Tu ne le connaissais pas il y a dix secondes. Moi, je le connaissais hier. Je dis ça, je ne dis rien.`,
+      () => `Première rencontre, premier succès. Comme nous deux, au fond.`,
+      () => `Nouveau mot, zéro hésitation. Le dictionnaire transpire. Moi aussi, un peu.`
     ],
     'ok.prix': [
-      () => 'Bravo, tu sais compter ! Le vendeur de souvenirs est officiellement déçu.',
-      () => 'Le compte est bon. Le prix « spécial touriste » vient de perdre un client.',
-      () => 'Juste ! Ton prof de maths de cinquième verse une petite larme.',
-      () => 'Calcul parfait. Tu viens d\'économiser un chameau. Au moins une bosse.',
-      () => 'Exact ! Le chauffeur de taxi range discrètement son « prix d\'ami ».',
-      () => 'Même ta calculatrice est jalouse.'
+      () => `Bravo, tu sais compter ! Au souk, c'est toi qui tiendras la calculatrice. Moi, le portefeuille.`,
+      () => `Le compte est bon. Le prix « spécial touriste » vient de perdre un client. Et moi, une excuse pour te garder le budget.`,
+      () => `Juste ! Ton prof de maths de cinquième verse une petite larme. Moi, je verse un thé, pour me consoler.`,
+      () => `Calcul parfait. Tu viens d'économiser un chameau. Je le dépense en souvenirs.`,
+      () => `Exact ! Le vendeur range son « prix d'ami ». Moi, je range mon envie de te faire la leçon.`,
+      () => `Même ta calculatrice est jalouse. Moi aussi, mais je le cache mieux qu'elle.`
     ],
     'ko.prix': [
-      () => 'Aïe. À ce prix-là, le marchand t\'invite à prendre le thé… et ta carte bleue avec.',
-      () => 'Raté : tu viens d\'acheter un papyrus au prix d\'un tapis.',
-      () => 'Ma3lech. Les chiffres, c\'est comme la circulation au Caire : ça finit par passer.',
-      () => 'Le vendeur te remercie pour ce généreux pourboire involontaire.'
+      () => `Aïe. À ce prix-là, le marchand t'invite à prendre le thé… et ta carte bleue avec. Au Caire, c'est moi qui paie.`,
+      () => `Raté : tu viens d'acheter un papyrus au prix d'un tapis. On le mettra où, dans notre salon ?`,
+      () => `Ma3lech. Les chiffres, c'est comme la circulation au Caire : ça finit par passer. Mais je garde le portefeuille.`,
+      () => `Le vendeur te remercie pour ce généreux pourboire involontaire. Moi, je te retire la carte bleue.`
     ],
     'ok.conj': [
-      () => 'Conjugaison parfaite. Ton prof de fos7a serait fier, et un peu perdu.',
-      () => 'Tu conjugues comme on double au Caire : sans clignotant, mais avec assurance.',
-      () => 'Le verbe est dompté. Il n\'a même pas eu le temps de se cacher dans une pyramide.',
-      () => 'Les pharaons gravaient ça dans la pierre. Toi, tu le fais de tête.',
-      () => 'Encore quelques verbes et tu pourras râler en égyptien. Le vrai niveau C1.'
+      () => `Conjugaison parfaite. Ton prof de fos7a serait fier, et moi un peu vexé{re}.`,
+      () => `Tu conjugues comme on double au Caire : sans clignotant, mais avec assurance. Comme toi en voiture, en fait.`,
+      () => `Le verbe est dompté. Il n'a pas eu le temps de se cacher. Toi, cache ta fierté, elle déborde.`,
+      () => `Les pharaons gravaient ça dans la pierre. Toi, tu le fais de tête. Moi, je le grave dans ma mémoire, pour me venger.`,
+      () => `Encore quelques verbes et tu pourras râler en égyptien. Tu as déjà le niveau C1 en râlerie, en français.`
     ],
     'ko.conj': [
-      () => 'Presque ! Tu as conjugué pour quelqu\'un d\'autre. Très généreux, mais non.',
-      () => 'Ma3lech. Les momies ont mis trois mille ans à se décider, toi tu as le droit à deux essais.',
-      () => 'Ce verbe a gagné cette manche. La revanche arrive très vite.'
+      () => `Presque ! Tu as conjugué pour quelqu'un d'autre. Très généreux, mais ce point, c'est pour moi.`,
+      () => `Ma3lech. Les momies ont mis trois mille ans à se décider. Toi, tu as le droit à deux essais. Moi, j'en ai eu besoin d'un.`,
+      () => `Ce verbe a gagné cette manche. Moi aussi, au passage.`
     ],
     'ok.phrase': [
-      () => `Phrase validée ! Un Cairote vient de te demander « ${G('inta maṣri', 'inti maṣriy̌a')} ? ».`,
-      () => 'Là, tu ne demandes plus ton chemin : tu le donnes.',
-      () => 'Parfait. Un guide touristique vient de perdre un client.',
-      () => `Phrase impeccable. ${BLED()[0].toUpperCase() + BLED().slice(1)} ne va pas te reconnaître.`,
-      () => 'L\'accent du Caire et l\'assurance d\'un vendeur de Khan el-Khalili.'
+      () => `Phrase validée ! Un Cairote va te demander « ${G('inta maṣri', 'inti maṣriy̌a')} ? ». Et moi, je répondrai : « Non, juste agaçant${G('', 'e')}. »`,
+      () => `Là, tu ne demandes plus ton chemin : tu le donnes. Une première dans notre couple.`,
+      () => `Parfait. Un guide touristique vient de perdre un client. Moi, je garde le mien : toi.`,
+      () => `Phrase impeccable. ${BLED()[0].toUpperCase() + BLED().slice(1)} ne va pas te reconnaître. Moi non plus, d'ailleurs.`,
+      () => `L'accent du Caire et l'assurance d'un vendeur de Khan el-Khalili. Je vais devoir te surveiller au souk.`
     ],
     'ko.phrase': [
-      () => `Pas tout à fait : là, tu as parlé ${L().name} déguisé${G('', 'e')} en Égyptien${G('', 'ne')}.`,
-      () => 'Raté, mais avec panache. Le serveur t\'apporte quand même quelque chose. On ne sait pas quoi.',
-      () => 'Une phrase, c\'est comme un kochari : il faut tous les ingrédients dans le bon ordre.'
+      () => `Pas tout à fait : là, tu as parlé ${L().name} déguisé${G('', 'e')} en Égyptien${G('', 'ne')}. Je t'ai reconnu${G('', 'e')} tout de suite.`,
+      () => `Raté, mais avec panache. Le serveur t'apportera quand même quelque chose. On ne sait pas quoi. Je goûterai.`,
+      () => `Une phrase, c'est comme un kochari : tous les ingrédients dans le bon ordre. Toi, tu as mis les oignons au fond.`
     ],
     combo: {
-      3: () => 'Trois d\'affilée ! Comme les pyramides de Gizeh : ça commence à avoir de l\'allure.',
-      5: () => 'Combo x5 ! Tu enchaînes comme un taxi cairote enchaîne les coups de klaxon.',
-      10: () => 'Combo x10 ! À ce stade, on va te demander ta carte d\'identité égyptienne.',
-      15: () => 'Combo x15 ! Le Nil coule, et toi tu déroules.',
-      20: () => `Combo x20 ! Appelle ta mère : dis-lui que tu es devenu${G('', 'e')} Cairote.`
+      3: () => `Trois d'affilée ! Comme les pyramides de Gizeh. Je fais semblant de ne pas regarder.`,
+      5: () => `Combo x5 ! Je pose mon téléphone. Là, c'est sérieux.`,
+      10: () => `Combo x10 ! J'appelle l'arbitrage. Il doit y avoir triche quelque part.`,
+      15: () => `Combo x15 ! Le Nil coule, et toi tu déroules. Moi, je coule au classement.`,
+      20: () => `Combo x20 ! Appelle ta mère : dis-lui que tu es devenu${G('', 'e')} Cairote. Moi, je n'appelle personne, je boude.`
     },
-    fast: ['plus rapide qu\'un tuk-tuk en descente', 'réflexe de Cairote', 'tu n\'as même pas réfléchi, bravo', 'la mouche du souk n\'a pas eu le temps de se poser'],
-    quick: ['un peu plus vite et tu doubles un minibus', 'rapide comme une rumeur au café', 'pas loin du par cœur'],
-    slow: ['juste, mais à la vitesse d\'une felouque sans vent', 'juste, mais un Cairote aurait déjà fini ta phrase', 'juste ; prends ton temps, le Nil aussi'],
+    fast: ['plus rapide que toi quand on annonce le dessert', 'réflexe de Cairote, je suis bluffé{re}', 'tu n\'as même pas réfléchi, et moi qui cherchais encore', 'la mouche du souk n\'a pas eu le temps de se poser'],
+    quick: ['un peu plus vite et tu me doubles', 'rapide comme une rumeur dans la famille', 'pas loin du par cœur'],
+    slow: ['juste, mais à la vitesse d\'une felouque sans vent', 'juste, mais j\'avais déjà fini ta phrase dans ma tête', 'juste ; prends ton temps, tu le prends toujours'],
     end: {
-      perfect: [() => 'Sans faute ! Les pyramides ont tenu 4 500 ans, ta série aussi, en plus rapide.', () => `Parfait. On pourrait te lâcher seul${G('', 'e')} à Khan el-Khalili sans surveillance.`, () => '100 % ! Même Champollion demande à voir tes notes.'],
-      good: [() => 'Très bien ! Encore deux ou trois réflexes et tu marchandes pour le sport.', () => 'Belle série. Le chauffeur de taxi commence à baisser ses prix.', () => `Bien joué ! Ton ${L().name} fait ses valises, ton égyptien défait les siennes.`],
-      mid: [() => 'Ça vient ! Tes erreurs reviendront, comme le vendeur de papyrus : poliment, mais sûrement.', () => 'Pas mal ! Tu ne te perdrais qu\'une fois sur deux. Au Caire, c\'est un excellent score.'],
-      low: [() => `Normal au début : tes réflexes ${L().adj} s'accrochent comme un chat à un balcon. On va les décrocher.`, () => 'Ma3lech ! Les pyramides non plus n\'ont pas été construites en une série.']
+      perfect: [() => `Sans faute ! Les pyramides ont tenu 4 500 ans. Ta série aussi, en plus rapide. Moi, je tiens à peine.`, () => `Parfait. On pourrait te lâcher seul${G('', 'e')} à Khan el-Khalili. Mais je viendrai quand même, pour le portefeuille.`, () => `100 % ! Même Champollion demande à voir tes notes. Moi aussi, pour vérifier.`],
+      good: [() => `Très bien ! Encore deux ou trois réflexes et tu marchanderas pour le sport. Je t'arbitrerai.`, () => `Belle série. Je commence à baisser mes prétentions au classement. Un peu.`, () => `Bien joué ! Ton ${L().name} fait ses valises, ton égyptien défait les siennes. Ne prends pas ma place dans le placard.`],
+      mid: [() => `Ça vient ! Tes erreurs reviendront, comme le vendeur de papyrus : poliment, mais sûrement. Moi aussi, je reviendrai les compter.`, () => `Pas mal ! Tu ne te perdrais qu'une fois sur deux au Caire. Pour toi, c'est un record.`],
+      low: [() => `Normal au début : tes réflexes ${L().adj} s'accrochent comme un chat à un balcon. Moi, je m'accroche à ma première place.`, () => `Ma3lech ! Les pyramides non plus n'ont pas été construites en une série. Je t'aide à porter les pierres. Un peu.`]
     },
-    lvl: ['Les Cairotes ont été prévenus.', 'Pense à mettre ton CV à jour.', 'Ta mère a été informée par pigeon voyageur.', 'Le Sphinx t\'a vu passer.']
+    lvl: [`Je fais semblant d'être content{re} pour toi. Ça se voit ?`, `Pense à mettre ton CV à jour. Et à me remercier.`, `Ta mère a été prévenue. Par moi, par message, avec une photo.`, `Le Sphinx t'a vu passer. Moi aussi. Je te rattrape.`]
   };
   // Rivalité Maroc–Algérie, toujours affectueuse : on taquine le joueur et son rival
   function rival() {
@@ -265,43 +265,43 @@
   const RIV = () => { const r = rival(); return r ? r.name : (P() && P().lang === 'ma' ? 'L\'Algérien de service' : 'La Marocaine de service'); };
   Object.assign(LOL, {
     'ma.ok': [
-      () => 'Juste ! Point pour le Maroc. Côté Algérie, on dit que c\'était facile.',
-      () => 'Bravo ! Encore une victoire marocaine. Les Algériens demandent la VAR.',
-      () => 'Réponse parfaite, digne d\'un zellige : chaque pièce à sa place.',
-      () => 'Tu parles égyptien avec l\'élégance d\'un caftan de mariage.',
-      () => 'Juste ! Aussi bien roulé qu\'un couscous du vendredi. Marocain, évidemment. (Les Algériens contestent.)',
-      () => `${RIV()} vient de renverser son thé à la menthe. De jalousie.`,
-      () => 'Les Marocains négocient même avec les mots. Et ils gagnent.'
+      () => `Juste ! Point pour le Maroc. Moi, côté Algérie, je dis que c'était facile.`,
+      () => `Bravo ! Encore une victoire marocaine. Je demande la VAR. Et un thé.`,
+      () => `Réponse parfaite, digne d'un zellige : chaque pièce à sa place. Moi, je suis l'Algérien qui cherche la pièce manquante.`,
+      () => `Tu parles égyptien avec l'élégance d'un caftan de mariage. Et moi, je suis en jogging. Ça m'agace.`,
+      () => `Juste ! Aussi bien roulé qu'un couscous du vendredi. Marocain, d'après toi. Je conteste, évidemment.`,
+      () => `Je viens de renverser mon thé à la menthe. De jalousie. Algérien, le thé, mais renversé quand même.`,
+      () => `Les Marocaines négocient même avec les mots. Et elles gagnent. Je le note, pour le souk.`
     ],
     'ma.ko': [
-      () => 'Raté ! Quelque part, un Algérien applaudit. Trop fort.',
-      () => 'Ma3lech ! Même les Lions de l\'Atlas ratent un penalty de temps en temps.',
-      () => 'Faux. Ton darija a encore glissé un « wakha » quelque part.',
-      () => `${RIV()} a tout vu. Prépare-toi à en entendre parler au dîner.`,
-      () => 'Pas encore : au Maroc on dit « mazal », au Caire « lissa ». Même combat.',
-      () => 'Raté. Les Algériens ne sont pas meilleurs, ils parlent juste plus fort.',
-      () => 'Ma3lech : un Marocain ne se trompe jamais, il « improvise ».'
+      () => `Raté ! Quelque part, un Algérien applaudit. C'est moi. Trop fort, je sais.`,
+      () => `Ma3lech ! Même les Lions de l'Atlas ratent un penalty. Les Fennecs, eux, sont déjà sur la balle.`,
+      () => `Faux. Ton darija a encore glissé un « wakha » quelque part. Je l'ai entendu d'ici.`,
+      () => `J'ai tout vu. Prépare-toi à en entendre parler au dîner. Et au petit-déjeuner.`,
+      () => `Pas encore : au Maroc, vous dites « mazal », au Caire « lissa ». Moi, je dis « un point pour moi ».`,
+      () => `Raté. Les Algériens ne sont pas meilleurs, on parle juste plus fort. Là, je parle très fort.`,
+      () => `Ma3lech : une Marocaine ne se trompe jamais, elle « improvise ». C'est toi qui me l'as appris.`
     ],
     'dz.ok': [
-      () => 'Juste ! Point pour l\'Algérie. Côté Maroc, on dit que c\'était facile.',
-      () => 'Bravo ! Encore une victoire algérienne. Les Marocains demandent la VAR.',
-      () => 'Un Algérien qui a raison du premier coup. Encadre-le. (Il le savait déjà.)',
-      () => 'Tu avais déjà le nif, maintenant tu as l\'accent du Caire.',
-      () => 'Juste ! Ce couscous-là est algérien. Ne laisse personne dire le contraire.',
-      () => `${RIV()} vient de poser son thé : le danger est réel.`
+      () => `Juste ! Point pour l'Algérie. Moi, côté Maroc, je dis que c'était facile.`,
+      () => `Bravo ! Encore une victoire algérienne. Je demande la VAR. Et un thé à la menthe, un vrai.`,
+      () => `Un Algérien qui a raison du premier coup. Je l'encadre. Tu le savais déjà, je sais.`,
+      () => `Tu avais déjà le nif, maintenant tu as l'accent du Caire. Je ne sais pas lequel des deux m'agace le plus.`,
+      () => `Juste ! Tu dis que ce couscous-là est algérien. Je ne dis rien. Je prépare ma revanche.`,
+      () => `Je viens de poser mon thé. Le danger est réel.`
     ],
     'dz.ko': [
-      () => 'Raté ! Quelque part, une Marocaine applaudit. Très poliment. Trop poliment.',
-      () => 'Ma3lech ! Même les Fennecs ratent un penalty de temps en temps.',
-      () => 'Faux. Ton darija a encore glissé un « wech » quelque part.',
-      () => 'Ton algérien a repris le dessus. Normal : il parle toujours plus fort.',
-      () => `${RIV()} a tout vu. Le dîner va être long.`,
-      () => 'Raté. Un Algérien ne se trompe jamais : c\'est la question qui était mal posée.',
-      () => 'Faux. Même le couscous marocain aurait trouvé. C\'est dire.'
+      () => `Raté ! Quelque part, une Marocaine applaudit. Très poliment. C'est moi. Trop poliment, même.`,
+      () => `Ma3lech ! Même les Fennecs ratent un penalty. Les Lions de l'Atlas, eux, sont déjà sur la balle.`,
+      () => `Faux. Ton darija a encore glissé un « wech » quelque part. Je l'ai entendu d'ici.`,
+      () => `Ton algérien a repris le dessus. Normal : il parle toujours plus fort. Moi, je souris en silence.`,
+      () => `J'ai tout vu. Le dîner va être long. Et délicieux, pour moi.`,
+      () => `Raté. Un Algérien ne se trompe jamais : c'est la question qui était mal posée. Je connais la chanson.`,
+      () => `Faux. Même mon couscous aurait trouvé. C'est dire.`
     ],
     both: [
-      () => 'Marocains, Algériens : au Caire, tout le monde vous comprendra grâce aux films. L\'inverse, c\'est une autre histoire.',
-      () => 'Le Caire réconcilie tout le monde : ici, le meilleur couscous, c\'est le kochari. Ne le répétez à personne.'
+      () => `Toi, moi, {pays}, {paysRival} : au Caire, tout le monde nous comprendra grâce aux films. L'inverse, c'est une autre histoire.`,
+      () => `Le Caire va nous réconcilier : ici, le meilleur couscous, c'est le kochari. Ne le répète à personne. Surtout pas à nos mères.`
     ]
   });
   // Les blagues du fichier data-blagues.js s'ajoutent aux nôtres ; {rival}, {moi}, {e}, {pays}, {paysRival} sont remplacés
@@ -309,8 +309,10 @@
   function fillJ(t) {
     const me = P() || {}, r = rival();
     const AU = l => l === 'ma' ? 'au Maroc' : 'à l\'Algérie', DU = l => l === 'ma' ? 'du Maroc' : 'de l\'Algérie', ol = me.lang === 'ma' ? 'dz' : 'ma';
-    t = String(t).replace(/\bà \{pays\}/g, AU(me.lang)).replace(/\bde \{pays\}/g, DU(me.lang)).replace(/\bà \{paysRival\}/g, AU(ol)).replace(/\bde \{paysRival\}/g, DU(ol));
-    return String(t).replace(/\{rival\}/g, RIV()).replace(/\{moi\}/g, me.name || 'toi').replace(/\{e\}/g, G('', 'e'))
+    t = String(t).replace(/(^|[\s'’(«])à \{pays\}/g, (m, a) => a + AU(me.lang)).replace(/\bde \{pays\}/g, DU(me.lang)).replace(/(^|[\s'’(«])à \{paysRival\}/g, (m, a) => a + AU(ol)).replace(/\bde \{paysRival\}/g, DU(ol));
+    // {re} : accord au féminin quand c'est l'autre joueur (celui qui parle dans les bulles) qui est une femme
+    const rp = Object.values(DB.profiles || {}).find(x => x.id !== me.id && x.lang && x.lang !== me.lang), rf = rp ? rp.g === 'f' : me.g !== 'f';
+    return String(t).replace(/\{rival\}/g, RIV()).replace(/\{moi\}/g, me.name || 'toi').replace(/\{e\}/g, G('', 'e')).replace(/\{re\}/g, rf ? 'e' : '')
       .replace(/\{paysRival\}/g, PAYS(me.lang === 'ma' ? 'dz' : 'ma')).replace(/\{pays\}/g, PAYS(me.lang));
   }
   function pool(key, sub) { const B = window.BLAGUES || {}; const a = sub ? (LOL[key] || {})[sub] : LOL[key], b = sub ? (B[key] || {})[sub] : B[key]; return [].concat(a || [], b || []); }
@@ -1228,11 +1230,11 @@
     fb.innerHTML = `<div class="fbs fbmain">
         <div class="band ${ok ? 'ok' : 'ko'}"><span class="bv">${verdict}</span>${spd}</div>
         ${main ? `<div class="ans">${main}</div>` : ''}${said ? `<div class="said">${said}</div>` : ''}
-        ${joke ? `<div class="bubble ${ok ? 'ok' : 'ko'}">${joke}<div class="sayed">🚕 3am̌ Sayed, chauffeur de taxi</div></div>` : ''}
+        ${joke ? sayBubble(joke, ok ? 'ok' : 'ko', ok ? 'surpris' : 'moqueur') : ''}
         ${saved}
       </div>
       <div class="fbpane" id="pwhy" hidden><div class="ph"><button class="pback">← Retour</button><b>💡 Pourquoi ?</b></div><div class="fbs pbody">${why}</div></div>
-      <div class="fbpane" id="plore" hidden><div class="ph"><button class="pback">← Retour</button><b>📜 Le savais-tu ?</b></div><div class="fbs pbody"><div class="lore">${esc(lore)}</div><div class="sayed">🚕 Raconté par 3am̌ Sayed</div></div></div>
+      <div class="fbpane" id="plore" hidden><div class="ph"><button class="pback">← Retour</button><b>📜 Le savais-tu ?</b></div><div class="fbs pbody"><div class="lore">${esc(lore)}</div></div></div>
       <div class="fba"><div class="fbx">${why ? `<button class="btn ghost ${ok ? '' : 'pulse'}" id="bwhy">💡 Pourquoi ?</button>` : ''}<button class="btn ghost" id="blore">📜 Le savais-tu ?</button></div>${actions}</div>`;
     const open = id => { fb.classList.add('full'); fb.querySelector('.fbmain').hidden = true; fb.querySelectorAll('.fbpane').forEach(x => x.hidden = x.id !== id); fb.querySelector('.fbx').hidden = true; };
     const close = () => { fb.classList.remove('full'); fb.querySelector('.fbmain').hidden = false; fb.querySelectorAll('.fbpane').forEach(x => x.hidden = true); fb.querySelector('.fbx').hidden = false; };
@@ -1243,12 +1245,19 @@
   }
   // ---------- Effets : avatars, passage de niveau, guerre du couscous (fx.js) ----------
   const FX = () => window.MASRI_FX;
+  // Les blagues sont dites par l'autre joueur (Myriam taquine Hymed, et inversement), avec son avatar
+  function sayBubble(html, cls, mood, note) {
+    const p = P() || {}, ol = p.lang === 'ma' ? 'dz' : 'ma', r = rival(), name = r ? r.name : RIV(), fx = window.MASRI_FX;
+    return `<div class="bubble say ${cls}">${fx ? fx.av(ol, mood, false, 'sayav') : ''}<div class="say-t">${html}<div class="sayed">${esc(name)} ${ol === 'ma' ? '🇲🇦' : '🇩🇿'}${note ? ' · ' + esc(note) : ''}</div></div></div>`;
+  }
   const otherLang = l => l === 'ma' ? 'dz' : 'ma';
   // les piques de l'autre quand tu rates (elle ou il entre en dansant)
   const TAUNT = {
     ma: ['Raté ! Je danse, c\'est plus fort que moi 💃', 'Le couscous change de camp… vers le Maroc 🥘', 'Ma3lech, ya Hymed. Enfin… pas ma3lech pour moi 😏', 'Un Algérien qui se trompe ? Je note.', 'Je ne me moque pas. Je danse. Nuance.'],
     dz: ['Raté ! Je danse, c\'est la tradition 🕺', 'Le couscous rentre en Algérie 🥘', 'Ma3lech, ya Myriam. Enfin… pas pour moi 😏', 'Une Marocaine qui se trompe ? Je l\'encadre.', 'Je ne me moque pas. Je fête. Nuance.']
   };
+  const TK_GOOD = { ma: ['Bon… Je vais devoir réviser ce soir.', 'Pas mal. Mais au Maroc, on aurait eu le pourboire.', 'Tu as triché ? Je demande la VAR.'], dz: ['Bon… Je vais devoir réviser ce soir.', 'Pas mal. Mais en Algérie, on aurait eu le pourboire.', 'Tu as triché ? Je demande la VAR.'] };
+  const TK_BAD = { ma: ['Je garde le ticket. Pour l\'encadrer.', 'Le couscous me tend les bras 🥘', 'Ma3lech… (je rigole intérieurement)'], dz: ['Je garde le ticket. Pour l\'encadrer.', 'Le couscous me tend les bras 🥘', 'Ma3lech… (je rigole intérieurement)'] };
   const PROUD = ['Combo ! Le couscous est à moi 🥘', 'Trois d\'affilée. Qui dit mieux ?', 'Imbattable aujourd\'hui 😎', 'Le Caire m\'attend !'];
   const LVJIBE = {
     ma: ['Mouais. Au Maroc, on passe ce niveau en dormant.', 'Bravo… Je fais semblant d\'être impressionnée.', 'Pas mal. Pour un Algérien.', 'Profite : je te rattrape après le thé.'],
@@ -1258,7 +1267,10 @@
   function fxAfter(ok) {
     const fx = FX(), p = P(); if (!fx || !S || !p) return;
     if (S.lvPending) { const [a, b] = S.lvPending; S.lvPending = null; S.lvShown = true; setTimeout(() => showLevelUp(p, a, b), 650); return; }
+    S.koRun = ok ? 0 : (S.koRun || 0) + 1;
+    if (!ok && S.koRun === 3) return fx.pose({ lang: otherLang(p.lang), mood: 'facepalm', text: pickR(['Trois d\'affilée… je ne peux plus regarder 🤦', 'Ya {moi}… on révise ensemble ce soir ?', 'Je fais semblant de ne pas te connaître.']).replace('{moi}', p.name) });
     if (!ok) { S.koN = (S.koN || 0) + 1; if (S.koN % 2 === 1) fx.react({ lang: otherLang(p.lang), mood: 'danse', anim: 'enter-dance', text: pickR(TAUNT[otherLang(p.lang)]) }); }
+    else if (S.combo && S.combo % 5 === 0) fx.runAcross({ lang: p.lang, mood: 'court', text: pickR(['Yallaaa ! 🔥 x' + S.combo, 'Qui m\'arrête ? 🏃‍♂️', 'One, two, three, viva ' + (p.lang === 'ma' ? 'le Maroc !' : 'l\'Algérie !')]) });
     else if (S.combo && S.combo % 3 === 0) fx.react({ lang: p.lang, mood: 'fier', anim: 'pop', text: pickR(PROUD), ms: 2000 });
   }
   function showLevelUp(p, a, b) {
@@ -1275,7 +1287,9 @@
   function showEpisode(n) {
     const fx = FX(), e = sagaEp(n), p = P(); if (!fx || !e) return Promise.resolve();
     const r = rival();
-    return fx.episode(Object.assign(e, { lang: p.lang, rivalLang: otherLang(p.lang), meName: p.name, meXp: p.xp, rivalName: r ? r.name : null, rivalXp: r ? r.xp : 0 }));
+    const pos = r ? Math.round(50 - Math.max(-42, Math.min(42, (p.xp - r.xp) / Math.max(1, p.xp + r.xp) * 100))) : 50, prev = DB.warPos;
+    DB.warPos = pos; save();
+    return fx.episode(Object.assign(e, { prevPos: prev, lang: p.lang, rivalLang: otherLang(p.lang), meName: p.name, meXp: p.xp, rivalName: r ? r.name : null, rivalXp: r ? r.xp : 0 }));
   }
   function warBar(p) {
     const r = rival(), n = p.saga || 0, tot = SAGA().length || 30, F = { dz: '🇩🇿', ma: '🇲🇦' };
@@ -1287,7 +1301,7 @@
     const p = P(), n = p.saga || 0, tot = SAGA().length, r = rival();
     const d = r ? p.xp - r.xp : 0;
     const who = !r ? 'Ton rival n\'a pas encore joué.' : d > 0 ? `Tu mènes de ${d} XP : le couscous est ${p.lang === 'ma' ? 'marocain' : 'algérien'}, pour l'instant.` : d < 0 ? `${r.name} mène de ${-d} XP : le couscous est ${p.lang === 'ma' ? 'algérien' : 'marocain'}. Inacceptable.` : 'Égalité parfaite : le couscous est coupé en deux.';
-    sheet(`<h2>🥘 La guerre du couscous</h2><p class="muted">${esc(who)} Chaque série terminée débloque un épisode, raconté par 3am̌ Sayed.</p>
+    sheet(`<h2>🥘 La guerre du couscous</h2><p class="muted">${esc(who)} Chaque série terminée débloque un épisode.</p>
       <div class="grid6">${Array.from({ length: tot }, (_, k) => k < n ? `<button class="epn" data-n="${k + 1}">${k + 1}</button>` : `<span class="epn lock">${k === n ? '▶' : '🔒'}</span>`).join('')}</div>
       <p class="muted">▶ = l'épisode ${Math.min(n + 1, tot)}, après ta prochaine série.</p><button class="btn primary" id="wok">OK</button>`,
       o => { o.querySelector('#wok').onclick = closeSheet; o.querySelectorAll('.epn[data-n]').forEach(b => b.onclick = () => { closeSheet(); showEpisode(+b.dataset.n); }); });
@@ -1651,7 +1665,7 @@
     const sl = document.getElementById('slines'); if (sl) sl.onclick = () => sheet(`<div class="sh-h">🎤 Les phrases de « ${esc(s.pop)} »</div><ol class="songl2">${s.lines.map(x => `<li><div class="eg">${esc(x[0])} ${spk(x[1], 'ar-EG')}</div>${DB.arabic ? `<div class="ar" dir="rtl">${esc(x[1])}</div>` : ''}<div class="fr">« ${esc(x[2])} »</div>${x[3] ? `<small>${esc(x[3])}</small>` : ''}</li>`).join('')}</ol><p class="credits">Paroles du domaine public (avant 1929).</p><button class="btn primary" id="sok">OK</button>`, o => { bindSpeak(o); o.querySelector('#sok').onclick = closeSheet; });
     document.getElementById('swords').onclick = () => sheet(`<div class="sh-h">📖 Les mots de « ${esc(s.pop)} »</div><ul class="songw">${s.words.map(w => `<li><b>${esc(w[0])}</b>${DB.arabic ? ` <span class="ar-s" dir="rtl">${esc(w[1])}</span>` : ''} ${spk(w[1], 'ar-EG')} : ${esc(w[2])}</li>`).join('')}</ul>
       ${s.refrain ? `<div class="label">Le refrain (1918, domaine public)</div><p class="eg">${esc(s.refrain)}</p><p class="muted">${esc(s.refrainFr)}</p>` : ''}<button class="btn primary" id="sok">OK</button>`, o => { bindSpeak(o); o.querySelector('#sok').onclick = closeSheet; });
-    document.getElementById('sstory').onclick = () => sheet(`<div class="sh-h">📜 L'histoire</div><div class="lore">${esc(s.ctx)}</div><p class="credits">${esc(s.credits)}</p><div class="sayed">🚕 Raconté par 3am̌ Sayed</div><button class="btn primary" id="sok">OK</button>`, o => { o.querySelector('#sok').onclick = closeSheet; });
+    document.getElementById('sstory').onclick = () => sheet(`<div class="sh-h">📜 L'histoire</div><div class="lore">${esc(s.ctx)}</div><p class="credits">${esc(s.credits)}</p><button class="btn primary" id="sok">OK</button>`, o => { o.querySelector('#sok').onclick = closeSheet; });
   }
   function songItems(ids, one) {
     const S0 = (window.SONGS || []).filter(x => !ids || !ids.length || ids.includes(x.id)), out = [];
@@ -2507,7 +2521,15 @@
         <div class="actions"><button class="btn ghost" id="home">← Accueil</button><button class="btn gold" id="share">Défier quelqu'un</button></div></div>`;
     // fin de série : le passage de niveau (s'il n'a pas déjà été fêté), puis l'épisode de la guerre du couscous
     { const lvShown = S.lvShown, epN = saga ? ep + 1 : 0, from = before, to = levelOf(p.xp);
-      setTimeout(() => { const go = lvUp && !lvShown ? showLevelUp(p, from, to) : Promise.resolve(); go.then(() => { if (epN) showEpisode(epN); }); }, 1500); }
+      const fx = FX(), rows = (S.times || []).map(t => ({ ok: t.ok, dt: t.dt })), rl = otherLang(p.lang), rv = rival();
+      const grade = ratio === 1 ? 'Course parfaite 👑 Pourboire offert !' : ratio >= 0.8 ? 'Très belle course 🚕' : ratio >= 0.5 ? 'On arrive… par le chemin le plus long' : 'Mauvais itinéraire. On refait un tour ?';
+      const tk = fx && rows.length ? fx.ticket({ rows, score: S.score, n, xp: S.xp, grade, combo: S.best, fast: fastN, lang: p.lang, mood: ratio >= 0.8 ? 'fier' : ratio >= 0.5 ? 'content' : 'triste',
+        rivalLang: rl, rmood: ratio >= 0.8 ? 'surpris' : 'moqueur', line: ratio >= 0.8 ? pickR(TK_GOOD[rl]) : pickR(TK_BAD[rl]) }) : Promise.resolve();
+      // sans faute : tour d'honneur avec le drapeau ; passer devant l'autre : on apporte le couscous, l'autre boude
+      const xb = p.xp - S.xp, lead = rv && xb <= rv.xp && p.xp > rv.xp, wait = ms => new Promise(r => setTimeout(r, ms));
+      tk.then(() => { if (fx && ratio === 1) { fx.runAcross({ lang: p.lang, mood: 'court', text: 'Sans faute ! Tour d\'honneur 👑' }); return wait(2400); } })
+        .then(() => { if (fx && lead) { fx.pose({ lang: p.lang, mood: 'couscous', text: `Je passe devant ${rv.name} : le couscous est à moi 🥘`, ms: 2400 }); return wait(2500).then(() => { fx.pose({ lang: rl, mood: 'boude', text: 'Je boude. Pour une heure. Minimum.', ms: 2200 }); return wait(2300); }); } })
+        .then(() => lvUp && !lvShown ? showLevelUp(p, from, to) : null).then(() => { if (epN) showEpisode(epN); }); }
     const sb = document.getElementById('saga'); if (sb) sb.onclick = () => sheet(`<h2>📺 La guerre du couscous</h2><div class="saga"><b>${esc((saga.match(/^Épisode \d+ · ([^—]+)/) || [, ''])[1].trim() || 'Épisode ' + ((ep % SAGA.length) + 1))}</b><p>${esc(saga.replace(/^Épisode \d+ · [^—]*— ?/, ''))}</p><small>🚕 Raconté par 3am̌ Sayed · épisode ${(ep % SAGA.length) + 1} sur ${SAGA.length} · la suite à la prochaine série</small></div><button class="btn primary" id="sgok">Vivement la suite !</button>`, o => { o.querySelector('#sgok').onclick = closeSheet; });
     const rb = document.getElementById('revb'); if (rb) rb.onclick = () => sheet(`<h2>📝 À revoir</h2><ul class="rev">${mistakes.map(m => `<li>${esc(label(m))}</li>`).join('')}</ul><button class="btn primary" id="rvok">OK</button>`, o => { o.querySelector('#rvok').onclick = closeSheet; });
     // Les compteurs défilent de 0 à leur valeur
@@ -2580,17 +2602,17 @@
     });
   })();
 
-  // ================= Accueil de 3am̌ Sayed : une blague à l'ouverture et au retour dans l'app =================
+  // ================= Accueil par l'autre joueur : une blague à l'ouverture et au retour dans l'app =================
   const HELLO = {
-    matin: [() => `Ṣabā7 il-khér ya {moi} ! Le taxi est chaud, le thé aussi. On révise avant les embouteillages ?`, () => 'Ṣabā7 il-full ! Au Caire, à cette heure-ci, même les chats ne sont pas encore réveillés. Toi, si. Respect.', () => 'Bonjour ! Un fūl, un thé, une série : le petit-déjeuner des champions du Caire.'],
-    soir: [() => `Masā' il-khér ya {moi} ! La journée est finie, le Caire klaxonne encore. Une petite série pour la route ?`, () => 'Bonsoir ! À cette heure-ci, au Caire, tout le monde est au café. Toi, tu es dans mon taxi. Bon choix.'],
-    nuit: [() => 'Tu révises la nuit ? Au Caire, c\'est normal : la ville ne dort jamais, et moi non plus.', () => `Il est tard, ya {moi}… Une série, et au lit. C'est l'arbitre qui l'ordonne.`],
-    retour: [() => 'Ah, te revoilà ! J\'ai gardé ta place. Enfin, j\'ai pris trois clients entre-temps, mais je l\'ai gardée.', () => `Ahlan ya {moi} ! {rival} est passé{x} tout à l'heure. Je ne dis rien, mais {pr} avait l'air motivé{x}.`, () => 'Tu reviens ! Le compteur tourne, les mots t\'attendent, et le klaxon aussi.', () => 'Re-bonjour ! Pendant ton absence, j\'ai fait le tour du Caire deux fois. Toi, tu fais une série ?', () => 'Yalla, on reprend ! Le Nil n\'a pas arrêté de couler pendant que tu étais parti{e}, la révision non plus.'],
-    absent: [() => 'Tu m\'as manqué ! Plusieurs jours sans toi : j\'ai dû parler à mon GPS. Il ne répond jamais.', () => `Te revoilà ! Tes mots ont attendu sur le trottoir, comme moi devant l'aéroport.`, () => 'Où étais-tu ? Mon cousin Mahrous te cherchait partout. Il cherche tout le monde, mais quand même.'],
-    serie: [() => 'Jour après jour, tu reviens : au Caire, on appelle ça un habitué. Bientôt, je te fais le tarif fidélité.', () => 'Encore toi ! Ta série de jours tient mieux que mes freins. Continue.'],
-    depart: [() => 'Plus que {j} jours avant Le Caire ! Je lave le taxi. Enfin, je le ferai bukra, in chā\' Allāh.', () => 'J-{j} ! À l\'aéroport, je t\'attendrai avec une pancarte. Je ne sais pas encore écrire ton prénom, mais je m\'entraîne.', () => 'Dans {j} jours, tu me parles en vrai. Prépare tes meilleurs mots, je prépare mes meilleurs klaxons.'],
-    saga: [() => 'L\'épisode {ep} de la guerre du couscous t\'attend à la fin de ta prochaine série. Je ne dis rien. Si : il y a du suspense.', () => 'Psst… La guerre du couscous continue. Termine une série et je te raconte la suite.'],
-    duel: [() => `{rival} te devance au classement. Le couscous de {pays} est en danger, ya {moi} !`, () => `Tu mènes sur {rival}. Ne t'endors pas : un Maghrébin vexé, ça révise la nuit.`]
+    matin: [() => `Ṣabā7 il-khér ya {moi} ! Le café est chaud, mon avance aussi. On révise avant que tu ouvres vraiment les yeux ?`, () => `Ṣabā7 il-full ! À cette heure-ci, même les chats du Caire dorment. Toi, tu révises ? Je suis impressionné{re}. Et un peu méfiant{re}.`, () => `Bonjour ! Un fūl, un thé, une série : le petit-déjeuner des champions. Moi, je l'ai déjà pris.`],
+    soir: [() => `Masā' il-khér ya {moi} ! La journée est finie, tu as enfin le temps de perdre contre moi. Une petite série ?`, () => `Bonsoir ! Au Caire, à cette heure-ci, tout le monde est au café. Toi, tu es avec moi. Bon choix.`],
+    nuit: [() => `Tu révises la nuit ? Le Caire ne dort jamais, mais toi, demain matin, tu vas dormir debout.`, () => `Il est tard, ya {moi}… Une série, et au lit. C'est moi qui le dis, et j'ai toujours raison.`],
+    retour: [() => `Ah, te revoilà ! J'ai gardé ta place. Enfin, j'ai marqué trois points entre-temps, mais je l'ai gardée.`, () => `Ahlan ya {moi} ! J'ai révisé pendant que tu n'étais pas là. Je ne dis rien, mais je suis très motivé{re}.`, () => `Tu reviens ! Les mots t'attendent. Moi aussi. Avec le classement à la main.`, () => `Re-bonjour ! Pendant ton absence, j'ai fait deux séries. Toi, tu en fais une ?`, () => `Yalla, on reprend ! Le Nil n'a pas arrêté de couler pendant que tu étais parti{e}. Mon score non plus.`],
+    absent: [() => `Tu m'as manqué ! Plusieurs jours sans toi : j'ai dû me battre contre moi-même. J'ai gagné, mais ce n'est pas pareil.`, () => `Te revoilà ! Tes mots t'ont attendu sur le trottoir. Moi, je n'ai pas attendu : j'ai pris de l'avance.`, () => `Où étais-tu ? Je te cherchais partout. Enfin, surtout au classement. Tu y descendais.`],
+    serie: [() => `Jour après jour, tu reviens : au Caire, on appelle ça un habitué. Moi, j'appelle ça un adversaire sérieux. Ça m'agace.`, () => `Encore toi ! Ta série de jours tient mieux que tes bonnes résolutions. Continue, je surveille.`],
+    depart: [() => `Plus que {j} jours avant Le Caire ! Ma valise est prête. La tienne, je n'ose pas demander.`, () => `J-{j} ! Le Caire, toi, moi, le Nil… et le classement. Je compte bien arriver en tête.`, () => `Dans {j} jours, on y est. Prépare tes meilleurs mots. Moi, je prépare mes meilleures répliques.`],
+    saga: [() => `L'épisode {ep} de la guerre du couscous t'attend à la fin de ta prochaine série. Je l'ai déjà lu. Je ne dis rien. Si : il y a du suspense.`, () => `Psst… La guerre du couscous continue. Termine une série et tu sauras la suite. Moi, je sais déjà qui a raison : moi.`],
+    duel: [() => `Je te devance au classement. Le couscous de {pays} est en danger, ya {moi} ! Celui de {paysRival} se porte très bien.`, () => `Tu mènes au classement. Profite : je suis de {paysRival}, et vexé{re}, je révise la nuit.`]
   };
   let helloT = 0;
   function greet(kind) {
@@ -2612,7 +2634,7 @@
     const rp = r ? Object.values(DB.profiles).find(x => x.name === r.name) : null, rfem = rp ? rp.g === 'f' : p.g !== 'f';
     const t = lol(list).replace(/\{j\}/g, days).replace(/\{ep\}/g, (p.saga || 0) + 1).replace(/\{x\}/g, rfem ? 'e' : '').replace(/\{pr\}/g, rfem ? 'elle' : 'il');
     const el = document.createElement('div'); el.id = 'hello'; el.className = 'sayhi';
-    el.innerHTML = `<div class="bubble ok">${esc(t)}<div class="sayed">🚕 3am̌ Sayed · touche pour fermer</div></div>`;
+    el.innerHTML = sayBubble(esc(t), 'ok', gap ? 'dort' : h < 11 ? 'the' : 'content', 'touche pour fermer');
     el.onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
     save(); app.appendChild(el); clearTimeout(helloT); helloT = setTimeout(() => el.onclick && el.onclick(), 9000);
   }
