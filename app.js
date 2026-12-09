@@ -1437,7 +1437,7 @@
     // des animations plus souvent : course au drapeau sur les combos, et une pose de l'un ou de l'autre environ une réponse sur deux
     const ol = otherLang(p.lang), rnd = Math.random(), fast = S.lastSpeed && S.lastSpeed.ok && S.lastSpeed.dt < 4;
     if (ok && S.combo && S.combo % 3 === 0) return fx.runAcross({ lang: p.lang, mood: 'court', text: pickR(['Yallaaa ! 🔥 x' + S.combo, 'Qui m\'arrête ?', 'Viva ' + (p.lang === 'ma' ? 'el Maghrib !' : 'el Djazaïr !')]) });
-    if (ok && fast && rnd < 0.6) return fx.react({ lang: p.lang, mood: 'content', anim: 'shoulders', text: pickR(['Danse des épaules ! 🕺', 'Trop facile 😎', 'Hop hop hop !']), ms: 2600 });
+    if (ok && fast && rnd < 0.6) return fx.react({ lang: p.lang, mood: 'content', anim: 'shoulders', text: pickR(['Reggada ! 🕺', 'Les épaules, ya 7abībi !', 'Trop facile 😎', 'Hop hop hop !']), ms: 2600 });
     if (ok && rnd < 0.35) return fx.react({ lang: ol, mood: pickR(['boude', 'surpris', 'facepalm']), anim: 'pop', full: true, ms: 2400 });
     if (!ok && (S.koRun || 0) >= 2 && rnd < 0.8) return fx.react({ lang: ol, mood: 'danse', anim: 'enter-dance', full: true, ms: 3000 });
     if (!ok && rnd < 0.4) return fx.react({ lang: ol, mood: pickR(['the', 'moqueur', 'couscous']), anim: 'pop', full: true, ms: 2400 });

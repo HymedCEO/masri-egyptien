@@ -194,14 +194,17 @@ svg.av-bust { overflow: hidden; }
   @keyframes av-fade { from { opacity: 0; } to { opacity: 1; } }
 }
 
-/* Danse des épaules : les épaules montent et descendent en alternance, la tête suit à contretemps */
-.av-shoulders .av-torso, .av-shoulders.av .av-torso { transform-origin: 100px 190px; animation: av-shoulders .34s ease-in-out infinite; }
-.av-shoulders .av-body, .av-shoulders.av .av-body { transform-origin: 100px 200px; animation: av-shoulders-body .68s ease-in-out infinite; }
-.av-shoulders .av-head, .av-shoulders.av .av-head { transform-origin: 100px 150px; animation: av-shoulders-head .34s ease-in-out infinite; }
-.av-shoulders [class^="av-arm-"] { animation: av-shoulders-arm .34s ease-in-out infinite; }
-.av-shoulders .av-arm-r { animation-delay: -.17s; }
-@keyframes av-shoulders { 0%, 100% { transform: rotate(-7deg) translateY(-3px); } 50% { transform: rotate(7deg) translateY(-3px); } }
-@keyframes av-shoulders-body { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-4px); } }
-@keyframes av-shoulders-head { 0%, 100% { transform: rotate(6deg) translateX(3px); } 50% { transform: rotate(-6deg) translateX(-3px); } }
-@keyframes av-shoulders-arm { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(4px); } }
+/* Danse des épaules façon reggada (nord-est du Maroc, ouest algérien) : les DEUX épaules sautent ensemble,
+   vite et sec, buste un peu penché en avant, genoux qui plient, pieds qui frappent le sol en rythme */
+.av-shoulders .av-torso { transform-origin: 100px 200px; animation: av-regg-sh .2s cubic-bezier(.5,0,.5,1) infinite; }
+.av-shoulders .av-body { transform-origin: 100px 200px; animation: av-regg-body .8s ease-in-out infinite; }
+.av-shoulders .av-head { transform-origin: 100px 150px; animation: av-regg-head .2s cubic-bezier(.5,0,.5,1) infinite; }
+.av-shoulders [class^="av-arm-"] { animation: av-regg-arm .2s cubic-bezier(.5,0,.5,1) infinite; }
+.av-shoulders .av-foot-l { animation: av-regg-foot .4s steps(1) infinite; }
+.av-shoulders .av-foot-r { animation: av-regg-foot .4s steps(1) infinite -.2s; }
+@keyframes av-regg-sh { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-7px) scaleY(1.03); } }
+@keyframes av-regg-head { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes av-regg-arm { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes av-regg-body { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(5px) rotate(-3deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(5px) rotate(3deg); } }
+@keyframes av-regg-foot { 0% { transform: translateY(-6px); } 50% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .av-shoulders * { animation: none !important; } }
