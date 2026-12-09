@@ -957,3 +957,8 @@ html[data-theme=dark] .songbtn{background:linear-gradient(135deg,#4A3A15,#3A2C0E
 .songl2 .eg{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap} .songl2 .fr{color:var(--muted)} .songl2 small{display:block;font-size:12px;color:var(--muted)}
 .songl2 .spk{width:30px;height:30px}
 .songbtns.n3 .btn{white-space:nowrap;font-size:12.5px;padding:8px 2px}
+/* mots déjà placés : restent en place, transparents, avec leur position */
+.tiles .tile{position:relative}
+.tiles .tile.used{box-shadow:none;border-style:dashed;background:transparent}
+.tiles .tile.used>span{opacity:.3}
+.tiles .tile .tpos{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--nile);color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;opacity:1}

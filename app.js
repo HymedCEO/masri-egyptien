@@ -1294,9 +1294,10 @@
   function draw() {
     const line = document.getElementById('line'), box = document.getElementById('tiles');
     line.innerHTML = S.built.length ? S.built.map(k => tileHtml(S.pool[k], 'in')).join('') : '<span class="hint">Touche les mots dans l\'ordre</span>';
-    box.innerHTML = S.pool.filter(t => !S.built.includes(t.k)).map(t => tileHtml(t, 'out')).join('');
+    // les mots restent à leur place (on joue vite sans les chercher) : déjà pris = transparent + badge de position
+    box.innerHTML = S.pool.map(t => { const i = S.built.indexOf(t.k); return i < 0 ? tileHtml(t, 'out') : tileHtml(t, 'out used').replace('</button>', `<b class="tpos">${i + 1}</b></button>`); }).join('');
     line.querySelectorAll('.tile').forEach(el => el.onclick = () => { if (S.answered) return; S.built = S.built.filter(k => k !== +el.dataset.k); draw(); });
-    box.querySelectorAll('.tile').forEach(el => el.onclick = () => { if (S.answered) return; S.built.push(+el.dataset.k); draw(); });
+    box.querySelectorAll('.tile').forEach(el => el.onclick = () => { if (S.answered) return; const k = +el.dataset.k; S.built = S.built.includes(k) ? S.built.filter(x => x !== k) : S.built.concat(k); draw(); });
     document.getElementById('check').disabled = !S.built.length || S.answered;
   }
   function accepted(q) {
