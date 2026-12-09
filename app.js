@@ -824,6 +824,7 @@
 
   function home(tab) {
     S = null; stopTimer && stopTimer();
+    if (window.__reloadAfterSeries) { window.__reloadAfterSeries = false; location.reload(); return; }
     const p = P(); if (!p) return welcome();
     if (!p.onb) return onboarding(-1);   // joueurs existants : le parcours d'accueil s'affiche une fois
     tab = tab || DB.tab || 'dash'; DB.tab = tab; save();
@@ -875,7 +876,8 @@
           <button class="li" id="voices">⬇️ Les voix hors connexion</button>
           <button class="li" id="onb">🧭 Refaire le parcours d'accueil et le test</button>
           <button class="li" id="switch">🔄 Changer de joueur</button>
-        </section>`;
+        </section>
+        <p class="muted ver">Masri · version ${(((document.querySelector('script[src*="app.js"]') || {}).src || '').match(/v=(\d+)/) || [, '?'])[1]}</p>`;
     }
     app.className = 'shell';
     app.innerHTML = head + `<div class="body tab-${tab}">${body}</div>` + tabbar(tab);
@@ -2542,5 +2544,17 @@
   if (DB.voiceOff === 'audio-capture') { DB.voiceOff = null; save(); }   // ancien bug : micro resté pris en quittant une série
   P() ? home() : welcome();
   setTimeout(() => greet('ouverture'), 900);
-  if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Mises à jour : on vérifie à chaque retour dans l'app ; la nouvelle version s'installe tout de suite (ou à la fin de la série en cours)
+  if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href)) {
+    const hadCtrl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60000);
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadCtrl) return;   // première installation : rien à recharger
+      if (!S) location.reload(); else { window.__reloadAfterSeries = true; toast('✨ Nouvelle version de Masri : elle s\'installera à la fin de cette série.'); }
+    });
+  }
 })();
