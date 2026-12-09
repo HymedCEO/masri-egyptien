@@ -949,3 +949,11 @@ html[data-theme=dark] .songbtn{background:linear-gradient(135deg,#4A3A15,#3A2C0E
 .songp .credits{text-align:center;margin:2px 0 0}
 .sheet p.slvl{font-size:11px;margin:0 0 8px}
 .sheet [data-chips="dec"] button{padding:6px 10px}
+.qline{font-size:22px;line-height:1.25}
+.songbtns.n3{grid-template-columns:1fr 1fr 1fr}
+.songbtns.n3 .btn{font-size:13px;padding:6px 4px}
+.ytsw{justify-content:center;margin:0 0 2px}
+.songl2{margin:6px 0 8px 18px;padding:0} .songl2 li{margin:0 0 10px}
+.songl2 .eg{font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap} .songl2 .fr{color:var(--muted)} .songl2 small{display:block;font-size:12px;color:var(--muted)}
+.songl2 .spk{width:30px;height:30px}
+.songbtns.n3 .btn{white-space:nowrap;font-size:12.5px;padding:8px 2px}
