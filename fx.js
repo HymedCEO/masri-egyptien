@@ -8,7 +8,7 @@
   const whoOf = lang => lang === 'ma' ? 'myriam' : 'hymed';
   function av(lang, mood, full, cls) {
     const A = window.AVATARS, who = whoOf(lang);
-    if (A && A.svg) { try { return `<div class="fxav ${cls || ''}">${A.svg(who, mood, { full: !!full })}</div>`; } catch (e) { /* repli */ } }
+    if (A && A.svg) { try { return `<div class="fxav ${cls || ''}" data-lang="${lang}" data-mood="${mood}">${A.svg(who, mood, { full: !!full })}</div>`; } catch (e) { /* repli */ } }
     const E = { neutre: '🙂', content: '😄', fier: '🤩', triste: '😢', moqueur: '😏', danse: '💃', surpris: '😮', concentre: '🤔' };
     return `<div class="fxav emo ${cls || ''}">${who === 'myriam' && mood === 'danse' ? '💃' : mood === 'danse' ? '🕺' : E[mood] || '🙂'}</div>`;
   }
@@ -175,5 +175,45 @@
       o.querySelector('.fxtk-go').onclick = () => { done(); close(o, res); };
     });
   }
+  // ---------- Glisser-déposer un avatar : il panique, et quand on le lâche il tombe ----------
+  const PANIC = ['Aaaah ! Lâche-moi !', 'Au secours !', 'Pas les lunettes !', 'Ya lahwi !', 'Je vais le dire à ta mère !', 'Repose-moi !'];
+  function grab(src, ev) {
+    if (!window.AVATARS || src.dataset.dragging) return;
+    const lang = src.dataset.lang, who = whoOf(lang), r = src.getBoundingClientRect(), size = Math.max(84, Math.min(120, r.width * 1.5));
+    ev.preventDefault(); src.dataset.dragging = '1'; src.style.visibility = 'hidden';
+    const el = document.createElement('div'); el.className = 'fxdrag';
+    el.style.width = el.style.height = size + 'px';
+    el.innerHTML = `<div class="fxdrag-b">${PANIC[Math.floor(Math.random() * PANIC.length)]}</div>${window.AVATARS.svg(who, 'surpris', {})}`;
+    document.body.appendChild(el); buzz(20); chime([[880, 0, .06, .08], [990, .07, .06, .08]]);
+    let x = ev.clientX - size / 2, y = ev.clientY - size * 0.35, vx = 0, vy = 0, lt = performance.now(), lx = ev.clientX, ly = ev.clientY;
+    const place = () => { el.style.transform = `translate(${x}px,${y}px) rotate(${Math.max(-25, Math.min(25, vx / 40))}deg)`; };
+    place();
+    const move = e => { const t = performance.now(), dt = Math.max(1, t - lt); vx = (e.clientX - lx) / dt * 1000; vy = (e.clientY - ly) / dt * 1000; lx = e.clientX; ly = e.clientY; lt = t; x = e.clientX - size / 2; y = e.clientY - size * 0.35; place(); };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      const block = e => { e.stopPropagation(); e.preventDefault(); }; addEventListener('click', block, { capture: true, once: true }); setTimeout(() => removeEventListener('click', block, { capture: true }), 400);
+      el.classList.add('fall'); el.querySelector('.fxdrag-b').remove();
+      const floor = innerHeight - size * 0.95, W = innerWidth - size; let bounces = 0, last = performance.now(), rot = 0;
+      vx = Math.max(-1500, Math.min(1500, vx)); vy = Math.max(-1500, Math.min(1500, vy));
+      const step = now => {
+        const dt = Math.min(0.033, (now - last) / 1000); last = now;
+        vy += 2600 * dt; x += vx * dt; y += vy * dt; rot += vx * dt * 0.6;
+        if (x < 0) { x = 0; vx = -vx * 0.5; } if (x > W) { x = W; vx = -vx * 0.5; }
+        if (y > floor) { y = floor; bounces++; vy = -vy * 0.42; vx *= 0.7; buzz(bounces === 1 ? 40 : 15); chime([[110 + 40 / bounces, 0, .12, .14]]);
+          if (bounces === 1) { el.innerHTML = window.AVATARS.svg(who, 'triste', {}) + '<div class="fxstars">💫</div>'; }
+          if (Math.abs(vy) < 160 || bounces > 3) {
+            el.style.transform = `translate(${x}px,${y}px) rotate(${(rot % 360 + 360) % 360 > 180 ? 0 : 0}deg)`; el.classList.add('ko');
+            setTimeout(() => { el.classList.add('bye'); setTimeout(() => { el.remove(); delete src.dataset.dragging; src.style.visibility = ''; src.classList.remove('av-pop'); void src.offsetWidth; src.classList.add('av-pop'); }, 400); }, 1300);
+            return;
+          } }
+        el.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`;
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+  document.addEventListener('pointerdown', e => { const a = e.target.closest && e.target.closest('.sayav, .fxtk .peek .fxav'); if (a && a.dataset.lang) grab(a, e); });
+
   window.MASRI_FX = { levelUp, react, episode, ticket, runAcross, pose, whoOf, av };
 })();

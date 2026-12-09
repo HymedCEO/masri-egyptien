@@ -327,7 +327,7 @@
     seen.push(o.k); if (seen.length > 200) seen.splice(0, seen.length - 200);
     return fillJ(typeof o.x === 'function' ? o.x() : o.x);
   }
-  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj', 18: 'phrase', 19: 'phrase' })[k] || 'mot';
+  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 20: 'prix', 21: 'prix', 7: 'conj', 12: 'conj', 18: 'phrase', 19: 'phrase' })[k] || 'mot';
   // La petite phrase de la correction : palier de combo, mot découvert, puis selon l'exercice
   function jokeFor(content) {
     if (!S) return '';
@@ -696,6 +696,8 @@
     conj: (tense, cat, dir) => { mark('conj'); start(genConj(12, tense, cat, dir || DB.conjDir || 'fr'), null); },
     say: () => { mark('prix'); start(genPrices(10, 3), null); },
     conv: () => { mark('prix'); start(genConv(10), null); },
+    calc: lv => { mark('prix'); start(genCalc(10, lv), null); },
+    nego: () => { mark('prix'); start(genNego(5), null); },
     mix: () => { mark('mix'); start(mixItems(), null); },
     hear: () => { mark('prix'); start(genPrices(10, 4), null); },
     ex1: () => { mark('sit'); start(pick(L().ex1(), 10).map(q => ({ kind: 1, id: q.id })), null); },
@@ -800,9 +802,12 @@
       sheet(head + `${xcard('say', '🗣️', 'Dire un prix', `« 250 £E » → <b>${esc(s250.lat)}</b>`, '')}
         ${xcard('hear', '👂', 'Comprendre un prix', `🔊 « ${esc(s8.lat)} » → <b>8</b>`, 'pavé numérique')}
         ${xcard('conv', '💱', 'Convertir € ⇄ £E', '100 £E ≈ <b>1,7 €</b> · 5 € ≈ <b>290 £E</b>', '')}
+        <div class="xduo">${xcard('calc', '🧮', 'Calcul éclair', '<b>÷ 60</b> ou <b>briques de 17</b>', '')}${xcard('nego', '🤝', 'Négocie', 'sous pression ⏱', '')}</div>
         <div class="label">Repères pour convertir</div>${chips('cvl', [1, 2, 3, 4].map(n => [n, CONV_LV[n].replace(/^Repères (\d) · /, '$1 · ')]), DB.convLevel || 1)}` + xset(`<div class="xlinks"><button class="lnk" id="money">💷 L'argent en Égypte</button></div>`),
         o => { bindChrono(o); bindChips(o);
           o.querySelector('#conv').onclick = () => { DB.convLevel = +chipVal(o, 'cvl') || 1; save(); done(o, GO.conv); };
+          o.querySelector('#calc').onclick = () => done(o, () => GO.calc((DB.calcLv || 0) >= 8 ? 2 : 1));
+          o.querySelector('#nego').onclick = () => done(o, GO.nego);
           o.querySelector('#say').onclick = () => done(o, GO.say); o.querySelector('#hear').onclick = () => done(o, GO.hear); o.querySelector('#money').onclick = () => done(o, moneyInfo); }); }
     else if (k === 'mix') sheet(head + xcard('gomix', '🎲', '16 questions mélangées', 'mots, verbes, conjugaison, prix et phrases', '') + xset(), o => { bindChrono(o); o.querySelector('#gomix').onclick = () => done(o, GO.mix); });
     else if (k === 'ex1') sheet(head + xcard('go1', '💬', '10 phrases', `${L().name} → la phrase du Caire`, '') + xset(), o => { bindChrono(o); o.querySelector('#go1').onclick = () => done(o, GO.ex1); });
@@ -949,7 +954,7 @@
       <div class="label">Billets et pièces</div>
       <p>Billets de 5, 10, 20, 50, 100 et 200 livres (les billets de 10 et 20 récents sont en plastique). Pièces de 50 piastres et de 1 livre.</p>
       <div class="label">Le taux (à vérifier avant de partir)</div>
-      <p>Le ${RATE_DATE}, 1 € valait environ <b>${String(RATE).replace('.', ',')} £E</b>. Pour calculer de tête, compte <b>1 € ≈ 60 £E</b> : un prix en livres <b>divisé par 60</b> donne les euros. <b>100 £E ≈ 1,70 €</b>, <b>1 000 £E ≈ 17 €</b>. Le taux bouge, car la livre flotte depuis 2024.</p>${anchorTable(3)}
+      <p>Le ${RATE_DATE}, 1 € valait environ <b>${String(RATE).replace('.', ',')} £E</b>. Deux chemins de tête : <b>A · ÷ 60</b> (÷ 2, ÷ 3, enlève un zéro, puis ajoute 2 %) ou <b>C · les briques de 17</b> : <b>1 000 £E = 17 €</b>, <b>100 £E = 1,70 €</b>, <b>10 £E = 0,17 €</b>, et on additionne (1 350 → 17 + 5,10 + 0,85 = 22,95 €). Le taux bouge, car la livre flotte depuis 2024.</p>${anchorTable(3)}
       <div class="label">Dollar, carte ou espèces ?</div>
       <p>Les dollars sont acceptés pour certaines excursions, croisières et hôtels. Au quotidien (taxi, souk, café, petits pourboires), on paie en livres. La carte passe dans les hôtels, les grands restaurants et les billetteries des monuments, mais pas au souk ni en taxi. Retire aux distributeurs des banques et choisis toujours d'être débité en livres.</p>
       <div class="label">Le pourboire</div>
@@ -1040,9 +1045,9 @@
   }
   function convRun(cfg) {
     S.answered = false;
-    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">Convertir · ${esc(cfg.tag)}</div>${cfg.prompt}
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q"><div class="tag">${cfg.tol ? '' : 'Convertir · '}${esc(cfg.tag)}</div>${cfg.prompt}
       <input class="numin" id="num" type="text" placeholder="${esc(cfg.ph)}" autocomplete="off">
-      <p class="muted whint">À peu près suffit (12 % près). Astuce : 1 € ≈ 60 £E.</p>${padHtml(true)}
+      ${cfg.tol ? '' : '<p class="muted whint">À peu près suffit (12 % près). Astuce : 1 € ≈ 60 £E.</p>'}${padHtml(true)}
       <div class="actions"><button class="btn ghost" id="wskip">Je ne sais pas</button><button class="btn primary" id="check">Vérifier</button></div></section></div><div id="fb"></div>`;
     if (cfg.autoplay) setTimeout(cfg.autoplay, 300);
     const inp = document.getElementById('num');
@@ -1051,7 +1056,8 @@
       const v = numIn(inp.value);
       if (!skip && isNaN(v)) return toast('Tape un nombre (ou « Je ne sais pas »).');
       S.answered = true; inp.blur(); inp.disabled = true;
-      const ok = !skip && (Math.abs(v - cfg.exact) <= Math.max(cfg.exact * 0.12, 0.05) || Math.round(v * 10) === Math.round(cfg.exact * 10));
+      const ok = !skip && (Math.abs(v - cfg.exact) <= Math.max(cfg.exact * (cfg.tol || 0.12), 0.05) || Math.round(v * 10) === Math.round(cfg.exact * 10));
+      if (ok && cfg.onOk) cfg.onOk();
       const g = answer('conv', ok, true); priceRun(ok);
       if (!ok) S.mistakes.push(cfg.mistake);
       inp.classList.add(ok ? 'good' : 'bad');
@@ -1087,6 +1093,100 @@
     });
   }
 
+  // ================= 🧮 Calcul éclair : n'importe quel prix de tête, deux chemins =================
+  // A : ÷ 60 (÷ 2, ÷ 3, enlève un zéro) · C : les briques (1 000 £E = 17 €, 100 = 1,70, 10 = 0,17)
+  const CALC1 = [50, 100, 200, 300, 500, 1000, 1500, 2000, 250, 3000, 5000, 150];
+  function genCalc(n, lv) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const num = lv >= 2 ? (Math.random() < 0.5 ? 10 * (12 + Math.floor(Math.random() * 88)) : 10 * (100 + Math.floor(Math.random() * 390))) : CALC1[Math.floor(Math.random() * CALC1.length)];
+      out.push({ kind: 20, num, lvl: lv });
+    }
+    return out;
+  }
+  const fr2 = x => (Math.round(x * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  function bricks(n) {
+    const th = Math.floor(n / 1000), h = Math.floor((n % 1000) / 100), t = n % 100, parts = [];
+    if (th) parts.push([th * 1000, th * 17]); if (h) parts.push([h * 100, h * 1.7]); if (t) parts.push([t, t * 0.017]);
+    return parts;
+  }
+  function calcPaths(n) {
+    const b = bricks(n), sum = b.reduce((a, x) => a + x[1], 0), h2 = n / 2, h3 = h2 / 3;
+    const A = `<p><b>A · ÷ 60</b> : ${n.toLocaleString('fr-FR')} ÷ 2 = ${fr2(h2)}, ÷ 3 = ${fr2(h3)}, on enlève un zéro → <b>${fmtE(h3 / 10)}</b> <span class="muted">(un poil en dessous : ajoute 2 %)</span></p>`;
+    const C = `<p><b>C · les briques de 17</b> : ${b.map(x => x[0].toLocaleString('fr-FR')).join(' + ')} → ${b.map(x => fr2(x[1])).join(' + ')} = <b>${fmtE(sum)}</b></p>`;
+    return A + C + `<p class="muted">Vrai montant : ${n.toLocaleString('fr-FR')} ÷ ${String(RATE).replace('.', ',')} = ${fmtE(n / RATE)} (taux du ${RATE_DATE}). À retenir : <b>100 £E = 1,70 €</b>, <b>1 000 £E = 17 €</b>.</p>`;
+  }
+  function renderCalc(n, lv) {
+    const s = NUM.say(n), e = n / RATE;
+    const hint = lv < 2 ? `<div class="bricks">${bricks(n).map(x => `<span>${x[0].toLocaleString('fr-FR')} £E → <b>?</b></span>`).join('')}<small>1 000 = 17 € · 100 = 1,70 € · 10 = 0,17 €</small></div>` : '';
+    convRun({
+      tag: 'Calcul éclair · palier ' + lv, ph: 'En euros', exact: e, exactTxt: fmtE(e), tol: 0.05, mistake: { kind: 20, num: n },
+      prompt: `<div class="label">Le vendeur dit</div>
+        <div class="hearbox calcq"><button class="spk big" data-tokens='${esc(JSON.stringify(s.tokens))}'>🔊</button><div><div class="src">${esc(s.lat)}</div><div class="price sm">${n.toLocaleString('fr-FR')} <small>£E</small></div></div></div>${hint}
+        <div class="label">Combien en euros ? (à 5 % près)</div>`,
+      autoplay: () => speakTokens(s.tokens, true),
+      onOk: () => { DB.calcLv = (DB.calcLv || 0) + 1; save(); },
+      explain: calcPaths(n)
+    });
+  }
+
+  // ================= 🤝 Négocie au souk : 3 offres, 12 s chacune, le vendeur met la pression =================
+  // Prix du jeu (pas des prix réels) : le vendeur a un prix plancher caché entre 35 et 55 % de son premier prix.
+  const NEGO_ITEMS = [['🧣', 'une écharpe brodée', [300, 900]], ['📜', 'un papyrus peint', [400, 1500]], ['🏮', 'une lanterne en cuivre (fanūs)', [600, 2500]], ['🌶️', 'une boîte d\'épices', [150, 600]], ['👘', 'une galabeya', [500, 1800]], ['🐈', 'un chat en albâtre', [300, 1200]], ['🔺', 'une pyramide miniature', [100, 500]], ['🪔', 'un flacon de parfum', [200, 900]]];
+  const PRESS = ['Ya 7abībi, da si3r maṣri ! (c\'est le prix égyptien !)', 'Un autre client le veut, décide-toi !', 'Il ne m\'en reste qu\'un, w allāhi !', 'Pour toi, prix spécial, parce que tu es mon frère.', 'Assieds-toi, un thé ? Et on parle.', 'Mes enfants doivent manger, ya bācha !', 'Tu me ruines ! Ma femme va me tuer !', 'Yalla, yalla, décide !'];
+  function genNego(n) {
+    return shuffle(NEGO_ITEMS.slice()).slice(0, n).map(([i, t, [a, b]]) => { const ask = Math.round((a + Math.random() * (b - a)) / 50) * 50; return { kind: 21, icon: i, label: t, ask, floor: Math.round(ask * (0.35 + Math.random() * 0.2) / 5) * 5 }; });
+  }
+  function renderNego(it) {
+    S.answered = false; stopTimer();
+    const N = { round: 0, cur: it.ask, done: false }, SEC = 12;
+    app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q nego"><div class="tag">Négocie au souk · ${esc(it.label)}</div>
+        <div class="ng-v"><span class="ng-i">${it.icon}</span><div class="ng-say" id="ngsay">Ahlan ya bācha ! ${esc(it.label[0].toUpperCase() + it.label.slice(1))}, pour toi…</div></div>
+        <div class="ng-p"><div><small>Il demande</small><b id="ngcur">${it.ask.toLocaleString('fr-FR')} £E</b><small id="ngeur">≈ ${fmtE(it.ask / RATE)}</small></div><div class="ng-r" id="ngr">Offre 1 / 3</div></div>
+        <div class="ngbar"><span id="ngbar"></span></div>
+        <input class="numin" id="num" type="text" placeholder="Ta contre-offre en £E" autocomplete="off">${padHtml(false)}
+        <div class="actions"><button class="btn ghost" id="ngwalk">🚶 Ana māchi (je m'en vais)</button><button class="btn primary" id="check">Proposer</button></div></section></div><div id="fb"></div>`;
+    const s = NUM.say(it.ask); setTimeout(() => speakTokens(s.tokens, true), 300);
+    const inp = document.getElementById('num'), say = t => { const el = document.getElementById('ngsay'); el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+    const setCur = v => { N.cur = v; document.getElementById('ngcur').textContent = v.toLocaleString('fr-FR') + ' £E'; document.getElementById('ngeur').textContent = '≈ ' + fmtE(v / RATE); };
+    let tm, pr;
+    const tick = () => {
+      clearInterval(tm); clearInterval(pr); const t0 = Date.now(), bar = document.getElementById('ngbar');
+      tm = setInterval(() => { const left = Math.max(0, SEC - (Date.now() - t0) / 1000); if (!bar.isConnected) return clearInterval(tm); bar.style.width = (left / SEC * 100) + '%'; bar.className = left < 4 ? 'low' : ''; if (left <= 0) { clearInterval(tm); end(N.cur, 'Trop lent ! Il emballe déjà le paquet : tu paies son prix.'); } }, 100);
+      pr = setInterval(() => { if (!document.getElementById('ngsay')) return clearInterval(pr); say(pickR(PRESS)); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }, 3800);
+    };
+    const end = (price, why) => {
+      if (N.done) return; N.done = true; clearInterval(tm); clearInterval(pr); S.answered = true; inp.disabled = true;
+      const deal = price != null, saved = deal ? Math.round((1 - price / it.ask) * 100) : 0, ok = deal && price <= it.floor * 1.15;
+      const g = answer('nego', ok, true); priceRun(ok); if (!ok) S.mistakes.push({ kind: 21, ask: it.ask, label: it.label });
+      const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Bonne affaire !' : deal ? 'Tu as payé trop cher.' : 'Pas d\'affaire.'} ${gainHtml(g)}</div>
+          <p>${esc(why)}</p>${deal ? `<p>Tu paies <b>${price.toLocaleString('fr-FR')} £E</b> (≈ ${fmtE(price / RATE)}), soit <b>${saved} %</b> de moins que son premier prix.</p>` : ''}
+          <p>Son prix plancher était <b>${it.floor.toLocaleString('fr-FR')} £E</b> (≈ ${fmtE(it.floor / RATE)}).</p></div>
+        <div class="rule"><div class="label">Pour gagner</div><p>Fixe ton prix <b>avant</b> d'écouter le vendeur, convertis vite (1 000 £E = 17 €), commence bas, monte doucement, et sois prêt à partir : c'est souvent là que sort le vrai prix. Une fois d'accord, on paie : renégocier après est mal vu.</p>
+        <p>Phrases utiles : <b>bikām da ?</b> (c'est combien ?) · <b>ghāli 'awi !</b> (trop cher !) · <b>ākhir kalām ?</b> (dernier prix ?) · <b>māchi</b> (d'accord).</p><p class="muted">Prix du jeu, pour s'entraîner : au vrai souk, demande dans deux ou trois boutiques avant d'acheter.</p></div>`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
+      bindSpeak(fb); persist(); nextBtn();
+    };
+    const offer = () => {
+      if (N.done) return; const v = numIn(inp.value);
+      if (isNaN(v) || v <= 0) return toast('Tape ta contre-offre en livres.');
+      inp.value = '';
+      if (v >= N.cur) return end(N.cur, 'Tu as proposé plus que son prix : il accepte en souriant… beaucoup.');
+      if (v >= it.floor) return end(Math.round(v), 'Khalāṣ, māchi ! Il accepte ton offre.');
+      N.round++;
+      if (v < it.ask * 0.2) { say('Tu m\'insultes ! Mon grand-père a fabriqué ça de ses mains !'); setCur(Math.min(N.cur, Math.round(N.cur * 0.97 / 5) * 5)); }
+      else { const c = Math.max(it.floor, Math.round((N.cur - (N.cur - v) * 0.45) / 5) * 5); setCur(c); say(pickR(['Ghāli \'awi ? Allez : ' + c + ', ākhir kalām !', 'Tu es dur… ' + c + ', et je perds de l\'argent !', 'Bon, pour toi : ' + c + '. Mais tu ne le dis à personne.'])); }
+      if (N.round >= 3) return end(N.cur, 'Trois offres refusées : il campe sur son dernier prix, et tu le prends.');
+      document.getElementById('ngr').textContent = `Offre ${N.round + 1} / 3`; tick();
+    };
+    document.getElementById('check').onclick = offer;
+    document.getElementById('ngwalk').onclick = () => {
+      if (N.done) return;
+      if (N.cur > it.floor * 1.1) { const p = Math.round(it.floor * 1.05 / 5) * 5; say('Ta3āla, ta3āla ! Reviens ! ' + p + ', c\'est bon !'); setTimeout(() => end(p, 'Tu es parti, il t\'a rappelé avec son vrai prix. Bien joué !'), 900); }
+      else end(null, 'Il te laisse partir : son prix était déjà presque au plancher. Dommage, c\'était une affaire.');
+    };
+    bindPad(inp, offer); tick();
+  }
+
   // ================= Tout mélangé : une série qui combine tous les exercices =================
   function mixItems() {
     const rev = reviewItems().slice(0, 4);
@@ -1108,6 +1208,8 @@
     if (it.kind === 8) return VOC().find(w => w.id === it.id);
     if (it.kind === 6 || it.kind === 7 || it.kind === 9) return VERB().find(v => v.id === it.id);
     if (it.kind === 10 || it.kind === 11) return { id: 'conv', num: it.num };
+    if (it.kind === 20) return { id: 'calc', num: it.num };
+    if (it.kind === 21) return { id: 'nego', num: it.ask };
     if (it.kind === 14) return L().ex1().find(q => q.id === it.id);
     if (it.kind === 15) return L().ex2().find(q => q.id === it.id);
     if (it.kind === 12) return VERB().find(v => v.id === it.id);
@@ -1155,7 +1257,7 @@
     const it = S.items[S.i], q = findItem(it);
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
     startWatch();
-    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 12) renderConjW(q, it.tense, it.person, it.fr); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
+    if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 20) renderCalc(it.num, it.lvl); else if (it.kind === 21) renderNego(it); else if (it.kind === 12) renderConjW(q, it.tense, it.person, it.fr); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
     else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else if (it.kind === 18) renderSong(q, it.part); else if (it.kind === 19) renderSongW(q, it.part); else renderConj(q, it.tense, it.person, it.fr);
     document.getElementById('quit').onclick = () => { stopRec(); stopTimer(); persist(); home(); };
     bindSpeak(app);
@@ -1230,7 +1332,7 @@
     fb.innerHTML = `<div class="fbs fbmain">
         <div class="band ${ok ? 'ok' : 'ko'}"><span class="bv">${verdict}</span>${spd}</div>
         ${main ? `<div class="ans">${main}</div>` : ''}${said ? `<div class="said">${said}</div>` : ''}
-        ${joke ? sayBubble(joke, ok ? 'ok' : 'ko', ok ? 'surpris' : 'moqueur') : ''}
+        ${joke ? sayBubble(joke, ok ? 'ok' : 'ko', ...bubbleMood(ok)) : ''}
         ${saved}
       </div>
       <div class="fbpane" id="pwhy" hidden><div class="ph"><button class="pback">← Retour</button><b>💡 Pourquoi ?</b></div><div class="fbs pbody">${why}</div></div>
@@ -1246,9 +1348,17 @@
   // ---------- Effets : avatars, passage de niveau, guerre du couscous (fx.js) ----------
   const FX = () => window.MASRI_FX;
   // Les blagues sont dites par l'autre joueur (Myriam taquine Hymed, et inversement), avec son avatar
-  function sayBubble(html, cls, mood, note) {
+  // L'humeur et l'animation de l'avatar de la bulle : il danse quand tu rates, boude quand tu enchaînes…
+  function bubbleMood(ok) {
+    if (!S) return [ok ? 'surpris' : 'moqueur', null, 'av-pop'];
+    S.koRun = ok ? 0 : (S.koRun || 0) + 1;
+    if (!ok) { S.koN = (S.koN || 0) + 1; return S.koRun >= 3 ? ['facepalm', null, 'av-pop'] : S.koN % 2 === 1 ? ['danse', null, 'av-dance'] : ['moqueur', null, 'av-pop']; }
+    if (S.combo && S.combo % 3 === 0) return ['boude', null, 'av-pop'];
+    return [S.combo >= 2 ? 'surpris' : pickR(['surpris', 'content', 'neutre']), null, 'av-pop'];
+  }
+  function sayBubble(html, cls, mood, note, anim) {
     const p = P() || {}, ol = p.lang === 'ma' ? 'dz' : 'ma', r = rival(), name = r ? r.name : RIV(), fx = window.MASRI_FX;
-    return `<div class="bubble say ${cls}">${fx ? fx.av(ol, mood, false, 'sayav') : ''}<div class="say-t">${html}<div class="sayed">${esc(name)} ${ol === 'ma' ? '🇲🇦' : '🇩🇿'}${note ? ' · ' + esc(note) : ''}</div></div></div>`;
+    return `<div class="bubble say ${cls}">${fx ? fx.av(ol, mood, false, 'sayav ' + (anim || 'av-pop')) : ''}<div class="say-t">${html}<div class="sayed">${esc(name)} ${ol === 'ma' ? '🇲🇦' : '🇩🇿'}${note ? ' · ' + esc(note) : ''}</div></div></div>`;
   }
   const otherLang = l => l === 'ma' ? 'dz' : 'ma';
   // les piques de l'autre quand tu rates (elle ou il entre en dansant)
@@ -1267,11 +1377,7 @@
   function fxAfter(ok) {
     const fx = FX(), p = P(); if (!fx || !S || !p) return;
     if (S.lvPending) { const [a, b] = S.lvPending; S.lvPending = null; S.lvShown = true; setTimeout(() => showLevelUp(p, a, b), 650); return; }
-    S.koRun = ok ? 0 : (S.koRun || 0) + 1;
-    if (!ok && S.koRun === 3) return fx.pose({ lang: otherLang(p.lang), mood: 'facepalm', text: pickR(['Trois d\'affilée… je ne peux plus regarder 🤦', 'Ya {moi}… on révise ensemble ce soir ?', 'Je fais semblant de ne pas te connaître.']).replace('{moi}', p.name) });
-    if (!ok) { S.koN = (S.koN || 0) + 1; if (S.koN % 2 === 1) fx.react({ lang: otherLang(p.lang), mood: 'danse', anim: 'enter-dance', text: pickR(TAUNT[otherLang(p.lang)]) }); }
-    else if (S.combo && S.combo % 5 === 0) fx.runAcross({ lang: p.lang, mood: 'court', text: pickR(['Yallaaa ! 🔥 x' + S.combo, 'Qui m\'arrête ? 🏃‍♂️', 'One, two, three, viva ' + (p.lang === 'ma' ? 'le Maroc !' : 'l\'Algérie !')]) });
-    else if (S.combo && S.combo % 3 === 0) fx.react({ lang: p.lang, mood: 'fier', anim: 'pop', text: pickR(PROUD), ms: 2000 });
+    if (ok && S.combo && S.combo % 5 === 0) return fx.runAcross({ lang: p.lang, mood: 'court', text: pickR(['Yallaaa ! 🔥 x' + S.combo, 'Qui m\'arrête ? 🏃‍♂️', 'One, two, three, viva ' + (p.lang === 'ma' ? 'le Maroc !' : 'l\'Algérie !')]) });
   }
   function showLevelUp(p, a, b) {
     const fx = FX(); if (!fx) return Promise.resolve();
@@ -2504,7 +2610,7 @@
     const stats = [['🔥', S.best, 'combo max'], ['⚡', fastN, 'éclair < 5 s'], ['🏃', quickN, 'rapides < 10 s'], ['⏱', T.length ? fmtS(avg) : '—', 'temps moyen'], ['🚀', rec != null ? fmtS(rec) : '—', 'record'], ['📚', sv.length ? `${svOk}/${sv.length}` : n, sv.length ? 'mots réussis' : 'questions']];
     const confetti = ratio >= 0.7 ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 30 }, (_, k) => `<i style="left:${(k * 29) % 100}%;animation-delay:${(k % 10) * 0.12}s;--r:${(k * 47) % 360}deg;background:${['#E2B656', '#B4472A', '#1F4E5F', '#F3D58A'][k % 4]}"></i>`).join('')}</div>` : '';
     const savedHtml = '';
-    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2, 19: 18 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 18) return q ? (m.part === 't' ? '« ' + q.pop + ' » → ' + q.fr : m.part[0] === 'L' ? q.lines[+m.part.slice(1)][0] + ' → ' + q.lines[+m.part.slice(1)][2] : songWord(q, m.part)[0] + ' → ' + glossOf(songWord(q, m.part))) : ''; if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return (m.fr && window.FR_CONJ && window.FR_CONJ[q.id] ? '« ' + window.FR_CONJ[q.id][m.tense][m.person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '') + ' »' : q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l) + ' → ' + PERS[m.person].l + ' ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
+    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2, 19: 18 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 18) return q ? (m.part === 't' ? '« ' + q.pop + ' » → ' + q.fr : m.part[0] === 'L' ? q.lines[+m.part.slice(1)][0] + ' → ' + q.lines[+m.part.slice(1)][2] : songWord(q, m.part)[0] + ' → ' + glossOf(songWord(q, m.part))) : ''; if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return (m.fr && window.FR_CONJ && window.FR_CONJ[q.id] ? '« ' + window.FR_CONJ[q.id][m.tense][m.person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '') + ' »' : q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l) + ' → ' + PERS[m.person].l + ' ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; if (m.kind === 20) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 21) return 'Négociation : ' + m.label; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     app.className = 'shell';
     app.innerHTML = `${confetti}<div class="body"><section class="card end">${starsMsg}
         <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
