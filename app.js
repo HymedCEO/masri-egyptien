@@ -325,7 +325,7 @@
     seen.push(o.k); if (seen.length > 200) seen.splice(0, seen.length - 200);
     return fillJ(typeof o.x === 'function' ? o.x() : o.x);
   }
-  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj' })[k] || 'mot';
+  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 7: 'conj', 12: 'conj', 18: 'phrase', 19: 'phrase' })[k] || 'mot';
   // La petite phrase de la correction : palier de combo, mot découvert, puis selon l'exercice
   function jokeFor(content) {
     if (!S) return '';
@@ -682,6 +682,7 @@
     prix: { i: '💰', t: 'Les prix', d: () => 'Dire et comprendre un prix', info: () => 'Des prix tirés au hasard, à l\'infini. « Dire » : tu choisis comment annoncer le prix affiché. « Comprendre » : tu écoutes le vendeur et tu tapes le nombre. « Convertir » : tu passes de la livre à l\'euro et de l\'euro à la livre, de tête, à 12 % près.' },
     mix: { i: '🎲', t: 'Tout mélangé', d: () => 'Tous les exercices dans une série', info: () => 'Une série de 16 questions qui mélange tout : tes mots et verbes à revoir (QCM ou écriture), la conjugaison, les prix à dire et à comprendre, les conversions €/£E, et les phrases à traduire ou à construire. C\'est le meilleur entraînement avant de partir.' },
     ex1: { i: '💬', t: 'Traduire', d: () => `Phrase ${L().name} → égyptien`, info: () => `Une phrase en ${L().name} : choisis comment un Égyptien la dirait. Chaque réponse est expliquée, avec la règle de grammaire.` },
+    song: { i: '🎵', t: 'Chansons', d: () => '10 tubes, 1918 → 2019', info: () => 'Écoute les chansons cultes d\'Égypte dans l\'app, puis traduis leur titre et leurs mots clés. Chaque chanson a son contexte, ses crédits et une anecdote de 3am̌ Sayed.' },
     ex2: { i: '🧱', t: 'Construire', d: () => 'Français → phrase égyptienne', info: () => 'Une phrase en français : construis-la en égyptien en touchant les mots dans l\'ordre, sans tomber dans les mots pièges.' }
   };
   function mark(type) { const p = P(); p.last = p.last || {}; p.last[type] = Date.now(); save(); }
@@ -696,6 +697,7 @@
     mix: () => { mark('mix'); start(mixItems(), null); },
     hear: () => { mark('prix'); start(genPrices(10, 4), null); },
     ex1: () => { mark('sit'); start(pick(L().ex1(), 10).map(q => ({ kind: 1, id: q.id })), null); },
+    song: ids => { mark('sit'); start(songItems(ids), null); },
     ex2: l => { mark('sit'); start(pick(L().ex2().filter(q => !l || q.level === l), 8).map(q => ({ kind: 2, id: q.id })), null); }
   };
   // Ce qu'on te propose de faire maintenant : la méthode (mots → verbes → conjugaison → phrases), en alternant
@@ -802,6 +804,15 @@
           o.querySelector('#say').onclick = () => done(o, GO.say); o.querySelector('#hear').onclick = () => done(o, GO.hear); o.querySelector('#money').onclick = () => done(o, moneyInfo); }); }
     else if (k === 'mix') sheet(head + xcard('gomix', '🎲', '16 questions mélangées', 'mots, verbes, conjugaison, prix et phrases', '') + xset(), o => { bindChrono(o); o.querySelector('#gomix').onclick = () => done(o, GO.mix); });
     else if (k === 'ex1') sheet(head + xcard('go1', '💬', '10 phrases', `${L().name} → la phrase du Caire`, '') + xset(), o => { bindChrono(o); o.querySelector('#go1').onclick = () => done(o, GO.ex1); });
+    else if (k === 'song') { const S0 = window.SONGS || [], decs = [...new Set(S0.map(x => x.dec))];
+      const list = d => S0.filter(x => d === '' || x.dec === +d).map(x => `<button class="songrow" data-s="${x.id}"><span class="sy">${x.approx ? '≈' : x.year}</span><span class="st"><b>${esc(x.pop)}</b><small>${esc(x.artist)} · « ${esc(x.fr)} »</small></span><span class="xgo">▶</span></button>`).join('');
+      sheet(head + `${chips('dec', [['', 'Toutes']].concat(decs.map(d => [d, d < 1950 ? `${d}–${d + 9}` : `Années ${String(d).slice(2)}`])), '')}<div class="songlist" id="slist">${list('')}</div>
+        ${xcard('gosong', '🎯', 'Quiz des titres', 'traduis les titres et leurs mots clés', 'les chansons affichées')}` + xset(),
+        o => { bindChrono(o);
+          const bindRows = () => o.querySelectorAll('.songrow').forEach(b => b.onclick = () => { closeSheet(); songPage(S0.find(x => x.id === b.dataset.s)); });
+          o.querySelectorAll('[data-chips="dec"] button').forEach(b => b.onclick = () => { o.querySelectorAll('[data-chips="dec"] button').forEach(x => x.classList.toggle('on', x === b)); o.querySelector('#slist').innerHTML = list(b.dataset.v); bindRows(); });
+          bindRows();
+          o.querySelector('#gosong').onclick = () => { const ids = [...o.querySelectorAll('.songrow')].map(b => b.dataset.s); done(o, () => GO.song(ids)); }; }); }
     else if (k === 'ex2') sheet(head + xcard('go2', '🧱', '8 phrases à construire', 'le français → les mots du Caire dans l\'ordre', '') + `<div class="label">Niveau</div>${chips('l2', [[0, 'Tous'], [1, '1 · simple'], [2, '2 · moyen'], [3, '3 · avancé']], 0)}` + xset(),
       o => { bindChrono(o); bindChips(o); o.querySelector('#go2').onclick = () => { const l = +chipVal(o, 'l2'); done(o, () => GO.ex2(l)); }; });
   }
@@ -840,7 +851,7 @@
       body = `<div class="tab-h"><h2>Mise en situation</h2><p class="muted">Quand tu connais les mots et les verbes, passe aux phrases.</p></div>
         <div class="steps">${PATH.map((s, k) => { const st = p.path[k], open = stepUnlocked(k);
           return `<button class="stp ${open ? '' : 'locked'} ${st && st.stars ? 'done' : ''}" data-k="${k}"><span class="stp-i">${open ? s.icon : '🔒'}</span><span class="stp-t"><small>Étape ${k + 1}</small>${esc(s.t)}</span><span class="stars">${[0, 1, 2].map(i => `<span class="${st && st.stars > i ? 'on' : ''}">★</span>`).join('')}</span></button>`; }).join('')}</div>
-        <div class="grid2">${actTile('ex1')}${actTile('ex2')}</div>`;
+        <div class="grid3">${actTile('ex1')}${actTile('ex2')}${actTile('song')}</div>`;
     } else if (tab === 'scores') {
       body = `<div class="tab-h"><h2>Classement</h2></div><section class="card board" id="board"><p class="muted">Chargement des scores…</p></section>
         <button class="btn ghost cpst" id="cpst">📋 Copier mes stats</button>
@@ -1093,6 +1104,7 @@
     if (it.kind === 15) return L().ex2().find(q => q.id === it.id);
     if (it.kind === 12) return VERB().find(v => v.id === it.id);
     if (it.kind === 13) return { id: 'prix-' + it.num, num: it.num };
+    if (it.kind === 18 || it.kind === 19) return (window.SONGS || []).find(x => x.id === it.id);
     return { id: 'prix-' + it.num, num: it.num };
   }
   function startStep(k) {
@@ -1103,7 +1115,7 @@
     start(shuffle(items), k);
   }
   // Mode écriture (par défaut) : chaque exercice à choix devient un exercice où l'on tape la réponse
-  const TO_WRITE = { 5: 8, 6: 9, 7: 12, 3: 13, 1: 14, 2: 15 };
+  const TO_WRITE = { 5: 8, 6: 9, 7: 12, 3: 13, 1: 14, 2: 15, 18: 19 };
   const writeMode = () => DB.write !== false;
   // origin : la série de départ, gardée quand on refait ses erreurs, pour que « Tout refaire » reprenne bien toute la série
   function start(items, step, origin) {
@@ -1136,7 +1148,7 @@
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
     startWatch();
     if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 12) renderConjW(q, it.tense, it.person, it.fr); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
-    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else renderConj(q, it.tense, it.person, it.fr);
+    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else if (it.kind === 18) renderSong(q, it.part); else if (it.kind === 19) renderSongW(q, it.part); else renderConj(q, it.tense, it.person, it.fr);
     document.getElementById('quit').onclick = () => { stopRec(); stopTimer(); persist(); home(); };
     bindSpeak(app);
   }
@@ -1557,6 +1569,70 @@
   }
   function conjTable(v, t, hi) {
     return `<table class="mtable conj">${Object.keys(PERS).map(p => { const f = v.conj[t][p]; return `<tr class="${p === hi ? 'hi' : ''}"><td><b>${esc(PERS[p].l)}</b><small> ${esc(PERS[p].fr)}</small></td><td>${esc(f.l)}${pronLine(f.l)}</td><td>${DB.arabic ? `<span class="ar-s" dir="rtl">${esc(f.ar)}</span>` : ''}${spk(f.ar, 'ar-EG')}</td></tr>`; }).join('')}</table>`;
+  }
+  // ================= Les chansons : écoute dans l'app, titre, mots clés, contexte, crédits =================
+  const ytFrame = (s, h) => `<div class="ytw" style="${h ? `height:${h}px` : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(s.yt)}?rel=0&modestbranding=1&playsinline=1" title="${esc(s.pop)}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  function songPage(s) {
+    if (!s) return;
+    infoPage(`<section class="card songp"><div class="label">🎵 ${s.approx ? esc(s.approx) : s.year} · ${esc(s.artist)}</div>
+      ${ytFrame(s)}
+      <div class="qbig">« ${esc(s.pop)} »</div><div class="eg">${esc(s.l)}</div>${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(s.ar)}</div>${spk(s.ar, 'ar-EG')}</div>` : ''}
+      <p class="songfr">= ${esc(s.fr)}</p>
+      <div class="label">Les mots clés</div><ul class="songw">${s.words.map(w => `<li><b>${esc(w[0])}</b>${DB.arabic ? ` <span class="ar-s" dir="rtl">${esc(w[1])}</span>` : ''} : ${esc(w[2])}</li>`).join('')}</ul>
+      ${s.refrain ? `<div class="label">Le refrain (1918, domaine public)</div><p class="eg">${esc(s.refrain)}</p><p class="muted">${esc(s.refrainFr)}</p>` : ''}
+      <div class="label">L'histoire</div><p>${esc(s.ctx)}</p>
+      <p class="credits">${esc(s.credits)} · vidéo : YouTube</p>
+      <button class="btn primary" id="squiz">🎯 Quiz sur cette chanson</button>
+      <p class="muted ytalt">La vidéo ne se lance pas ? <a href="https://www.youtube.com/watch?v=${encodeURIComponent(s.yt)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></p></section>`);
+    document.getElementById('squiz').onclick = () => GO.song([s.id], true);
+  }
+  function songItems(ids, one) {
+    const S0 = (window.SONGS || []).filter(x => !ids || !ids.length || ids.includes(x.id)), out = [];
+    S0.forEach(x => { out.push({ kind: 18, id: x.id, part: 't' }); x.words.forEach((w, i) => out.push({ kind: 18, id: x.id, part: 'w' + i })); });
+    const t = shuffle(out.filter(i => i.part === 't')), w = shuffle(out.filter(i => i.part !== 't'));
+    return shuffle(t.slice(0, 7).concat(w.slice(0, Math.max(3, 10 - Math.min(7, t.length))))).slice(0, 10);
+  }
+  const songHead = s => `<div class="songq"><small>🎵 ${s.approx ? esc(s.approx) : s.year} · ${esc(s.artist)}</small><button class="btn ghost ytbtn" type="button" onclick="this.outerHTML=this.dataset.f" data-f='${ytFrame(s, 150).replace(/'/g, '&#39;')}'>🎧 Écouter</button></div>`;
+  const songWord = (s, part) => s.words[+String(part).slice(1)] || s.words[0];
+  const glossOf = w => w[2].split(' (')[0];
+  function renderSong(s, part) {
+    const all = window.SONGS || [];
+    if (part === 't') {
+      const others = shuffle(all.filter(x => x.id !== s.id)).slice(0, 3);
+      return quick({ id: s.id, tag: 'Chansons · le titre', seconds: 20, mistake: { kind: 18, id: s.id, part },
+        prompt: `${songHead(s)}<div class="qfocus"><div class="qbig">« ${esc(s.pop)} »</div><div class="qwho">${esc(s.l)}</div></div>${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(s.ar)}</div></div>` : ''}`,
+        ask: 'Ça veut dire… ?',
+        options: [{ ok: true, html: `<div class="eg">${esc(s.fr)}</div>` }].concat(others.map(x => ({ ok: false, html: `<div class="eg">${esc(x.fr)}</div>` }))),
+        say: () => speak(s.ar, 'ar-EG', true),
+        feedback: () => `<div class="eg strong">${esc(s.l)} = ${esc(s.fr)}</div>${ar(s.ar, 'ar-EG')}<div class="label">Les mots</div><ul class="songw">${s.words.map(w => `<li><b>${esc(w[0])}</b> : ${esc(w[2])}</li>`).join('')}</ul><p class="credits">${esc(s.credits)}</p>` });
+    }
+    const w = songWord(s, part), pool = shuffle(all.flatMap(x => x.words).filter(x => x[0] !== w[0] && glossOf(x) !== glossOf(w))).slice(0, 3);
+    quick({ id: s.id + '-' + part, tag: 'Chansons · un mot', seconds: 20, mistake: { kind: 18, id: s.id, part },
+      prompt: `${songHead(s)}<div class="qfocus"><div class="qlab">Dans « ${esc(s.pop)} »</div><div class="qbig">${esc(w[0])}</div></div>${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(w[1])}</div></div>` : ''}`,
+      ask: 'Ça veut dire… ?',
+      options: [{ ok: true, html: `<div class="eg">${esc(glossOf(w))}</div>` }].concat(pool.map(x => ({ ok: false, html: `<div class="eg">${esc(glossOf(x))}</div>` }))),
+      say: () => speak(w[1], 'ar-EG', true),
+      feedback: () => `<div class="eg strong">${esc(w[0])} = ${esc(glossOf(w))}</div>${ar(w[1], 'ar-EG')}<p>${esc(w[2])}</p><p class="credits">${esc(s.credits)}</p>` });
+  }
+  function renderSongW(s, part) {
+    const all = window.SONGS || [];
+    if (part === 't') {
+      return write({ id: s.id, tag: 'Chansons · le titre', mistake: { kind: 18, id: s.id, part },
+        prompt: `${songHead(s)}<div class="qfocus"><div class="qlab">Le titre en français</div><div class="qbig">« ${esc(s.fr)} »</div></div>`,
+        ask: 'Écris le titre égyptien',
+        fields: [{ answer: s.l, judge: t => judgeLong(t, [s.l, s.pop], all.filter(x => x.id !== s.id).map(x => x.l)), ph: 'ex. ' + all.find(x => x.id !== s.id).l }],
+        voice: { targets: [s.ar] },
+        say: () => speak(s.ar, 'ar-EG', true),
+        feedback: () => `<div class="eg strong">${esc(s.l)}</div>${ar(s.ar, 'ar-EG')}<div class="fr">« ${esc(s.pop)} » = ${esc(s.fr)}</div><p class="credits">${esc(s.credits)}</p>` });
+    }
+    const w = songWord(s, part);
+    write({ id: s.id + '-' + part, tag: 'Chansons · un mot', mistake: { kind: 18, id: s.id, part },
+      prompt: `${songHead(s)}<div class="qfocus"><div class="qlab">Dans « ${esc(s.pop)} »</div><div class="qbig">${esc(glossOf(w))}</div></div>`,
+      ask: 'Le mot égyptien ?',
+      fields: [{ answer: w[0], ph: 'ex. ' + (all[0].words[0][0]) }],
+      voice: { targets: [w[1]] },
+      say: () => speak(w[1], 'ar-EG', true),
+      feedback: () => `<div class="eg strong">${esc(w[0])}</div>${ar(w[1], 'ar-EG')}<p>${esc(w[2])}</p>` });
   }
   // La question de conjugaison : en grand ce qu'il faut dire, en petit le reste
   function conjPrompt(v, t, person, fr) {
@@ -2326,7 +2402,7 @@
     const stats = [['🔥', S.best, 'combo max'], ['⚡', fastN, 'éclair < 5 s'], ['🏃', quickN, 'rapides < 10 s'], ['⏱', T.length ? fmtS(avg) : '—', 'temps moyen'], ['🚀', rec != null ? fmtS(rec) : '—', 'record'], ['📚', sv.length ? `${svOk}/${sv.length}` : n, sv.length ? 'mots réussis' : 'questions']];
     const confetti = ratio >= 0.7 ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 30 }, (_, k) => `<i style="left:${(k * 29) % 100}%;animation-delay:${(k % 10) * 0.12}s;--r:${(k * 47) % 360}deg;background:${['#E2B656', '#B4472A', '#1F4E5F', '#F3D58A'][k % 4]}"></i>`).join('')}</div>` : '';
     const savedHtml = '';
-    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return (m.fr && window.FR_CONJ && window.FR_CONJ[q.id] ? '« ' + window.FR_CONJ[q.id][m.tense][m.person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '') + ' »' : q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l) + ' → ' + PERS[m.person].l + ' ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
+    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2, 19: 18 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 18) return q ? (m.part === 't' ? '« ' + q.pop + ' » → ' + q.fr : songWord(q, m.part)[0] + ' → ' + glossOf(songWord(q, m.part))) : ''; if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return (m.fr && window.FR_CONJ && window.FR_CONJ[q.id] ? '« ' + window.FR_CONJ[q.id][m.tense][m.person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '') + ' »' : q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l) + ' → ' + PERS[m.person].l + ' ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     app.className = 'shell';
     app.innerHTML = `${confetti}<div class="body"><section class="card end">${starsMsg}
         <div class="endring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)};--off:${(C * (1 - ratio)).toFixed(1)}"/></svg>
