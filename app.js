@@ -1348,14 +1348,14 @@
       <div class="cvs-say"><span class="cvs-who">${esc(sc.who)}</span><div class="cvs-l"><span class="eg">« ${esc(x.say[0])} »</span>${spk(x.say[1], 'ar-EG')}</div>${DB.arabic ? `<div class="ar" dir="rtl" lang="ar">${esc(x.say[1])}</div>` : ''}${hideFr ? '<button class="lnk cvs-tr" id="cvtr">👂 traduire</button>' : `<small class="fr">${esc(x.say[2])}</small>`}</div>
       <div class="cvs-task">À toi : ${esc(x.task)}</div>`;
     const mistake = { kind: 23, sc: sc.id, n: x.n };
-    const auto = () => speak(x.say[1], 'ar-EG', true);
+    const auto = () => speak(x.say[1], 'ar-EG', true), sayAns = () => speak(x.ans[1], 'ar-EG', true);
     const after = () => { const b = document.getElementById('cvtr'); if (b) b.onclick = () => { b.outerHTML = `<small class="fr">${esc(x.say[2])}</small>`; }; };
-    if (!w) { quick({ id: x.id, tag: 'Conversation', seconds: 30, mistake, prompt: head, ask: 'Ta réponse ?',
+    if (!w) { quick({ id: x.id, tag: 'Conversation', seconds: 0, mistake, prompt: head, ask: 'Ta réponse ?',
       options: [{ ok: true, html: `<div class="eg">${esc(x.ans[0])}</div>` }].concat((x.distract || []).map(d => ({ ok: false, html: `<div class="eg">${esc(d[0])}</div>` }))),
-      say: auto, feedback: () => convFb(x) }); after(); setTimeout(auto, 350); return; }
+      say: sayAns, feedback: () => convFb(x) }); after(); setTimeout(auto, 700); return; }
     write({ id: x.id, tag: 'Conversation', mistake, prompt: head, ask: 'Réponds en égyptien',
       fields: [{ answer: x.ans[0], judge: t => judgeLong(t, [x.ans[0]].concat(x.alts), (x.distract || []).map(d => d[0])), ph: 'ta réponse' }],
-      voice: { targets: [x.ans[1]] }, say: auto, feedback: () => convFb(x) }); after(); setTimeout(auto, 350);
+      voice: { targets: [x.ans[1]], manual: true }, say: sayAns, feedback: () => convFb(x) }); after(); setTimeout(auto, 700);
   }
 
   // ================= Tout mélangé : une série qui combine tous les exercices =================
@@ -1867,7 +1867,7 @@
   let timer = null;
   function startTimer(sec, onEnd) {
     stopTimer();
-    if (DB.chrono === false) return;
+    if (DB.chrono === false || !sec) return;
     const bar = document.getElementById('tbar'); if (!bar) return;
     const t0 = Date.now();
     timer = setInterval(() => {
@@ -2429,7 +2429,8 @@
     document.getElementById('redo').onclick = () => { said = ''; carry = ''; if (rec) rec.cancel(); rec = null; start(); };
     document.getElementById('wskip').onclick = () => done({ r: false }, [], null, true);
     document.getElementById('kbd').onclick = () => { if (rec) rec.cancel(); rec = null; write(Object.assign({}, cfg, { voice: null, micBack: cfg.voice })); };
-    if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 350);
+    if (V.manual) heard.textContent = 'Écoute bien, puis touche 🎙️ quand tu es prêt.';
+    else if (!IOS) setTimeout(() => { if (!S.answered && document.getElementById('mic') === mic) start(); }, 350);
   }
   // Journal local de ce que le moteur a entendu (pour régler les seuils avec de vraies voix)
   function logHeard(id, V, alts, r) {
