@@ -330,7 +330,7 @@
     seen.push(o.k); if (seen.length > 200) seen.splice(0, seen.length - 200);
     return fillJ(typeof o.x === 'function' ? o.x() : o.x);
   }
-  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 20: 'prix', 21: 'prix', 7: 'conj', 12: 'conj', 18: 'phrase', 19: 'phrase' })[k] || 'mot';
+  const ctxOf = k => ({ 1: 'phrase', 2: 'phrase', 14: 'phrase', 15: 'phrase', 3: 'prix', 4: 'prix', 10: 'prix', 11: 'prix', 13: 'prix', 20: 'prix', 21: 'prix', 22: 'phrase', 24: 'phrase', 23: 'phrase', 25: 'phrase', 7: 'conj', 12: 'conj', 18: 'phrase', 19: 'phrase' })[k] || 'mot';
   // La petite phrase de la correction : palier de combo, mot découvert, puis selon l'exercice
   function jokeFor(content) {
     if (!S) return '';
@@ -670,7 +670,7 @@
   // Objectif du jour : nombre de séries terminées aujourd'hui
   function dailyDone(p) { return p.daily && p.daily.day === dayN() ? p.daily.n : 0; }
   // ================= Accueil : 4 onglets, sans défilement =================
-  const TABS = [['dash', '🏠', 'Accueil'], ['sit', '🧭', 'Situations'], ['scores', '🏆', 'Scores'], ['me', '⚙️', 'Réglages']];
+  const TABS = [['dash', '🏠', 'Accueil'], ['bases', '📘', 'Bases'], ['sit', '🧭', 'Situations'], ['scores', '🏆', 'Scores'], ['me', '⚙️', 'Réglages']];
   const tabbar = cur => `<nav class="tabbar">${TABS.map(([id, i, t]) => `<button class="tab ${id === cur ? 'on' : ''}" data-tab="${id}"><i>${i}</i>${t}</button>`).join('')}</nav>`;
   const hasResume = p => DB.session && DB.session.pid === p.id && DB.session.i < DB.session.items.length;
   const conjKnown = () => Object.entries(P().progress).filter(([k, r]) => /-(pres|past|fut)-/.test(k) && r && r.ok > r.ko).length;
@@ -688,6 +688,7 @@
     mix: { i: '🎲', t: 'Tout mélangé', d: () => 'Tous les exercices dans une série', info: () => 'Une série de 16 questions qui mélange tout : tes mots et verbes à revoir (QCM ou écriture), la conjugaison, les prix à dire et à comprendre, les conversions €/£E, et les phrases à traduire ou à construire. C\'est le meilleur entraînement avant de partir.' },
     ex1: { i: '💬', t: 'Traduire', d: () => `Phrase ${L().name} → égyptien`, info: () => `Une phrase en ${L().name} : choisis comment un Égyptien la dirait. Chaque réponse est expliquée, avec la règle de grammaire.` },
     song: { i: '🎵', t: 'Chansons', d: () => '10 tubes, 1918 → 2019', info: () => 'Écoute les chansons cultes d\'Égypte dans l\'app, puis traduis leur titre et leurs mots clés. Chaque chanson a son contexte, ses crédits et une anecdote de 3am̌ Sayed.' },
+    convo: { i: '🗨️', t: 'Conversation', d: () => 'On te parle, tu réponds', info: () => 'Des scènes de la vraie vie au Caire (taxi, hôtel, resto, chemin, rencontre…) : quelqu\'un te parle en égyptien, tu réponds en égyptien, en choisissant, en écrivant ou au micro. La correction explique les pièges.' },
     ex2: { i: '🧱', t: 'Construire', d: () => 'Français → phrase égyptienne', info: () => 'Une phrase en français : construis-la en égyptien en touchant les mots dans l\'ordre, sans tomber dans les mots pièges.' }
   };
   function mark(type) { const p = P(); p.last = p.last || {}; p.last[type] = Date.now(); save(); }
@@ -806,12 +807,12 @@
         ${xcard('hear', '👂', 'Comprendre un prix', `🔊 « ${esc(s8.lat)} » → <b>8</b>`, 'pavé numérique')}
         ${xcard('conv', '💱', 'Convertir € ⇄ £E', '100 £E ≈ <b>1,7 €</b> · 5 € ≈ <b>290 £E</b>', '')}
         <div class="xduo">${xcard('calc', '🧮', 'Calcul éclair', '<b>÷ 60</b> ou <b>briques de 17</b>', '')}${xcard('nego', '🤝', 'Négocie', 'sous pression ⏱', '')}</div>
-        ${chips('ntalk', [[1, '🤝 avec dialogue'], [0, '🤝 directe']], DB.negoTalk === false ? 0 : 1)}
+        ${chips('ntalk', [['fr', '🇫🇷 vendeur francophone'], ['ar', '🇪🇬 arabophone'], ['0', '⚡ direct']], DB.negoTalk === false ? '0' : DB.negoLang === 'ar' ? 'ar' : 'fr')}
         ${chips('cvl', [1, 2, 3, 4].map(n => [n, '💱 ' + CONV_LV[n].replace(/^Repères (\d) · /, '$1 · ')]), DB.convLevel || 1)}` + xset(`<div class="xlinks"><button class="lnk" id="money">💷 L'argent en Égypte</button></div>`),
         o => { bindChrono(o); bindChips(o);
           o.querySelector('#conv').onclick = () => { DB.convLevel = +chipVal(o, 'cvl') || 1; save(); done(o, GO.conv); };
           o.querySelector('#calc').onclick = () => done(o, () => GO.calc((DB.calcLv || 0) >= 8 ? 2 : 1));
-          o.querySelector('#nego').onclick = () => { DB.negoTalk = chipVal(o, 'ntalk') !== '0'; save(); done(o, GO.nego); };
+          o.querySelector('#nego').onclick = () => { const v = chipVal(o, 'ntalk'); DB.negoTalk = v !== '0'; if (v !== '0') DB.negoLang = v; save(); done(o, GO.nego); };
           o.querySelector('#say').onclick = () => done(o, GO.say); o.querySelector('#hear').onclick = () => done(o, GO.hear); o.querySelector('#money').onclick = () => done(o, moneyInfo); }); }
     else if (k === 'mix') sheet(head + xcard('gomix', '🎲', '16 questions mélangées', 'mots, verbes, conjugaison, prix et phrases', '') + xset(), o => { bindChrono(o); o.querySelector('#gomix').onclick = () => done(o, GO.mix); });
     else if (k === 'ex1') sheet(head + xcard('go1', '💬', '10 phrases', `${L().name} → la phrase du Caire`, '') + xset(), o => { bindChrono(o); o.querySelector('#go1').onclick = () => done(o, GO.ex1); });
@@ -828,6 +829,14 @@
           o.querySelectorAll('[data-chips="dec"] button').forEach(b => b.onclick = () => { o.querySelectorAll('[data-chips="dec"] button').forEach(x => x.classList.toggle('on', x === b)); o.querySelector('#slist').innerHTML = list(b.dataset.v); bindRows(); });
           bindRows();
           o.querySelector('#gosong').onclick = () => done(o, () => GO.song(null)); }); }
+    else if (k === 'convo') { const SC = window.CONV_SCENES || [];
+      const done0 = id => SC.length ? (SCN(id) || { turns: [] }).turns.filter((t, n) => { const c = srsGet('c-' + id + '-' + n); return c && c.box >= 1; }).length : 0;
+      sheet(head + `<div class="scgrid">${SC.map(x => `<button class="scb" data-sc="${x.id}"><span>${x.icon}</span><b>${esc(x.title)}</b><small>${done0(x.id)}/${x.turns.length}</small></button>`).join('') || '<p class="muted">Les scènes arrivent bientôt.</p>'}</div>
+        ${xcard('goconvo', '🎲', 'Deux scènes au hasard', 'enchaîne deux conversations', '')}
+        ${chips('cvh', [[0, '🇫🇷 avec traduction'], [1, '🇪🇬 sans traduction']], DB.convHard ? 1 : 0)}` + xset(),
+        o => { bindChrono(o); bindChips(o); const keep = () => { DB.convHard = chipVal(o, 'cvh') === '1'; save(); };
+          o.querySelectorAll('.scb').forEach(b => b.onclick = () => { keep(); done(o, () => GO.convo(b.dataset.sc)); });
+          o.querySelector('#goconvo').onclick = () => { keep(); done(o, () => GO.convo('mix')); }; }); }
     else if (k === 'ex2') sheet(head + xcard('go2', '🧱', '8 phrases à construire', 'le français → les mots du Caire dans l\'ordre', '') + `<div class="label">Niveau</div>${chips('l2', [[0, 'Tous'], [1, '1 · simple'], [2, '2 · moyen'], [3, '3 · avancé']], 0)}` + xset(),
       o => { bindChrono(o); bindChips(o); o.querySelector('#go2').onclick = () => { const l = +chipVal(o, 'l2'); done(o, () => GO.ex2(l)); }; });
   }
@@ -863,11 +872,16 @@
         <div class="ctaw"><button class="cta" id="cta"><span class="cta-i">${nu.i}</span><span><b>${esc(nu.t)}</b><small>${esc(nu.s)}</small></span></button>${hasResume(p) ? '<button class="ctax" id="ctax" aria-label="Annuler la série en cours">✕</button>' : ''}</div>
         <div class="grid4">${actTile('voc', stat(mv, VOC().length, 'mots', knownOf(VOC()), fastOf(VOC())))}${actTile('verb', stat(mb, VERB().length, 'verbes', knownOf(VERB()), fastOf(VERB())))}${actTile('conj', stat(mc, VERB().filter(v => v.conj).length * 24, 'formes', conjKnown(), conjFast()))}${actTile('prix', `<span class="act-s"><span class="inf">∞</span><small>à l'infini</small></span>`)}</div>
         <div class="minirow"><button class="mixbtn act" data-act="mix">🎲 <b>Tout mélangé</b></button>${warBar(p)}</div>`;
+    } else if (tab === 'bases') {
+      const B = window.BASES || [];
+      body = `<div class="tab-h"><h2>Les bases</h2><p class="muted">Une leçon en quelques pages, puis 10 questions.</p></div>
+        <div class="bgrid">${B.map(b => { const n = b.items.length, k = b.items.filter((x, i) => { const c = srsGet('b-' + b.id + '-' + i); return c && c.box >= 1; }).length;
+          return `<button class="bcard" data-b="${b.id}"><span class="bi">${b.icon}</span><b>${esc(b.title)}</b>${ring(k, n)}<small>${k}/${n}</small></button>`; }).join('') || '<p class="muted">Les leçons arrivent bientôt.</p>'}</div>`;
     } else if (tab === 'sit') {
       body = `<div class="tab-h"><h2>Mise en situation</h2><p class="muted">Quand tu connais les mots et les verbes, passe aux phrases.</p></div>
         <div class="steps">${PATH.map((s, k) => { const st = p.path[k], open = stepUnlocked(k);
           return `<button class="stp ${open ? '' : 'locked'} ${st && st.stars ? 'done' : ''}" data-k="${k}"><span class="stp-i">${open ? s.icon : '🔒'}</span><span class="stp-t"><small>Étape ${k + 1}</small>${esc(s.t)}</span><span class="stars">${[0, 1, 2].map(i => `<span class="${st && st.stars > i ? 'on' : ''}">★</span>`).join('')}</span></button>`; }).join('')}</div>
-        <div class="grid3">${actTile('ex1')}${actTile('ex2')}${actTile('song')}</div>`;
+        <div class="grid4 sit4">${actTile('ex1')}${actTile('ex2')}${actTile('convo')}${actTile('song')}</div>`;
     } else if (tab === 'scores') {
       body = `<div class="tab-h"><h2>Classement</h2></div><section class="card board" id="board"><p class="muted">Chargement des scores…</p></section>
         <button class="btn ghost cpst" id="cpst">📋 Copier mes stats</button>
@@ -904,6 +918,8 @@
       document.getElementById('war').onclick = warSheet;
       document.getElementById('lvlb').onclick = levelLadder;
       setTimeout(rivalNews, 2600); drawBoardLine().then(() => setTimeout(rivalNews, 2600));
+    } else if (tab === 'bases') {
+      app.querySelectorAll('.bcard').forEach(b => b.onclick = () => baseLesson(b.dataset.b));
     } else if (tab === 'sit') {
       app.querySelectorAll('.stp').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (!stepUnlocked(k)) return toast(`Valide d'abord l'étape ${k} pour ouvrir celle-ci.`); startStep(k); });
     } else if (tab === 'scores') {
@@ -1164,18 +1180,26 @@
   function renderNego(it) {
     S.answered = false; stopTimer();
     const p = P(), ol = otherLang(p.lang), rv = rival(), pn = rv ? rv.name : RIV(), fx = FX();
-    const N = { round: 0, cur: it.ask, done: false, phase: 'talk', step: 0, eurOk: null }, SEC = 20;
-    const talk = DB.negoTalk !== false;
+    const N = { round: 0, cur: it.ask, done: false, phase: 'talk', step: 0, eurOk: null, heart: 1 }, SEC = 20;
+    const talk = DB.negoTalk !== false, NG = window.NEGO, AR = DB.negoLang === 'ar' && NG, fem = p.g === 'f';
     const vav = m => fx ? fx.av('vendeur', m, false, 'av-pop') : '<span class="ng-i">🧔</span>';
     app.className = 'shell q'; app.innerHTML = topbar() + `<div class="body"><section class="card q nego">
         <div class="ng-top"><div class="ng-ven" id="ngven">${vav('accueil')}</div>
-          <div class="ng-obj"><span class="ng-big">${it.icon}</span><b>${esc(it.label)}</b><div class="ng-price"><span id="ngcur">${talk ? '? £E' : it.ask.toLocaleString('fr-FR') + ' £E'}</span><small id="ngeur"></small></div></div></div>
+          <div class="ng-obj"><span class="ng-big">${it.icon}</span><b>${esc(it.label)}</b><div class="ng-price"><span id="ngcur">${talk ? '? £E' : it.ask.toLocaleString('fr-FR') + ' £E'}</span><i class="ng-heart" id="nghe"></i><small id="ngeur"></small></div></div></div>
         <div class="ng-say" id="ngsay">Ahlan ya bācha !</div>
         <div class="ng-mate"><span class="ng-mav" id="ngmav">${fx ? fx.av(ol, 'neutre', false, 'av-pop') : ''}</span><span class="ng-mb" id="ngmb">On achète ${esc(it.label)} ? 😍</span></div>
         <div class="ngbar"><span id="ngbar"></span></div><div class="ng-r" id="ngr"></div>
         <div id="ngzone"></div></section></div><div id="fb"></div>`;
     const $ = id => document.getElementById(id);
     const say = t => { const el = $('ngsay'); if (!el) return; el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };
+    // une réplique du vendeur en égyptien [latin, arabe, français] ; {p} = un prix. En mode arabophone, pas de traduction (sauf en payant un cœur)
+    const sayV = (L0, pr) => { const el = $('ngsay'); if (!el || !L0) return; const sub = t => pr == null ? t : String(t).replace(/\{p\}/g, pr.lat || pr), lat = sub(L0[0]), ar0 = String(L0[1]).replace(/\{p\}/g, pr == null ? '' : (pr.n != null ? pr.n : pr)), fr = sub(L0[2]);
+      el.innerHTML = `<span class="eg">${esc(lat)}</span>${DB.arabic ? `<span class="ar" dir="rtl" lang="ar">${esc(ar0)}</span>` : ''}${AR ? `<button class="lnk ngtr">👂 traduire (−❤️)</button>` : `<small>${esc(fr)}</small>`}`;
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      const tb = el.querySelector('.ngtr'); if (tb) tb.onclick = () => { tb.outerHTML = `<small>${esc(fr)}</small>`; heart(-1, true); };
+      if (pr && pr.tokens) speakTokens(pr.tokens, true); else if (L0[1] && !/\{p\}/.test(L0[1])) speak(L0[1], 'ar-EG', true); };
+    const prOf = n => { const sp = NUM.say(n); return { lat: sp.lat.replace(/ gnéh$/, '') + ' gnéh', n: n + ' جنيه', tokens: sp.tokens }; };
+    const heart = (d, quiet) => { N.heart = Math.max(0, Math.min(5, N.heart + d)); const h = $('nghe'); if (h) { h.innerHTML = '❤️'.repeat(N.heart) + '🤍'.repeat(5 - N.heart); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); } if (!quiet && d > 0) try { navigator.vibrate && navigator.vibrate([15, 40, 15]); } catch (e) {} };
     const ven = m => { const el = $('ngven'); if (el) el.innerHTML = vav(m); };
     const mate = (t, m) => { const b = $('ngmb'), a = $('ngmav'); if (!b) return; b.textContent = t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (m && a && fx) a.innerHTML = fx.av(ol, m, false, m === 'danse' ? 'av-dance' : 'av-pop'); };
     const setCur = v => { N.cur = v; $('ngcur').textContent = v.toLocaleString('fr-FR') + ' £E'; if (N.eurOk != null) $('ngeur').textContent = '≈ ' + fmtE(v / RATE); };
@@ -1184,12 +1208,25 @@
     const timer = (sec, onEnd, nag) => {
       stop(); const t0 = Date.now(), bar = $('ngbar');
       tm = setInterval(() => { if (!bar.isConnected) return stop(); const left = Math.max(0, sec - (Date.now() - t0) / 1000); bar.style.width = (left / sec * 100) + '%'; bar.className = left < 5 ? 'low' : ''; if (left < 5 && N.phase === 'offer' && !N.pressed) { N.pressed = 1; ven('presse'); say('Yalla, yalla ! Décide-toi !'); } if (left <= 0) { stop(); onEnd(); } }, 100);
-      if (nag) pr = setInterval(() => { if (!$('ngmb')) return stop(); if (Math.random() < 0.5) mate(nagLine(nag, p), pickR(['moqueur', 'surpris', 'concentre'])); else say(pickR(PRESS)); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }, 4200);
+      if (nag) pr = setInterval(() => { if (!$('ngmb')) return stop(); if (Math.random() < 0.5) mate(nagLine(nag, p), pickR(['moqueur', 'surpris', 'concentre'])); else if (NG && AR) sayV(pickR(NG.press)); else say(pickR(PRESS)); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }, 4200);
     };
-    const opts = (ask, list, pick) => { $('ngr').textContent = ask; $('ngbar').style.width = '100%'; $('ngzone').innerHTML = `<div class="ng-opts">${shuffle(list.map((x, k) => [x, k])).map(([x, k]) => `<button class="btn ghost ng-o" data-k="${k}">${esc(x[0])}</button>`).join('')}</div>`; app.querySelectorAll('.ng-o').forEach(b => b.onclick = () => pick(list[+b.dataset.k])); };
+    const opts = (ask, list, pick) => { $('ngr').textContent = ask; $('ngbar').style.width = '100%'; $('ngzone').innerHTML = `<div class="ng-opts">${shuffle(list.map((x, k) => [x, k])).map(([x, k]) => `<button class="btn ghost ng-o" data-k="${k}"><span>${esc(x[0])}</span>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</button>`).join('')}</div>`; app.querySelectorAll('.ng-o').forEach(b => b.onclick = () => pick(list[+b.dataset.k])); };
     const pad = (ph, label, go, extra) => { $('ngzone').innerHTML = `<input class="numin" id="num" type="text" placeholder="${esc(ph)}" autocomplete="off">${padHtml(label === '€')}<div class="actions">${extra || ''}<button class="btn primary" id="check">Valider</button></div>`; const inp = $('num'); $('check').onclick = () => go(inp); bindPad(inp, () => go(inp)); return inp; };
     // 1. la conversation
+    // la causette : se mettre le vendeur dans la poche (jauge de sympathie)
+    const QN = NG ? shuffle(NG.talk.slice()).slice(0, 3) : [];
+    const doChat = () => {
+      if (N.step === 0) { heart(0, true); sayV(pickR(fem && NG.openF && NG.openF.length ? NG.openF : NG.open)); ven('accueil'); mate('Fais-toi bien voir, il sera plus gentil sur le prix 😉', 'content'); N.step = 1; return setTimeout(doChat, 2600); }
+      if (N.step > QN.length) { const k = 1 - 0.04 * N.heart; it.floor = Math.round(it.floor * k / 5) * 5; mate(N.heart >= 4 ? 'Il t\'adore ! Le prix va être doux 😍' : N.heart <= 1 ? 'Il ne t\'aime pas trop… courage 😬' : 'Ça va, il t\'aime bien.', N.heart >= 4 ? 'danse' : 'neutre'); return setTimeout(announce, 1400); }
+      const t = QN[N.step - 1], ops = t.o.filter(o => !o.who || o.who === p.lang).map(o => fem && o.aF ? Object.assign({}, o, { a: o.aF }) : o);
+      sayV(fem && t.vF ? t.vF : t.v); ven(N.step % 2 ? 'vend' : 'accueil');
+      opts(`Réponds-lui · ${N.step}/${QN.length}`, ops.map(o => Object.assign([o.a[0], o.ok, o.why, o], { sub: AR ? '' : o.a[2] })), x => { const o = x[3];
+        heart(o.ok > 0 ? 1 : o.ok < 0 ? -1 : 0); if (o.r) sayV(o.r); ven(o.ok > 0 ? 'accepte' : o.ok < 0 ? 'choque' : 'neutre');
+        mate(o.why || (o.ok > 0 ? 'Bien joué !' : 'Hmm…'), o.ok > 0 ? 'content' : o.ok < 0 ? 'facepalm' : 'neutre');
+        N.step++; setTimeout(doChat, 2400); });
+    };
     const doTalk = () => {
+      if (talk && NG && N.step === 0 && !N.chatDone) { N.chatDone = 1; return doChat(); }
       if (!talk || N.step >= TALK.length) return announce();
       const t = TALK[N.step]; say(t.v); ven(N.step ? 'vend' : 'accueil');
       opts(t.ask, t.o, o => { if (!o[1]) { it.ask = Math.round(it.ask * 1.15 / 5) * 5; it.floor = Math.round(it.floor * 1.15 / 5) * 5; mate(o[2], 'facepalm'); } else mate(o[2], 'content'); N.step++; setTimeout(doTalk, 900); });
@@ -1197,7 +1234,7 @@
     // 2. le prix, puis 3. combien en euros (l'autre met la pression)
     const announce = () => {
       N.cur = it.ask; $('ngcur').textContent = it.ask.toLocaleString('fr-FR') + ' £E'; ven('vend');
-      const sp = NUM.say(it.ask); say(sp.lat.replace(/ gnéh$/, '') + ' gnéh, 3achānak ! (pour toi)'); setTimeout(() => speakTokens(sp.tokens, true), 200);
+      if (NG) sayV(pickR(NG.price), prOf(it.ask)); else { const sp = NUM.say(it.ask); say(sp.lat.replace(/ gnéh$/, '') + ' gnéh, 3achānak ! (pour toi)'); setTimeout(() => speakTokens(sp.tokens, true), 200); }
       const toEur = () => { N.phase = 'eur'; mate(nagLine('eur', p), 'surpris'); $('ngr').textContent = 'Combien en euros ?';
         const done = v => { stop(); const e = it.ask / RATE; N.eurOk = !isNaN(v) && Math.abs(v - e) <= Math.max(e * 0.1, 0.1); $('ngeur').textContent = '≈ ' + fmtE(e);
           mate(N.eurOk ? `Bien. ${fmtE(e)}… c'est cher, négocie !` : `Non ! ${fmtE(e)} ! Tu ne sais même pas ce que tu paies ?!`, N.eurOk ? 'content' : 'facepalm');
@@ -1218,17 +1255,17 @@
       if (N.done) return; const v = numIn(inp.value);
       if (isNaN(v) || v <= 0) return toast('Tape ta contre-offre en livres.');
       if (v >= N.cur) { ven('accepte'); return end(N.cur, 'Tu as proposé plus que son prix : il accepte en souriant… beaucoup.'); }
-      if (v >= it.floor) { ven('accepte'); say('Khalāṣ, māchi !'); return setTimeout(() => end(Math.round(v), 'Khalāṣ, māchi ! Il accepte ton offre.'), 700); }
+      if (v >= it.floor) { ven('accepte'); if (NG) sayV(pickR(NG.accept)); else say('Khalāṣ, māchi !'); return setTimeout(() => end(Math.round(v), 'Khalāṣ, māchi ! Il accepte ton offre.'), 700); }
       N.round++;
-      if (v < it.ask * 0.2) { ven('choque'); say('Tu m\'insultes ! Mon grand-père a fabriqué ça de ses mains !'); mate('Bravo… tu l\'as vexé 🙄', 'facepalm'); setCur(Math.min(N.cur, Math.round(N.cur * 0.97 / 5) * 5)); }
-      else { const c = Math.max(it.floor, Math.round((N.cur - (N.cur - v) * 0.45) / 5) * 5); setCur(c); ven('pleure'); say(pickR(['Ghāli \'awi ? Allez : ' + c + ', ākhir kalām !', 'Tu es dur… ' + c + ', et je perds de l\'argent !', 'Bon, pour toi : ' + c + '. Mais tu ne le dis à personne.'])); mate(nagLine('offer', p), 'moqueur'); }
+      if (v < it.ask * 0.2) { ven('choque'); if (NG) sayV(pickR(NG.insult)); else say('Tu m\'insultes ! Mon grand-père a fabriqué ça de ses mains !'); mate('Bravo… tu l\'as vexé 🙄', 'facepalm'); setCur(Math.min(N.cur, Math.round(N.cur * 0.97 / 5) * 5)); }
+      else { const c = Math.max(it.floor, Math.round((N.cur - (N.cur - v) * 0.45) / 5) * 5); setCur(c); ven('pleure'); if (NG) sayV(pickR(NG.counter), prOf(c)); else say(pickR(['Ghāli \'awi ? Allez : ' + c + ', ākhir kalām !', 'Tu es dur… ' + c + ', et je perds de l\'argent !', 'Bon, pour toi : ' + c + '. Mais tu ne le dis à personne.'])); mate(nagLine('offer', p), 'moqueur'); }
       if (N.round >= 3) return end(N.cur, 'Trois offres refusées : il campe sur son dernier prix, et tu le prends.');
       offers();
     };
     const walk = () => {
       if (N.done) return; stop();
-      if (N.cur > it.floor * 1.1) { const q = Math.round(it.floor * 1.05 / 5) * 5; ven('rappelle'); say('Ta3āla, ta3āla ! Reviens ! ' + q + ', c\'est bon !'); mate('Il te rappelle ! Bien joué 😎', 'danse'); setTimeout(() => end(q, 'Tu es parti, il t\'a rappelé avec son vrai prix. Bien joué !'), 1300); }
-      else { mate('Tu pars ?! C\'était une affaire !', 'facepalm'); end(null, 'Il te laisse partir : son prix était déjà presque au plancher. Dommage, c\'était une affaire.'); }
+      if (N.cur > it.floor * 1.1) { const q = Math.round(it.floor * 1.05 / 5) * 5; ven('rappelle'); if (NG) sayV(pickR(NG.callback), prOf(q)); else say('Ta3āla, ta3āla ! Reviens ! ' + q + ', c\'est bon !'); mate('Il te rappelle ! Bien joué 😎', 'danse'); setTimeout(() => end(q, 'Tu es parti, il t\'a rappelé avec son vrai prix. Bien joué !'), 1300); }
+      else { mate('Tu pars ?! C\'était une affaire !', 'facepalm'); if (NG) sayV(pickR(NG.bye)); end(null, 'Il te laisse partir : son prix était déjà presque au plancher. Dommage, c\'était une affaire.'); }
     };
     const end = (price, why) => {
       if (N.done) return; N.done = true; stop(); S.answered = true;
@@ -1236,12 +1273,89 @@
       const g = answer('nego', ok, true); priceRun(ok); if (!ok) S.mistakes.push({ kind: 21, ask: it.ask, label: it.label });
       const fb = feedback(`<div class="fb ${ok ? 'ok' : 'ko'}"><div class="verdict">${ok ? 'Bonne affaire !' : deal ? (N.eurOk === false && price <= it.floor * 1.15 ? 'Bon prix, mais conversion ratée.' : 'Tu as payé trop cher.') : 'Pas d\'affaire.'} ${gainHtml(g)}</div>
           <p>${esc(why)}</p>${deal ? `<p>${it.icon} Tu paies <b>${price.toLocaleString('fr-FR')} £E</b> (≈ ${fmtE(price / RATE)}), soit <b>${saved} %</b> de moins que son premier prix.</p>` : ''}
-          <p>Son prix plancher était <b>${it.floor.toLocaleString('fr-FR')} £E</b> (≈ ${fmtE(it.floor / RATE)}).</p></div>
+          <p>Son prix plancher était <b>${it.floor.toLocaleString('fr-FR')} £E</b> (≈ ${fmtE(it.floor / RATE)})${NG && talk ? ` · sympathie ${'❤️'.repeat(N.heart) || '🤍'} : −${4 * N.heart} % grâce à la causette` : ''}.</p></div>
         <div class="rule"><div class="label">Pour gagner</div><p>Convertis vite (1 000 £E = 17 €), fixe ton prix <b>avant</b> d'écouter le vendeur, commence bas, monte doucement, et sois prêt à partir : c'est souvent là que sort le vrai prix. Une fois d'accord, on paie : renégocier après est mal vu.</p>
         <p>Phrases utiles : <b>ahlan bīk</b> (bienvenue à toi) · <b>bikām da ?</b> (c'est combien ?) · <b>ghāli 'awi !</b> (trop cher !) · <b>ākhir kalām ?</b> (dernier prix ?) · attention, <b>māchi</b> = « d'accord ».</p><p class="muted">Prix du jeu, pour s'entraîner : au vrai souk, demande dans deux ou trois boutiques avant d'acheter.</p>${calcPaths(it.ask)}</div>`, `<button class="btn primary" id="next">${nextLabel()}</button>`);
       bindSpeak(fb); persist(); nextBtn();
     };
     if (talk) doTalk(); else announce();
+  }
+
+  // ================= 📘 Les bases : leçons d'un écran + entraînement (data-bases.js) =================
+  const BASE = id => (window.BASES || []).find(b => b.id === id);
+  function baseItem(it) { const b = BASE(it.les); if (!b) return null; const x = b.items[it.n]; return x ? Object.assign({ id: 'b-' + b.id + '-' + it.n, les: b }, x) : null; }
+  // La leçon en pages (une règle par page) : tout tient sans défiler, on avance avec ‹ ›
+  function baseLesson(id, pg0) {
+    const b = BASE(id); if (!b) return; const L0 = b.lesson, pages = L0.blocks.length;
+    const exHtml = e => `<div class="bex"><div class="bex-l"><span class="eg">${esc(e[0])}</span>${spk(e[1], 'ar-EG')}</div>${DB.arabic && e[1] ? `<div class="ar" dir="rtl" lang="ar">${esc(e[1])}</div>` : ''}<small>${esc(e[2])}</small></div>`;
+    const page = k => { const blk = L0.blocks[k], last = k === pages - 1;
+      return `<div class="sh-h">${b.icon} ${esc(b.title)}</div>${k === 0 ? `<p class="bintro">${esc(L0.intro)}</p>` : ''}
+        <div class="bblk"><div class="bh">${k + 1}/${pages} · ${esc(blk.h)}</div><p>${blk.rule}</p>${(blk.ex || []).map(exHtml).join('')}</div>
+        ${last && L0.tip ? `<p class="btip">💡 ${esc(L0.tip)}</p>` : ''}
+        <div class="bdots">${L0.blocks.map((x, i) => `<span class="${i === k ? 'on' : ''}"></span>`).join('')}</div>
+        <div class="actions"><button class="btn ghost" id="bprev" ${k ? '' : 'disabled'}>‹ Avant</button>${last ? '<button class="btn primary" id="bgo">S\'entraîner · 10</button>' : '<button class="btn primary" id="bnext">Suite ›</button>'}</div>`; };
+    const show = k => sheet(page(k), o => { bindSpeak(o);
+      const pv = o.querySelector('#bprev'); if (pv && k) pv.onclick = () => show(k - 1);
+      const nx = o.querySelector('#bnext'); if (nx) nx.onclick = () => show(k + 1);
+      const go = o.querySelector('#bgo'); if (go) go.onclick = () => { closeSheet(); GO.base(id); }; });
+    show(pg0 || 0);
+  }
+  GO.base = id => {
+    const b = BASE(id); if (!b) return; mark('bases');
+    // d'abord celles pas encore sues, dans l'ordre (du plus facile au plus dur)
+    const idx = b.items.map((x, i) => i), todo = idx.filter(i => { const c = srsGet('b-' + id + '-' + i); return !c || c.box < 1; });
+    const pickI = todo.slice(0, 7).concat(shuffle(idx.filter(i => !todo.slice(0, 7).includes(i)))).slice(0, 10);
+    start(pickI.map(n => ({ kind: 22, les: id, n })), null);
+  };
+  function baseFb(x) {
+    return `<div class="eg strong">${esc(x.a[0])}</div>${ar(x.a[1], 'ar-EG')}<div class="fr">« ${esc(x.a[2])} »</div><p>${esc(x.why)}</p>
+      ${(x.distract || []).length ? `<div class="rule"><div class="label">Les pièges</div>${x.distract.map(d => `<p><b>${esc(d[0])}</b> : ${esc(d[1])}</p>`).join('')}</div>` : ''}`;
+  }
+  function renderBase(x, w) {
+    if (!x) return next();
+    const head = `<div class="qfocus"><div class="qlab">${x.les.icon} ${esc(x.task)}</div><div class="qbig">${esc(x.q[0])}</div></div>${x.q[1] ? `${DB.arabic ? `<div class="ar-row"><div class="ar" dir="rtl">${esc(x.q[1])}</div>${spk(x.q[1], 'ar-EG')}</div>` : ''}<div class="fr">« ${esc(x.q[2])} »</div>` : (x.q[2] ? `<div class="fr">${esc(x.q[2])}</div>` : '')}`;
+    const mistake = { kind: 22, les: x.les.id, n: +x.id.split('-').pop() };
+    if (!w) return quick({ id: x.id, tag: 'Les bases · ' + x.les.title, seconds: 25, mistake, prompt: head, ask: 'La bonne forme ?',
+      options: [{ ok: true, html: `<div class="eg">${esc(x.a[0])}</div>` }].concat((x.distract || []).map(d => ({ ok: false, html: `<div class="eg">${esc(d[0])}</div>` }))),
+      say: () => speak(x.a[1], 'ar-EG', true), feedback: () => baseFb(x) });
+    write({ id: x.id, tag: 'Les bases · ' + x.les.title, mistake, prompt: head, ask: 'Écris la bonne forme',
+      fields: [{ answer: x.a[0], judge: t => judgeLong(t, [x.a[0]].concat(x.alt || []), (x.distract || []).map(d => d[0])), ph: 'en égyptien' }],
+      voice: { targets: [x.a[1]] }, say: () => speak(x.a[1], 'ar-EG', true), feedback: () => baseFb(x) });
+  }
+
+  // ================= 💬 Conversation : quelqu'un te parle, tu réponds (data-conv.js) =================
+  const SCN = id => (window.CONV_SCENES || []).find(s => s.id === id);
+  function convTurn(it) {
+    const sc = SCN(it.sc); if (!sc) return null; const t = sc.turns[it.n]; if (!t) return null;
+    const f = (P() || {}).g === 'f';
+    return Object.assign({}, t, { id: 'c-' + sc.id + '-' + it.n, sc, n: it.n, ans: f && t.aF ? t.aF : t.a, alts: (f && t.altF ? t.altF : t.alt) || [], say: f && t.sayF ? t.sayF : t.say, distract: f && t.distractF ? t.distractF : t.distract });
+  }
+  GO.convo = id => {
+    mark('convo'); const all = window.CONV_SCENES || [];
+    if (id && id !== 'mix') { const sc = SCN(id); return start(sc.turns.map((t, n) => ({ kind: 23, sc: id, n })), null); }
+    // mélange : deux scènes au hasard, chacune dans l'ordre
+    const two = shuffle(all.slice()).slice(0, 2);
+    start([].concat(...two.map(sc => sc.turns.map((t, n) => ({ kind: 23, sc: sc.id, n })))), null);
+  };
+  function convFb(x) {
+    return `<div class="eg strong">${esc(x.ans[0])}</div>${ar(x.ans[1], 'ar-EG')}<div class="fr">« ${esc(x.ans[2])} »</div>${x.note ? `<p>${esc(x.note)}</p>` : ''}
+      ${(x.distract || []).length ? `<div class="rule"><div class="label">Les pièges</div>${x.distract.map(d => `<p><b>${esc(d[0])}</b> : ${esc(d[1])}</p>`).join('')}</div>` : ''}`;
+  }
+  function renderConvo(x, w) {
+    if (!x) return next();
+    const sc = x.sc, hideFr = DB.convHard;
+    const head = `<div class="cvs-h">${sc.icon} <b>${esc(sc.title)}</b> · ${x.n + 1}/${sc.turns.length}${x.n === 0 ? `<small>${esc(sc.ctx)}</small>` : ''}</div>
+      <div class="cvs-say"><span class="cvs-who">${esc(sc.who)}</span><div class="cvs-l"><span class="eg">« ${esc(x.say[0])} »</span>${spk(x.say[1], 'ar-EG')}</div>${DB.arabic ? `<div class="ar" dir="rtl" lang="ar">${esc(x.say[1])}</div>` : ''}${hideFr ? '<button class="lnk cvs-tr" id="cvtr">👂 traduire</button>' : `<small class="fr">${esc(x.say[2])}</small>`}</div>
+      <div class="cvs-task">À toi : ${esc(x.task)}</div>`;
+    const mistake = { kind: 23, sc: sc.id, n: x.n };
+    const auto = () => speak(x.say[1], 'ar-EG', true);
+    const after = () => { const b = document.getElementById('cvtr'); if (b) b.onclick = () => { b.outerHTML = `<small class="fr">${esc(x.say[2])}</small>`; }; };
+    if (!w) { quick({ id: x.id, tag: 'Conversation', seconds: 30, mistake, prompt: head, ask: 'Ta réponse ?',
+      options: [{ ok: true, html: `<div class="eg">${esc(x.ans[0])}</div>` }].concat((x.distract || []).map(d => ({ ok: false, html: `<div class="eg">${esc(d[0])}</div>` }))),
+      say: auto, feedback: () => convFb(x) }); after(); setTimeout(auto, 350); return; }
+    write({ id: x.id, tag: 'Conversation', mistake, prompt: head, ask: 'Réponds en égyptien',
+      fields: [{ answer: x.ans[0], judge: t => judgeLong(t, [x.ans[0]].concat(x.alts), (x.distract || []).map(d => d[0])), ph: 'ta réponse' }],
+      voice: { targets: [x.ans[1]] }, say: auto, feedback: () => convFb(x) }); after(); setTimeout(auto, 350);
   }
 
   // ================= Tout mélangé : une série qui combine tous les exercices =================
@@ -1272,6 +1386,8 @@
     if (it.kind === 12) return VERB().find(v => v.id === it.id);
     if (it.kind === 13) return { id: 'prix-' + it.num, num: it.num };
     if (it.kind === 18 || it.kind === 19) return (window.SONGS || []).find(x => x.id === it.id);
+    if (it.kind === 22 || it.kind === 24) return baseItem(it);
+    if (it.kind === 23 || it.kind === 25) return convTurn(it);
     return { id: 'prix-' + it.num, num: it.num };
   }
   function startStep(k) {
@@ -1282,7 +1398,7 @@
     start(shuffle(items), k);
   }
   // Mode écriture (par défaut) : chaque exercice à choix devient un exercice où l'on tape la réponse
-  const TO_WRITE = { 5: 8, 6: 9, 7: 12, 3: 13, 1: 14, 2: 15, 18: 19 };
+  const TO_WRITE = { 5: 8, 6: 9, 7: 12, 3: 13, 1: 14, 2: 15, 18: 19, 22: 24, 23: 25 };
   const writeMode = () => DB.write !== false;
   // origin : la série de départ, gardée quand on refait ses erreurs, pour que « Tout refaire » reprenne bien toute la série
   function start(items, step, origin) {
@@ -1315,7 +1431,7 @@
     if (!q) { S.i++; persist(); return S.i < S.items.length ? render() : finish(); }
     startWatch();
     if (it.kind === 1) renderQ1(q); else if (it.kind === 2) renderQ2(q); else if (it.kind === 3) renderSay(it.num); else if (it.kind === 4) renderHear(it.num); else if (it.kind === 10) renderConvE(it.num, it.oral, it.lvl); else if (it.kind === 11) renderConvL(it.num, it.lvl); else if (it.kind === 20) renderCalc(it.num, it.lvl); else if (it.kind === 21) renderNego(it); else if (it.kind === 12) renderConjW(q, it.tense, it.person, it.fr); else if (it.kind === 13) renderSayW(it.num); else if (it.kind === 14) renderQ1W(q); else if (it.kind === 15) renderQ2W(q);
-    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else if (it.kind === 18) renderSong(q, it.part); else if (it.kind === 19) renderSongW(q, it.part); else renderConj(q, it.tense, it.person, it.fr);
+    else if (it.kind === 5) renderVocab(q); else if (it.kind === 6) renderVerb(q); else if (it.kind === 8) renderVocabW(q); else if (it.kind === 9) renderVerbW(q); else if (it.kind === 18) renderSong(q, it.part); else if (it.kind === 19) renderSongW(q, it.part); else if (it.kind === 22 || it.kind === 24) renderBase(q, it.kind === 24); else if (it.kind === 23 || it.kind === 25) renderConvo(q, it.kind === 25); else renderConj(q, it.tense, it.person, it.fr);
     document.getElementById('quit').onclick = () => { stopRec(); stopTimer(); persist(); home(); };
     bindSpeak(app);
   }
@@ -2691,7 +2807,7 @@
     const stats = [['🔥', S.best, 'combo max'], ['⚡', fastN, 'éclair < 5 s'], ['🏃', quickN, 'rapides < 10 s'], ['⏱', T.length ? fmtS(avg) : '—', 'temps moyen'], ['🚀', rec != null ? fmtS(rec) : '—', 'record'], ['📚', sv.length ? `${svOk}/${sv.length}` : n, sv.length ? 'mots réussis' : 'questions']];
     const confetti = ratio >= 0.7 ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 30 }, (_, k) => `<i style="left:${(k * 29) % 100}%;animation-delay:${(k % 10) * 0.12}s;--r:${(k * 47) % 360}deg;background:${['#E2B656', '#B4472A', '#1F4E5F', '#F3D58A'][k % 4]}"></i>`).join('')}</div>` : '';
     const savedHtml = '';
-    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2, 19: 18 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 18) return q ? (m.part === 't' ? '« ' + q.pop + ' » → ' + q.fr : m.part[0] === 'L' ? q.lines[+m.part.slice(1)][0] + ' → ' + q.lines[+m.part.slice(1)][2] : songWord(q, m.part)[0] + ' → ' + glossOf(songWord(q, m.part))) : ''; if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return (m.fr && window.FR_CONJ && window.FR_CONJ[q.id] ? '« ' + window.FR_CONJ[q.id][m.tense][m.person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '') + ' »' : q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l) + ' → ' + PERS[m.person].l + ' ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; if (m.kind === 20) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 21) return 'Négociation : ' + m.label; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
+    const label = m0 => { const m = Object.assign({}, m0, { kind: ({ 12: 7, 13: 3, 14: 1, 15: 2, 19: 18, 24: 22, 25: 23 })[m0.kind] || m0.kind }); const q = findItem(m); if (m.kind === 22) return q ? q.q[0] + ' → ' + q.a[0] : ''; if (m.kind === 23) return q ? q.say[0] + ' → ' + q.ans[0] : ''; if (m.kind === 18) return q ? (m.part === 't' ? '« ' + q.pop + ' » → ' + q.fr : m.part[0] === 'L' ? q.lines[+m.part.slice(1)][0] + ' → ' + q.lines[+m.part.slice(1)][2] : songWord(q, m.part)[0] + ' → ' + glossOf(songWord(q, m.part))) : ''; if (m.kind === 5 || m.kind === 8) return q[lk()].l + ' (' + q.fr + ') → ' + q.eg.l; if (m.kind === 9) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 6) return q.fr + ' → ' + q.eg.past + ' · ' + q.eg.pres; if (m.kind === 7) return (m.fr && window.FR_CONJ && window.FR_CONJ[q.id] ? '« ' + window.FR_CONJ[q.id][m.tense][m.person].replace(/\{e\}/g, P().g === 'f' ? 'e' : '') + ' »' : q.fr + ', ' + TENSES[m.tense] + ', ' + PERS[m.person].l) + ' → ' + PERS[m.person].l + ' ' + q.conj[m.tense][m.person].l; if (m.kind === 1) return q.dz + ' → ' + q.options.find(o => o.ok).eg; if (m.kind === 2) return q.fr + ' → ' + q.answer.map(w => w.eg).join(' '); if (m.kind === 10) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 11) return m.num + ' € ≈ ' + Math.round(m.num * RATE).toLocaleString('fr-FR') + ' £E'; if (m.kind === 20) return m.num.toLocaleString('fr-FR') + ' £E ≈ ' + fmtE(m.num / RATE); if (m.kind === 21) return 'Négociation : ' + m.label; return m.num.toLocaleString('fr-FR') + ' £E → ' + NUM.say(m.num).lat; };
     // L'écran de fin, c'est l'addition : le compteur du taxi imprime la course ligne par ligne
     const fx = FX(), rows = (S.times || []).map(t => ({ ok: t.ok, dt: t.dt })), rl = otherLang(p.lang), rv = rival();
     const grade = ratio === 1 ? 'Course parfaite 👑 Pourboire offert !' : ratio >= 0.8 ? 'Très belle course 🚕' : ratio >= 0.5 ? 'On arrive… par le chemin le plus long' : 'Mauvais itinéraire. On refait un tour ?';
