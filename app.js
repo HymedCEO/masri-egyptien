@@ -1211,25 +1211,27 @@
       if (nag) pr = setInterval(() => { if (!$('ngmb')) return stop(); if (Math.random() < 0.5) mate(nagLine(nag, p), pickR(['moqueur', 'surpris', 'concentre'])); else if (NG && AR) sayV(pickR(NG.press)); else say(pickR(PRESS)); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }, 4200);
     };
     const opts = (ask, list, pick) => { $('ngr').textContent = ask; $('ngbar').style.width = '100%'; $('ngzone').innerHTML = `<div class="ng-opts">${shuffle(list.map((x, k) => [x, k])).map(([x, k]) => `<button class="btn ghost ng-o" data-k="${k}"><span>${esc(x[0])}</span>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</button>`).join('')}</div>`; app.querySelectorAll('.ng-o').forEach(b => b.onclick = () => pick(list[+b.dataset.k])); };
+    // on avance quand on a lu : un bouton « Suite » au lieu d'un minuteur
+    const cont = (fn, label) => { stop(); $('ngbar').style.width = '100%'; $('ngzone').innerHTML = `<div class="ng-opts"><button class="btn primary" id="ngnext">${label || 'Suite ›'}</button></div>`; $('ngnext').onclick = fn; };
     const pad = (ph, label, go, extra) => { $('ngzone').innerHTML = `<input class="numin" id="num" type="text" placeholder="${esc(ph)}" autocomplete="off">${padHtml(label === '€')}<div class="actions">${extra || ''}<button class="btn primary" id="check">Valider</button></div>`; const inp = $('num'); $('check').onclick = () => go(inp); bindPad(inp, () => go(inp)); return inp; };
     // 1. la conversation
     // la causette : se mettre le vendeur dans la poche (jauge de sympathie)
     const QN = NG ? shuffle(NG.talk.slice()).slice(0, 3) : [];
     const doChat = () => {
-      if (N.step === 0) { heart(0, true); sayV(pickR(fem && NG.openF && NG.openF.length ? NG.openF : NG.open)); ven('accueil'); mate('Fais-toi bien voir, il sera plus gentil sur le prix 😉', 'content'); N.step = 1; return setTimeout(doChat, 2600); }
-      if (N.step > QN.length) { const k = 1 - 0.04 * N.heart; it.floor = Math.round(it.floor * k / 5) * 5; mate(N.heart >= 4 ? 'Il t\'adore ! Le prix va être doux 😍' : N.heart <= 1 ? 'Il ne t\'aime pas trop… courage 😬' : 'Ça va, il t\'aime bien.', N.heart >= 4 ? 'danse' : 'neutre'); return setTimeout(announce, 1400); }
+      if (N.step === 0) { heart(0, true); sayV(pickR(fem && NG.openF && NG.openF.length ? NG.openF : NG.open)); ven('accueil'); mate('Fais-toi bien voir, il sera plus gentil sur le prix 😉', 'content'); N.step = 1; $('ngr').textContent = 'Il t\'accueille'; return cont(doChat); }
+      if (N.step > QN.length) { const k = 1 - 0.04 * N.heart; it.floor = Math.round(it.floor * k / 5) * 5; mate(N.heart >= 4 ? 'Il t\'adore ! Le prix va être doux 😍' : N.heart <= 1 ? 'Il ne t\'aime pas trop… courage 😬' : 'Ça va, il t\'aime bien.', N.heart >= 4 ? 'danse' : 'neutre'); $('ngr').textContent = 'La causette est finie'; return cont(announce, 'Voir le prix ›'); }
       const t = QN[N.step - 1], ops = t.o.filter(o => !o.who || o.who === p.lang).map(o => fem && o.aF ? Object.assign({}, o, { a: o.aF }) : o);
       sayV(fem && t.vF ? t.vF : t.v); ven(N.step % 2 ? 'vend' : 'accueil');
       opts(`Réponds-lui · ${N.step}/${QN.length}`, ops.map(o => Object.assign([o.a[0], o.ok, o.why, o], { sub: AR ? '' : o.a[2] })), x => { const o = x[3];
         heart(o.ok > 0 ? 1 : o.ok < 0 ? -1 : 0); if (o.r) sayV(o.r); ven(o.ok > 0 ? 'accepte' : o.ok < 0 ? 'choque' : 'neutre');
         mate(o.why || (o.ok > 0 ? 'Bien joué !' : 'Hmm…'), o.ok > 0 ? 'content' : o.ok < 0 ? 'facepalm' : 'neutre');
-        N.step++; setTimeout(doChat, 2400); });
+        N.step++; $('ngr').textContent = 'Sa réponse'; cont(doChat); });
     };
     const doTalk = () => {
       if (talk && NG && N.step === 0 && !N.chatDone) { N.chatDone = 1; return doChat(); }
       if (!talk || N.step >= TALK.length) return announce();
       const t = TALK[N.step]; say(t.v); ven(N.step ? 'vend' : 'accueil');
-      opts(t.ask, t.o, o => { if (!o[1]) { it.ask = Math.round(it.ask * 1.15 / 5) * 5; it.floor = Math.round(it.floor * 1.15 / 5) * 5; mate(o[2], 'facepalm'); } else mate(o[2], 'content'); N.step++; setTimeout(doTalk, 900); });
+      opts(t.ask, t.o, o => { if (!o[1]) { it.ask = Math.round(it.ask * 1.15 / 5) * 5; it.floor = Math.round(it.floor * 1.15 / 5) * 5; mate(o[2], 'facepalm'); } else mate(o[2], 'content'); N.step++; cont(doTalk); });
     };
     // 2. le prix, puis 3. combien en euros (l'autre met la pression)
     const announce = () => {
@@ -1238,12 +1240,12 @@
       const toEur = () => { N.phase = 'eur'; mate(nagLine('eur', p), 'surpris'); $('ngr').textContent = 'Combien en euros ?';
         const done = v => { stop(); const e = it.ask / RATE; N.eurOk = !isNaN(v) && Math.abs(v - e) <= Math.max(e * 0.1, 0.1); $('ngeur').textContent = '≈ ' + fmtE(e);
           mate(N.eurOk ? `Bien. ${fmtE(e)}… c'est cher, négocie !` : `Non ! ${fmtE(e)} ! Tu ne sais même pas ce que tu paies ?!`, N.eurOk ? 'content' : 'facepalm');
-          if (talk) setTimeout(react, 1100); else setTimeout(offers, 1100); };
+          $('ngr').textContent = 'Combien en euros ?'; cont(talk ? react : offers); };
         pad('En euros', '€', inp => done(numIn(inp.value)));
         timer(12, () => done(NaN), 'eur'); };
       setTimeout(toEur, 1300);
     };
-    const react = () => { stop(); opts(REACT.ask, REACT.o, o => { if (o[1] === 'deal') { mate(o[2], 'facepalm'); ven('accepte'); return setTimeout(() => end(N.cur, o[2]), 900); } mate(o[2], o[1] ? 'content' : 'triste'); if (!o[1]) say('Hein ? Bon… ' + N.cur + ', c\'est mon prix.'); else { ven('pleure'); say('Ghāli ?! Mes enfants doivent manger !'); } setTimeout(offers, 1000); }); };
+    const react = () => { stop(); opts(REACT.ask, REACT.o, o => { if (o[1] === 'deal') { mate(o[2], 'facepalm'); ven('accepte'); return setTimeout(() => end(N.cur, o[2]), 900); } mate(o[2], o[1] ? 'content' : 'triste'); if (!o[1]) say('Hein ? Bon… ' + N.cur + ', c\'est mon prix.'); else { ven('pleure'); say('Ghāli ?! Mes enfants doivent manger !'); } cont(offers, 'Négocier ›'); }); };
     // 4. les offres
     const offers = () => {
       N.phase = 'offer'; N.pressed = 0; $('ngr').textContent = `Ta contre-offre en £E · ${N.round + 1} / 3`;
