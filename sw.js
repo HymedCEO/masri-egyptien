@@ -1,9 +1,9 @@
 // Service worker : met l'application en cache pour qu'elle marche hors ligne.
 // Changer VERSION à chaque mise à jour pour forcer le rafraîchissement.
-const VERSION = 'masri-v74';
+const VERSION = 'masri-v75';
 const AUDIO = 'masri-audio', IMG = 'masri-img';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'sukun.js', 'avatars.js', 'avatars.css', 'fx.js', 'numbers.js', 'data-ex1.js', 'data-ex2.js', 'data-ex1-ma.js', 'data-ex2-ma.js', 'data-vocab.js', 'data-verbes.js', 'data-fr-conj.js', 'data-lore.js', 'data-blagues.js', 'data-blagues-phrases.js', 'data-blagues-mots.js', 'data-chansons.js', 'data-bases.js', 'data-conv.js', 'data-nego.js',
-  'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
+  'audio/index.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   // cache: 'reload' : on prend la version du serveur, pas une vieille copie du navigateur

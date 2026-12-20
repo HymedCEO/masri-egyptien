@@ -1289,3 +1289,7 @@ button.epn{background:var(--gold);border-color:var(--gold);color:#2b2118}
 .bex small{margin:0;font-size:13px}
 .sit4 .act .act-d{display:none}
 .sit4 .act{min-height:0;padding-top:10px;padding-bottom:10px}
+.offl{background:var(--sand2,#efe4d0);border-radius:12px;padding:10px 12px;margin:8px 0}
+.offl-r{display:flex;justify-content:space-between;gap:8px;margin:4px 0;font-size:14px}
+.offbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.offbar span{display:block;height:100%;width:0;background:var(--nile);transition:width .2s}

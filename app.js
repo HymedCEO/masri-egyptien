@@ -389,7 +389,10 @@
   const VOICE_KEY = { 'ar-EG': 'eg', 'ar-DZ': 'dz', 'ar-MA': 'ma' };
   function fnv(str) { const b = new TextEncoder().encode(str); let h = 0x811c9dc5; for (const x of b) { h ^= x; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
   let manifest = null;
-  fetch('audio/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(a => { manifest = new Set(a); }).catch(() => { manifest = new Set(); });
+  // la liste des voix est aussi gardée dans le téléphone : sans réseau (avion), on sait quand même quels fichiers existent
+  const idxLocal = () => { try { return JSON.parse(localStorage.getItem('masri-audio-idx') || '[]'); } catch (e) { return []; } };
+  fetch('audio/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).then(a => { manifest = new Set(a); try { localStorage.setItem('masri-audio-idx', JSON.stringify(a)); } catch (e) {} })
+    .catch(() => { manifest = new Set(idxLocal()); });
   const audioKey = (text, lang) => fnv((VOICE_KEY[lang] || 'eg') + '|' + text);
   const hasAudio = (text, lang) => manifest && manifest.has(audioKey(text, lang));
   let player = null, lastSpoken = '', lastAt = 0;
@@ -435,15 +438,46 @@
     const go = () => { const u = new SpeechSynthesisUtterance(window.MASRI_SUKUN ? window.MASRI_SUKUN(text) : text); u.lang = v ? v.lang : 'ar'; if (v) u.voice = v; u.rate = slow ? 0.6 : 0.9; window.__u = u; speechSynthesis.resume(); speechSynthesis.speak(u); };
     if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 150); } else go();
   }
+  // ✈️ Mode avion : tout mettre dans le téléphone (l'appli, les questions, les images et les 2 700 voix)
+  async function offlineStatus() {
+    if (!('caches' in window)) return { ok: false };
+    const keys = Array.from(manifest || []), c = await caches.open('masri-audio');
+    const have = new Set((await c.keys()).map(r => (r.url.match(/audio\/([0-9a-f]{8})\.mp3/) || [])[1]).filter(Boolean));
+    const names = await caches.keys(), app0 = names.find(n => /^masri-v\d+$/.test(n));
+    const appN = app0 ? (await (await caches.open(app0)).keys()).length : 0;
+    return { ok: true, voices: keys.filter(k => have.has(k)).length, total: keys.length, appN, app0 };
+  }
   async function downloadVoices() {
-    if (!manifest || !manifest.size) return toast('Les fichiers audio ne sont pas encore disponibles.');
-    if (!('caches' in window)) return toast('Ce navigateur ne permet pas le téléchargement hors ligne.');
-    const c = await caches.open('masri-audio'); const keys = Array.from(manifest); let done = 0;
-    for (let i = 0; i < keys.length; i += 12) {
-      await Promise.all(keys.slice(i, i + 12).map(k => c.match('audio/' + k + '.mp3').then(m => m || c.add('audio/' + k + '.mp3')).catch(() => {})));
-      done = Math.min(keys.length, i + 12); toast(`Téléchargement des voix : ${done} / ${keys.length}`);
+    if (!('caches' in window)) return toast('Ce navigateur ne permet pas le hors-ligne.');
+    if (!manifest || !manifest.size) return toast('La liste des voix n\'est pas encore chargée : réessaie avec du réseau.');
+    let stop = false, ok = 0, fail = 0;
+    sheet(`<div class="sh-h">✈️ Préparer le mode avion</div><p class="muted">Garde l'appli ouverte pendant le téléchargement (environ 40 Mo, une à trois minutes en wifi).</p>
+      <div class="offl"><div class="offl-r"><span>📱 Appli, questions, leçons, images</span><b id="ofa">…</b></div>
+      <div class="offl-r"><span>🔊 Voix</span><b id="ofv">…</b></div><div class="offbar"><span id="ofb"></span></div><p class="muted" id="oft"></p></div>
+      <div class="actions"><button class="btn ghost" id="ofx">Fermer</button></div>`, o => { o.querySelector('#ofx').onclick = () => { stop = true; closeSheet(); }; });
+    const $ = id => document.getElementById(id);
+    try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch (e) {}
+    // 1. l'appli elle-même : on force la mise en cache de tous les fichiers de la page
+    try {
+      const files = ['./', 'index.html', 'audio/index.json'].concat(Array.from(document.querySelectorAll('script[src], link[rel="stylesheet"][href]')).map(e => e.getAttribute('src') || e.getAttribute('href')).filter(u => u && !/^https?:/.test(u)), ['img/caire.jpg', 'img/pyramides.jpg', 'img/louxor.jpg', 'img/felouque.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']);
+      const names = await caches.keys(), cn = names.find(n => /^masri-v\d+$/.test(n)) || 'masri-app';
+      const ca = await caches.open(cn); let a = 0;
+      await Promise.all(files.map(f => fetch(f, { cache: 'no-cache' }).then(r => { if (r.ok) { a++; return ca.put(f, r); } }).catch(() => {})));
+      if ($('ofa')) $('ofa').textContent = a >= files.length - 1 ? '✓ prête' : `${a} / ${files.length}`;
+    } catch (e) { if ($('ofa')) $('ofa').textContent = '⚠️ réseau'; }
+    // 2. les voix, 8 par 8, en reprenant là où on s'était arrêté
+    const c = await caches.open('masri-audio'), have = new Set((await c.keys()).map(r => (r.url.match(/audio\/([0-9a-f]{8})\.mp3/) || [])[1]));
+    const keys = Array.from(manifest), todo = keys.filter(k => !have.has(k)); ok = keys.length - todo.length;
+    const show = () => { if (!$('ofv')) return; $('ofv').textContent = `${ok} / ${keys.length}`; $('ofb').style.width = (ok / keys.length * 100) + '%'; };
+    show();
+    for (let i = 0; i < todo.length && !stop; i += 8) {
+      await Promise.all(todo.slice(i, i + 8).map(k => fetch('audio/' + k + '.mp3').then(r => { if (!r.ok) throw 0; return c.put('audio/' + k + '.mp3', r); }).then(() => ok++).catch(() => fail++)));
+      show();
     }
-    toast('Toutes les voix sont disponibles hors ligne.');
+    if (stop) return;
+    DB.offlineAt = Date.now(); save();
+    if ($('oft')) $('oft').innerHTML = fail ? `⚠️ ${fail} voix n'ont pas pu être téléchargées (réseau). Relance pour les reprendre.` : '✅ <b>Tout est dans ton téléphone.</b> Tu peux passer en mode avion : l\'appli, les questions et les voix marchent sans réseau. Les scores partiront à ta prochaine connexion.';
+    if (!fail) try { navigator.vibrate && navigator.vibrate([30, 60, 30]); } catch (e) {}
   }
   const spk = (text, lang) => text ? `<button class="spk" data-say="${esc(text)}" data-lang="${lang}" aria-label="Écouter">🔊</button>` : '';
   function bindSpeak(root) { (root || document).querySelectorAll('.spk').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.tokens) speakTokens(JSON.parse(b.dataset.tokens)); else speak(b.dataset.say, b.dataset.lang); }); }
@@ -902,7 +936,7 @@
           <button class="li" id="course">📘 Le cours de conjugaison</button>
           <button class="li" id="money">💷 L'argent en Égypte</button>
           <button class="li" id="mict">🎙️ Tester le micro</button>
-          <button class="li" id="voices">⬇️ Les voix hors connexion</button>
+          <button class="li" id="voices">✈️ Mode avion : tout télécharger <span id="offst">…</span></button>
           <button class="li" id="onb">🧭 Refaire le parcours d'accueil et le test</button>
           <button class="li" id="switch">🔄 Changer de joueur</button>
         </section>
@@ -935,6 +969,7 @@
       document.getElementById('course').onclick = conjCourse;
       document.getElementById('money').onclick = moneyInfo;
       document.getElementById('voices').onclick = downloadVoices;
+      offlineStatus().then(st => { const el = document.getElementById('offst'); if (el && st.ok) el.textContent = st.total && st.voices >= st.total ? '✓ prêt' : `voix ${st.voices}/${st.total}`; }).catch(() => {});
       document.getElementById('mict').onclick = micTest;
       document.getElementById('onb').onclick = () => onboarding(-1);
       app.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { DB.theme = b.dataset.th; save(); applyDisplay(); app.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
