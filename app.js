@@ -704,7 +704,7 @@
   // Objectif du jour : nombre de séries terminées aujourd'hui
   function dailyDone(p) { return p.daily && p.daily.day === dayN() ? p.daily.n : 0; }
   // ================= Accueil : 4 onglets, sans défilement =================
-  const TABS = [['dash', '🏠', 'Accueil'], ['bases', '📘', 'Bases'], ['sit', '🧭', 'Situations'], ['scores', '🏆', 'Scores'], ['me', '⚙️', 'Réglages']];
+  const TABS = [['dash', '🏠', 'Accueil'], ['bases', '📘', 'Bases'], ['sit', '🧭', 'Situer'], ['dico', '🔎', 'Dico'], ['scores', '🏆', 'Scores'], ['me', '⚙️', 'Réglages']];
   const tabbar = cur => `<nav class="tabbar">${TABS.map(([id, i, t]) => `<button class="tab ${id === cur ? 'on' : ''}" data-tab="${id}"><i>${i}</i>${t}</button>`).join('')}</nav>`;
   const hasResume = p => DB.session && DB.session.pid === p.id && DB.session.i < DB.session.items.length;
   const conjKnown = () => Object.entries(P().progress).filter(([k, r]) => /-(pres|past|fut)-/.test(k) && r && r.ok > r.ko).length;
@@ -944,7 +944,7 @@
     }
     app.className = 'shell';
     app.innerHTML = head + `<div class="body tab-${tab}">${body}</div>` + tabbar(tab);
-    app.querySelectorAll('.tab').forEach(b => b.onclick = () => home(b.dataset.tab));
+    app.querySelectorAll('.tab').forEach(b => b.onclick = () => b.dataset.tab === 'dico' ? dico() : home(b.dataset.tab));
     bindActs(app);
     if (tab === 'dash') {
       document.getElementById('cta').onclick = () => nextUp(p).go();
@@ -1023,6 +1023,51 @@
       <p class="muted">Sources du taux et des usages : 3ommla.com (moyenne des banques égyptiennes, ${RATE_DATE}) et le guide « Money in Egypt » de Pure Nile Tours.</p>`);
     document.getElementById('m-say').onclick = () => start(genPrices(10, 3), null);
     document.getElementById('m-hear').onclick = () => start(genPrices(10, 4), null);
+  }
+  // ================= 🔎 Dictionnaire et traducteur (hors ligne, translate.js) =================
+  function dico(mode0) {
+    const TR = window.MASRI_TR; if (!TR) return toast('Le dictionnaire se charge…');
+    const st = { mode: mode0 || DB.dicoMode || 'dico', dir: DB.dicoDir || 'fr', q: '' };
+    app.className = 'shell dico';
+    app.innerHTML = `<div class="dico-top"><button class="btn ghost" id="dback">←</button><div class="dseg"><button data-m="dico">📖 Dico</button><button data-m="tr">🔁 Traduire</button></div></div>
+      <div class="body dico-b"><div id="dzone"></div></div>`;
+    document.getElementById('dback').onclick = () => home();
+    const zone = document.getElementById('dzone');
+    const egCard = (eg, ar, fr, extra) => `<div class="dres">${fr ? `<div class="dfr">${esc(fr)}</div>` : ''}<div class="deg">${esc(eg)}</div>${ar ? `<div class="dar" dir="rtl" lang="ar">${esc(ar)}</div>` : ''}<div class="dact">${ar ? spk(ar, 'ar-EG') : ''}${ar ? `<button class="lnk dshow" data-ar="${esc(ar)}" data-eg="${esc(eg)}">🖐️ Montrer</button>` : ''}${extra || ''}</div></div>`;
+    const bindRes = root => { bindSpeak(root); root.querySelectorAll('.dshow').forEach(b => b.onclick = () => showBig(b.dataset.ar, b.dataset.eg)); };
+    const showBig = (a, l) => { const o = document.createElement('div'); o.className = 'dbig'; o.innerHTML = `<div dir="rtl" lang="ar">${esc(a)}</div><small>${esc(l)}</small><p>Touche pour fermer</p>`; o.onclick = () => o.remove(); document.body.appendChild(o); };
+    const render = () => {
+      app.querySelectorAll('.dseg button').forEach(b => b.classList.toggle('on', b.dataset.m === st.mode));
+      if (st.mode === 'dico') {
+        zone.innerHTML = `<input class="dinp" id="dq" type="search" placeholder="Un mot en français, en égyptien ou en arabe" autocomplete="off" value="${esc(st.q)}"><div id="dlist"></div>`;
+        const inp = document.getElementById('dq'), list = document.getElementById('dlist');
+        const go = () => { st.q = inp.value; const r = TR.search(inp.value, 6);
+          list.innerHTML = !inp.value.trim() ? `<p class="muted">Exemples : <b>pain</b>, <b>toilettes</b>, <b>bikām</b>, <b>شكرا</b>. ${(window.LEXIQUE || []).length + (window.VOCAB || []).length + (window.VERBES || []).length} mots et des centaines de phrases, sans réseau.</p>`
+            : r.length ? r.map(e => egCard(e.eg, e.ar, e.fr, `<small class="dcat">${e.kind === 'phrase' ? '💬 phrase vérifiée' : esc(e.cat || e.kind)}</small>`)).join('') : '<p class="muted">Pas trouvé. Essaie un autre mot, ou l\'onglet 🔁 Traduire.</p>';
+          bindRes(list); };
+        inp.oninput = go; go(); setTimeout(() => inp.focus(), 50);
+      } else {
+        zone.innerHTML = `<div class="ddir"><button data-d="fr" class="${st.dir === 'fr' ? 'on' : ''}">🇫🇷 → 🇪🇬</button><button data-d="eg" class="${st.dir === 'eg' ? 'on' : ''}">🇪🇬 → 🇫🇷</button></div>
+          <textarea class="dinp dta" id="dq" rows="2" placeholder="${st.dir === 'fr' ? 'Ex. : je veux aller à l\'hôtel' : 'Ex. : ana 3āyiz arū7 il-funduq  (ou en arabe)'}">${esc(st.q)}</textarea><div id="dout"></div>`;
+        app.querySelectorAll('.ddir button').forEach(b => b.onclick = () => { st.dir = DB.dicoDir = b.dataset.d; save(); st.q = ''; render(); });
+        const inp = document.getElementById('dq'), out = document.getElementById('dout');
+        const go = () => { st.q = inp.value; const v = inp.value.trim(); if (!v) { out.innerHTML = `<p class="muted">Traduction mot à mot, sans réseau : la phrase n'est pas toujours parfaite, mais elle se comprend. Les mots entre [crochets] sont inconnus : montre-les ou mime-les 😉</p>`; return; }
+          const fr2eg = st.dir === 'fr' && !TR.isAr(v), fem = (P() || {}).g === 'f';
+          if (fr2eg) { let r; try { r = TR.frToEg(v, { fem }); } catch (e) { out.innerHTML = '<p class="muted">Je n\'arrive pas à traduire cette phrase : essaie plus court.</p>'; return; }
+            out.innerHTML = egCard(r.lat, r.ar, '', `<small class="dconf">${r.conf >= 0.99 ? '✅ tous les mots connus' : r.conf >= 0.6 ? '🟠 quelques mots inconnus' : '🔴 beaucoup de mots inconnus'}</small>`)
+              + `<div class="dchips">${r.parts.map(x => `<span class="${x.ok ? '' : 'ko'}"><small>${esc(x.fr)}</small><b>${esc(x.eg)}</b></span>`).join('')}</div>`
+              + (r.near ? `<div class="dnear"><div class="label">💬 Phrase vérifiée proche</div>${egCard(r.near.p.eg, r.near.p.ar, r.near.p.fr)}</div>` : '');
+          } else { let r; try { r = TR.egToFr(v); } catch (e) { out.innerHTML = '<p class="muted">Je n\'arrive pas à traduire cette phrase : essaie plus court.</p>'; return; }
+            out.innerHTML = `<div class="dres"><div class="deg dfrout">${esc(r.fr)}</div><small class="dconf">${r.conf >= 0.99 ? '✅ tous les mots connus' : r.conf >= 0.6 ? '🟠 quelques mots inconnus' : '🔴 beaucoup de mots inconnus'}</small></div>`
+              + `<div class="dchips">${r.parts.map(x => `<span class="${x.ok ? '' : 'ko'}"><small>${esc(x.eg)}</small><b>${esc(x.fr)}</b></span>`).join('')}</div>`
+              + (r.near ? `<div class="dnear"><div class="label">💬 Phrase vérifiée proche</div>${egCard(r.near.p.eg, r.near.p.ar, r.near.p.fr)}</div>` : '');
+          }
+          bindRes(out); };
+        let tmo; inp.oninput = () => { clearTimeout(tmo); tmo = setTimeout(go, 250); }; go(); setTimeout(() => inp.focus(), 50);
+      }
+    };
+    app.querySelectorAll('.dseg button').forEach(b => b.onclick = () => { st.mode = DB.dicoMode = b.dataset.m; save(); st.q = ''; render(); });
+    render();
   }
   function writingRules() {
     const row = (l, ar, ex) => `<tr><td><b>${l}</b></td><td>${ar}</td><td>${ex}</td></tr>`;
