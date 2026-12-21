@@ -7,7 +7,7 @@
   const deacc = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const nfr = s => deacc(s).toLowerCase().replace(/[’']/g, "' ").replace(/[^a-z0-9' -]+/g, ' ').replace(/\s+/g, ' ').trim();
   // égyptien en lettres latines : sans accents ni carons, ' et - retirés (on tape « bikam da » ou « bikām da »)
-  const neg = s => deacc(s).toLowerCase().replace(/[ʼ'’`]/g, '').replace(/-/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const neg = s => deacc(s).toLowerCase().replace(/[ʼ'’`]/g, '').replace(/-/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/ou/g, 'u').replace(/([a-z])\1/g, '$1').replace(/\s+/g, ' ').trim();
   const nar = s => String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[؟?!.,،:;«»"]/g, ' ').replace(/\s+/g, ' ').trim();
   const isAr = s => /[\u0600-\u06FF]/.test(s);
   // les variantes d'un libellé français : « je, moi » → je / moi ; « combien ? (nombre) » → combien
@@ -119,9 +119,9 @@
   const AVOIR = { ai: ['3andi', 'عندي'], as: ['3andak', 'عندك'], a: ['3andu', 'عنده'], avons: ['3andina', 'عندنا'], avez: ['3andukum', 'عندكم'], ont: ['3anduhum', 'عندهم'] };
   const ETRE = new Set(['suis', 'es', 'est', 'sommes', 'etes', 'sont', 'c\'', 'cest']);
   // expressions toutes faites
-  const EXPR = { "s' il vous plait": ['law sama7t', 'لو سمحت'], "s' il te plait": ['law sama7t', 'لو سمحت'], 'il fait chaud': ['id-dinya 7arr', 'الدنيا حر'], 'il fait froid': ['id-dinya bard', 'الدنيا برد'], "d' accord": ['māchi', 'ماشي'], 'pas de probleme': ['mafīch muchkila', 'مفيش مشكلة'] };
+  const EXPR = { "s' il vous plait": ['law sama7t', 'لو سمحت'], "s' il te plait": ['law sama7t', 'لو سمحت'], 'il fait chaud': ['id-dinya 7arr', 'الدنيا حر'], 'il fait froid': ['id-dinya bard', 'الدنيا برد'], "d' accord": ['māchi', 'ماشي'], 'pas de probleme': ['mafīch muchkila', 'مفيش مشكلة'], 'combien coute': ['bikām', 'بكام'], 'combien ca coute': ['bikām', 'بكام'], 'ca coute combien': ['bikām', 'بكام'], "j' ai mal vers la tete": ['rāsi biyiwga3ni', 'راسي بيوجعني'], "j' ai mal au ventre": ['baṭni bitiwga3ni', 'بطني بتوجعني'], "j' ai mal au dos": ['ḍahri biyiwga3ni', 'ضهري بيوجعني'], 'vers quelle heure': ['is-sā3a kām', 'الساعة كام'], 'quelle heure': ['is-sā3a kām', 'الساعة كام'] };
   // petits mots absents du vocabulaire
-  const FN = { dans: ['fi', 'في'], sur: ['3ala', 'على'], sous: ['ta7t', 'تحت'], devant: ['quďām', 'قدام'], derriere: ['wara', 'ورا'], pour: ['3achān', 'عشان'], chez: ['3and', 'عند'], avant: ['qabl', 'قبل'], apres: ['ba3d', 'بعد'], entre: ['bén', 'بين'], oui: ['aywa', 'أيوه'], non: ["la'", 'لأ'], pas: ['mich', 'مش'] };
+  const FN = { dans: ['fi', 'في'], sur: ['3ala', 'على'], sous: ['ta7t', 'تحت'], devant: ['quďām', 'قدام'], derriere: ['wara', 'ورا'], pour: ['3achān', 'عشان'], chez: ['3and', 'عند'], avant: ['qabl', 'قبل'], apres: ['ba3d', 'بعد'], entre: ['bén', 'بين'], oui: ['aywa', 'أيوه'], non: ["la'", 'لأ'], pas: ['mich', 'مش'], mal: ['waga3', 'وجع'], monnaie: ['faǩa', 'فكة'], partir: ['yimchi', 'يمشي'], part: ['biyimchi', 'بيمشي'], partez: ['timchu', 'تمشوا'] };
   // mon thé → il-chāy bitā3i (le possessif se met après le nom)
   const POSS = { mon: ['bitā3i', 'بتاعي'], ma: ['bitā3ti', 'بتاعتي'], mes: ['bitū3i', 'بتوعي'], ton: ['bitā3ak', 'بتاعك'], ta: ['bitā3tak', 'بتاعتك'], tes: ['bitū3ak', 'بتوعك'], son: ['bitā3u', 'بتاعه'], sa: ['bitā3tu', 'بتاعته'], ses: ['bitū3u', 'بتوعه'], notre: ['bitā3na', 'بتاعنا'], nos: ['bitū3na', 'بتوعنا'], votre: ['bitā3kum', 'بتاعكم'], vos: ['bitū3kum', 'بتوعكم'], leur: ['bitā3hum', 'بتاعهم'], leurs: ['bitū3hum', 'بتوعهم'] };
   const STOP = new Set(['vers', 'le', 'la', "l'", 'les', 'un', 'une', 'des', 'du', 'de', "d'", 'au', 'aux', 'ne', "n'", 'me', "m'", 'te', "t'", 'se', "s'", 'en', 'y', 'que', "qu'", 'est-ce', 'ce', "c'", 'ca', 'cela']);
@@ -138,11 +138,12 @@
     let hit = VB.find(x => x.inf === t); if (hit) return { b: hit, form: 'inf' };
     // formes conjuguées françaises connues (FR_CONJ)
     for (const x of VB) { const fc = (W.FR_CONJ || {})[x.v.id]; if (!fc) continue;
-      for (const tn of ['pres', 'past', 'fut']) for (const [p, f] of Object.entries(fc[tn] || {})) { const last = nfr(f.replace(/\{e\}/g, '')).split(' ').pop(); if (last === t && t.length >= 2) return { b: x, form: tn, p }; } }
+      for (const tn of ['pres', 'past', 'fut']) for (const [p, f] of Object.entries(fc[tn] || {})) { const last = nfr(f.replace(/\{e\}/g, '').replace(/\s*\(.*?\)/g, '')).split(' ').pop(); if (last === t && t.length >= 2) return { b: x, form: tn, p }; } }
     // racine : mang-e, mang-eons, parl-é, fin-i…
     hit = VB.filter(x => { const st = x.inf.replace(/^se |^s' ?/, '').replace(/(er|ir|re|oir)$/, ''); return st.length >= 3 && t.startsWith(st) && t.length - st.length <= 5; }).sort((a, b) => b.inf.length - a.inf.length)[0];
     return hit ? { b: hit, form: 'guess' } : null;
   }
+  const GRAM = new Set(['je', "j'", 'tu', 'il', 'elle', 'on', 'nous', 'vous', 'ils', 'elles', 'ne', "n'", 'pas']);
   function frToEg(input, opts) {
     const fem = opts && opts.fem; const src = String(input || '').trim(); if (!src) return null;
     const { FR } = idx();
@@ -157,9 +158,13 @@
       const t = T[i];
       // expressions du vocabulaire (de 4 mots à 1)
       let done = false;
-      for (let n = Math.min(4, T.length - i); n >= 2 && !done; n--) { const e0 = EXPR[T.slice(i, i + n).join(' ')]; if (e0) { push(e0[0], e0[1], T.slice(i, i + n).join(' ')); i += n - 1; done = true; } }
+      for (let n = Math.min(6, T.length - i); n >= 2 && !done; n--) { const e0 = EXPR[T.slice(i, i + n).join(' ')]; if (e0) { push(e0[0], e0[1], T.slice(i, i + n).join(' ')); i += n - 1; done = true; } }
       for (let n = Math.min(4, T.length - i); n >= 2 && !done; n--) { const k = T.slice(i, i + n).join(' ').replace(/' /g, "'"); const k2 = T.slice(i, i + n).join(' '); const h = FR.get(k) || FR.get(k2);
-        if (h) { push(h.eg, h.ar, T.slice(i, i + n).join(' ')); i += n - 1; done = true; } }
+        if (h && GRAM.has(T[i]) && n < T.length) continue; // « je ne veux pas », « j'ai » : la grammaire s'en charge
+        if (h) { const sl = T.slice(i, i + n); let he = h.eg, ha = h.ar;
+          if (!sl.includes('plait')) { he = he.replace(/\s+(min faḍlak|law sama7t)$/, ''); ha = String(ha || '').replace(/\s+(من فضلك|لو سمحت)$/, ''); }
+          if (sl.some(x => NEG_END.has(x))) neg = false; // la négation est déjà dans l'expression
+          push(he, ha, sl.join(' ')); i += n - 1; done = true; } }
       if (done) continue;
       if (NEG_END.has(t)) { if (t === 'rien') push('wala 7āga', 'ولا حاجة', 'rien'); continue; }
       if (SUBJ[t] && !person) { person = SUBJ[t] === 'inta' && fem ? 'inti' : SUBJ[t]; continue; }
@@ -209,7 +214,7 @@
     if (person && !avoirDone && !parts.some(x => x.fr && /er$|ir$|re$|oir$|vouloir|pouvoir|il faut|sujet/.test(x.fr))) { const s = SUBJ_EG[person]; out.unshift(s); parts.unshift({ fr: Object.keys(SUBJ).find(k => SUBJ[k] === person) || '', eg: s[0], ok: true }); }
     endQ.forEach(x => { out.push([x[0], x[1]]); parts.push({ fr: x[2], eg: x[0], ok: true }); });
     if (neg && out.length) { out.unshift(['mich', 'مش']); parts.unshift({ fr: 'ne… pas', eg: 'mich', ok: true }); }
-    const lat = out.map(x => x[0]).join(' ') + (q ? ' ?' : ''), ar = out.map(x => x[1]).filter(Boolean).join(' ') + (q ? '؟' : '');
+    const lat = out.map(x => String(x[0]).replace(/[?؟]/g, '')).join(' ') + (q ? ' ?' : ''), ar = out.map(x => String(x[1] || '').replace(/[?؟]/g, '')).filter(Boolean).join(' ') + (q ? '؟' : '');
     const known = parts.filter(x => x.ok).length, total = parts.length;
     return { lat, ar, parts, conf: total ? known / total : 0, near: nearest(nfr(src).split(' '), 'fT') };
   }
@@ -233,7 +238,7 @@
       parts.push({ eg: T[i], fr: fr || '[' + T[i] + ']', ok: !!fr }); i++;
     }
     const known = parts.filter(x => x.ok).length;
-    return { fr: parts.map(x => x.fr).join(' '), parts, conf: parts.length ? known / parts.length : 0, near: nearest(T, ar ? 'aT' : 'eT') };
+    return { fr: parts.map(x => x.fr).join(' ').replace(/\b(\S+) \1\b/g, '$1').replace(/…/g, ''), parts, conf: parts.length ? known / parts.length : 0, near: nearest(T, ar ? 'aT' : 'eT') };
   }
 
   W.MASRI_TR = { search, frToEg, egToFr, rebuild: () => { IDX = null; return build(); }, isAr };
